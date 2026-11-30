@@ -22,6 +22,9 @@ use Laravel\Fortify\Contracts\VerifyEmailResponse as VerifyEmailResponseContract
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
+
+use Laravel\Fortify\Contracts\LogoutResponse;
+
 class FortifyServiceProvider extends ServiceProvider
 {
     /**
@@ -33,6 +36,16 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
         $this->app->singleton(TwoFactorLoginResponseContract::class, TwoFactorLoginResponse::class);
         $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
+
+                // Après la déconnexion de Sitael, on revient sur le site public (page Blade, hors Inertia).
+        // Inertia::location() force un vrai rechargement, au lieu d'afficher le site dans une fenêtre.
+        $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
+        {
+            public function toResponse($request)
+            {
+                return Inertia::location(route('home'));
+            }
+        });
     }
 
     /**
