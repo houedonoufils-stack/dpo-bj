@@ -22,9 +22,16 @@ class ProchainesSessions extends TableWidget
 
     protected static ?string $heading = 'Prochaines sessions';
 
+    // Le formateur a son propre bloc « Mes prochaines sessions » (ColonneDroite)
+    public static function canView(): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
     public function table(Table $table): Table
     {
         return $table
+            // Pas de type de retour ici : limit() renvoie un Query\Builder (avertissement Intelephense)
             ->query(fn () => FormationSession::query()
                 ->with(['formation', 'formateur'])
                 ->withCount('inscriptions')

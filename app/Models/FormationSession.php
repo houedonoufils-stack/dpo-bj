@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
+use Filament\Notifications\Notification;
+
 
 /**
  * Une session d'une formation : une date, un formateur, un lien de visio.
@@ -77,6 +79,35 @@ class FormationSession extends Model
     public function codesPresence(): HasMany
     {
         return $this->hasMany(CodePresence::class);
+    }
+        /** Prévient le formateur quand on lui attribue une session, ou quand ses dates changent. */
+        /** Prévient le formateur quand on lui attribue une session, ou quand ses dates changent. */
+    protected static function booted(): void
+    {
+        static::saved(function (FormationSession $session) {
+            // On cherche le formateur par son identifiant, pas par la relation gardée en mémoire
+            $formateur = $session->formateur_id ? User::find($session->formateur_id) : null;
+
+            if (! $formateur) {
+                return;
+            }
+
+            $code = strtoupper($session->formation?->slug ?? 'session');
+
+            if ($session->wasRecentlyCreated || $session->wasChanged('formateur_id')) {
+                Notification::make()
+                    ->title('Une session vous a été attribuée')
+                    ->body($code.' · à partir du '.$session->debut->format('d/m/Y').'.')
+                    ->icon('heroicon-o-calendar-days')
+                    ->sendToDatabase($formateur);
+            } elseif ($session->wasChanged(['debut', 'fin'])) {
+                Notification::make()
+                    ->title("L'admin a modifié une de vos sessions")
+                    ->body($code.' : du '.$session->debut->format('d/m/Y à H:i').' au '.$session->fin->format('d/m/Y à H:i').'.')
+                    ->icon('heroicon-o-pencil-square')
+                    ->sendToDatabase($formateur);
+            }
+        });
     }
     
 }

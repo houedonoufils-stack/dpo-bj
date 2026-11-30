@@ -250,7 +250,7 @@ test("le tableau de bord du formateur ne montre pas les chiffres de l'entreprise
     $this->actingAs(creerFormateur())
         ->get('/admin')
         ->assertOk()
-        ->assertSee('Prochaines sessions')
+        ->assertSee('Mes prochaines sessions')
         ->assertDontSee('Demandes de contact');
 });
 
@@ -298,4 +298,73 @@ test('une seule présence par inscrit et par jour', function () {
     App\Models\Presence::create($presence);
 
     expect(fn () => App\Models\Presence::create($presence))->toThrow(QueryException::class);
+});
+
+function sessionEnCours(User $formateur): FormationSession
+{
+    $session = creerSession();
+    $session->update(['formateur_id' => $formateur->id, 'debut' => now()->subHour(), 'fin' => now()->addDays(2)]);
+
+    return $session;
+}
+
+test('le formateur pointe un inscrit présent puis absent, avec une seule ligne par jour', function () {
+    $formateur = creerFormateur();
+    $inscription = sessionEnCours($formateur)->inscriptions()->create(['nom' => 'Apprenant Un', 'email' => 'un@exemple.bj']);
+
+    $this->actingAs($formateur);
+
+    Livewire\Livewire::test(App\Filament\Widgets\PresencesDuJour::class)
+        ->call('marquer', $inscription->id, 'present')
+        ->call('marquer', $inscription->id, 'absent');
+
+    $presences = App\Models\Presence::where('inscription_id', $inscription->id)->get();
+
+    expect($presences)->toHaveCount(1)
+        ->and($presences->first()->statut)->toBe('absent')
+        ->and($presences->first()->methode)->toBe('manuel')
+        ->and($presences->first()->valide_par)->toBe($formateur->id);
+});
+
+test("un formateur ne peut pas pointer l'inscrit d'une autre session", function () {
+    $formateur = creerFormateur();
+    sessionEnCours($formateur);
+
+    $autre = Formation::create(['slug' => 'adb-autre', 'titre' => 'Autre', 'active' => true]);
+    $inscritAilleurs = FormationSession::create(['formation_id' => $autre->id, 'debut' => now(), 'fin' => now()->addDay()])
+        ->inscriptions()->create(['nom' => 'Ailleurs', 'email' => 'ailleurs@exemple.bj']);
+
+    $this->actingAs($formateur);
+
+        Livewire\Livewire::test(App\Filament\Widgets\PresencesDuJour::class)
+        ->call('marquer', $inscritAilleurs->id, 'present')
+        ->assertNotFound();
+
+    expect(App\Models\Presence::count())->toBe(0);
+});
+
+test('le formateur génère le code de présence de sa session en cours', function () {
+    $formateur = creerFormateur();
+    $session = sessionEnCours($formateur);
+
+    $this->actingAs($formateur);
+
+    Livewire\Livewire::test(App\Filament\Widgets\MaProchaineSession::class)->call('genererCode');
+
+    expect(App\Models\CodePresence::where('formation_session_id', $session->id)->count())->toBe(1);
+});
+
+test('le formateur est prévenu quand on lui attribue une session et quand quelqu\'un s\'inscrit', function () {
+    $formateur = creerFormateur();
+    $session = creerSession();
+
+    $session->update(['formateur_id' => $formateur->id]);
+    $session->inscriptions()->create(['nom' => 'Awa Secrète', 'email' => 'awa@exemple.bj']);
+
+    $titres = $formateur->notifications()->pluck('data')->pluck('title');
+    dump($formateur->notifications()->get()->pluck('data')->all());
+
+    expect($titres)->toContain('Une session vous a été attribuée')
+        ->and($titres)->toContain('Nouvel inscrit à votre session')
+        ->and($formateur->notifications()->pluck('data')->toJson())->not->toContain('Awa');
 });

@@ -1,0 +1,111 @@
+/* ===== dpo.bj · style du back-office (Filament) ===== */
+/* Même style « technique bleu clair » que le site public. Validé sur la maquette du 30/11. */
+
+/* --- Retouches de Filament --- */
+.fi-body { background: #f4f9fe; }
+.fi-sidebar { background: #ffffff; border-right: 1px solid #d6eaf8; }
+.fi-topbar nav, .fi-topbar { background: #ffffff; }
+
+/* --- Nos blocs --- */
+.dpo {
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --ink: #0c2a43; --mut: #3b5470; --mut2: #4b6178;
+  --pri: #0369a1; --pri2: #0284c7; --pril: #e0f2fe; --ciel: #e6f4fd; --cield: #f0f9ff;
+  --line: #d6eaf8; --bordc: #bae6fd; --or: #f59e0b; --orl: #fef3c7; --ord: #92400e; --ort: #b45309;
+  color: var(--ink);
+  display: flex; flex-direction: column; gap: 20px;
+}
+.dpo h2, .dpo h3, .dpo p { margin: 0; }
+.dpo-mono { font-family: var(--mono); font-weight: 500; font-size: 13px; }
+.dpo-mut { color: var(--mut); }
+.dpo-petit { font-size: 13px; }
+.dpo-bleu { color: var(--pri2); }
+
+/* En-tête : date et « Bonjour » */
+.dpo-entete { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.dpo-titre-page { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px !important; }
+
+/* Pastilles et étiquettes */
+.dpo-pastille { font: 600 12px var(--mono); padding: 6px 12px; border-radius: 999px; }
+.dpo-vert { background: #dcfce7; color: #166534; }
+.dpo-orange { background: var(--orl); color: var(--ord); }
+.dpo-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.dpo-tag { background: #fff; border: 1px solid var(--bordc); color: var(--pri); font: 600 12px var(--mono); padding: 4px 10px; border-radius: 6px; }
+.dpo-tag-gris { color: var(--mut); }
+.dpo-etiquette { font: 600 12px var(--mono); padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+
+/* Boutons */
+.dpo-boutons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+.dpo-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  background: #fff; border: 1px solid var(--bordc); color: var(--ink);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.dpo-btn:hover { filter: brightness(1.04); }
+.dpo-btn-pri { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 700; }
+.dpo-btn-clair { background: var(--cield); color: var(--pri); min-height: 36px; padding: 0 14px; font-size: 13px; }
+.dpo-btn-petit { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.dpo-btn-danger { color: #b91c1c; border-color: #fecaca; }
+.dpo-btn-actif { box-shadow: 0 0 0 2px #fff, 0 0 0 4px currentColor; }
+.dpo-lien { background: none; border: 0; padding: 0; color: var(--pri); font-weight: 600; font-size: 13px; cursor: pointer; }
+
+/* Bloc de la session (bleu ciel quadrillé) */
+.dpo-hero {
+  background-color: var(--ciel);
+  background-image: linear-gradient(rgba(3, 105, 161, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(3, 105, 161, .07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border: 1px solid var(--bordc); border-radius: 22px; padding: 26px;
+  display: flex; flex-wrap: wrap; gap: 26px; align-items: stretch;
+}
+.dpo-hero-infos { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.dpo-hero-surtitre { font: 500 13px var(--mono); color: var(--pri2); }
+.dpo-hero-titre { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.dpo-progression-texte { display: flex; justify-content: space-between; color: var(--mut); margin-bottom: 6px; }
+.dpo-barre { height: 8px; background: #fff; border-radius: 99px; overflow: hidden; }
+.dpo-barre > div { height: 8px; background: var(--pri2); border-radius: 99px; }
+
+/* Code de présence */
+.dpo-code {
+  flex: 1 1 280px; min-width: 0; background: #fff; border: 1px solid var(--bordc); border-radius: 18px;
+  padding: 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 40px rgba(3, 105, 161, .12);
+}
+.dpo-code-titre { font-weight: 700; }
+.dpo-code-valeur { font: 600 44px/1 var(--mono); letter-spacing: .12em; color: var(--pri2); }
+.dpo-code-expire { color: var(--ort); }
+.dpo-code-pied { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed var(--bordc); padding-top: 12px; margin-top: auto; }
+
+/* Statistiques */
+.dpo-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.dpo-stat, .dpo-carte { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.dpo-stat-libelle { color: var(--mut); font-size: 14px; }
+.dpo-stat-valeur { font: 600 32px var(--mono); color: var(--pri); margin-top: 4px; }
+.dpo-stat-note { font: 500 12px var(--mono); color: var(--mut); }
+
+/* Cartes avec en-tête (présences, notifications, sessions) */
+.dpo-carte { padding: 0; border-radius: 18px; overflow: hidden; }
+.dpo-carte-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.dpo-carte-titre { font-size: 17px; font-weight: 800; }
+.dpo-carte-corps { padding: 6px 20px 16px; }
+.dpo-carte-pied { padding: 12px 20px; border-top: 1px solid #eaf3fb; }
+
+/* Tableau des présences */
+.dpo-table-boite { overflow-x: auto; }
+.dpo-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+.dpo-table th { background: #f4f9fe; text-align: left; color: var(--mut); font: 500 12px var(--mono); padding: 10px 12px; }
+.dpo-table td { padding: 11px 12px; border-top: 1px solid #eaf3fb; vertical-align: middle; }
+.dpo-table th:first-child, .dpo-table td:first-child { padding-left: 20px; }
+.dpo-table th:last-child, .dpo-table td:last-child { padding-right: 20px; text-align: right; white-space: nowrap; }
+.dpo-nom { font-weight: 600; }
+
+/* Listes (notifications, sessions) */
+.dpo-liste-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #eaf3fb; }
+.dpo-liste-item:first-child { border-top: 0; }
+.dpo-point { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 7px; background: var(--line); }
+.dpo-point-non-lu { background: var(--pri2); }
+.dpo-liste-titre { font-weight: 700; font-size: 14px; }
+.dpo-lu .dpo-liste-titre { font-weight: 600; color: var(--mut); }
+.dpo-date-tuile { width: 54px; flex: none; text-align: center; background: var(--cield); border-radius: 12px; padding: 8px 0; }
+.dpo-date-tuile b { display: block; font: 600 20px var(--mono); color: var(--pri); }
+.dpo-date-tuile span { font: 500 11px var(--mono); color: var(--mut); text-transform: uppercase; }
+.dpo-colonne { display: flex; flex-direction: column; gap: 20px; }
