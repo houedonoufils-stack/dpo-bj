@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
+
 /**
  * Une session d'une formation : une date, un formateur, un lien de visio.
  *
@@ -70,6 +71,12 @@ class FormationSession extends Model
             ->where('debut', '<', $fin)
             ->where('fin', '>', $debut)
             ->when($sauf, fn (Builder $query) => $query->whereKeyNot($sauf));
+    }
+
+        /** Codes de présence de la session, un par journée. */
+    public function codesPresence(): HasMany
+    {
+        return $this->hasMany(CodePresence::class);
     }
     
 }

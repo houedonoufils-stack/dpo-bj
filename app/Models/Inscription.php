@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * L'inscription d'une personne à une session de formation.
  *
@@ -39,5 +39,11 @@ class Inscription extends Model
     public function apprenant(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+        /** Présences de l'inscrit, une par journée de formation. */
+    public function presences(): HasMany
+    {
+        return $this->hasMany(Presence::class);
     }
 }

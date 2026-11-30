@@ -253,3 +253,49 @@ test("le tableau de bord du formateur ne montre pas les chiffres de l'entreprise
         ->assertSee('Prochaines sessions')
         ->assertDontSee('Demandes de contact');
 });
+
+test('le formateur voit sa prochaine session avec le lien de la visio et ses statistiques', function () {
+    $formateur = creerFormateur();
+    creerSession()->update(['formateur_id' => $formateur->id, 'lien_visio' => 'https://visio.exemple.bj/dpo']);
+
+    $this->actingAs($formateur)
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Ma prochaine session')
+        ->assertSee('Formation DPO de test')
+        ->assertSee('Ouvrir la visio')
+        ->assertSee('https://visio.exemple.bj/dpo', false)
+        ->assertSee('Mes sessions à venir');
+});
+
+test("l'admin ne voit pas les blocs réservés au formateur", function () {
+    $this->actingAs(creerAdmin())
+        ->get('/admin')
+        ->assertOk()
+        ->assertDontSee('Ma prochaine session')
+        ->assertDontSee('Mes sessions à venir');
+});
+
+test('un code de présence a 6 chiffres, expire en 15 minutes et se remplace le même jour', function () {
+    $formateur = creerFormateur();
+    $session = creerSession();
+
+    $code = App\Models\CodePresence::generer($session, $formateur);
+
+    expect($code->code)->toMatch('/^\d{6}$/')
+        ->and($code->estValide())->toBeTrue()
+        ->and((int) round(now()->diffInMinutes($code->expire_le)))->toBe(15);
+
+    App\Models\CodePresence::generer($session, $formateur);
+
+    expect(App\Models\CodePresence::where('formation_session_id', $session->id)->count())->toBe(1);
+});
+
+test('une seule présence par inscrit et par jour', function () {
+    $inscription = creerSession()->inscriptions()->create(['nom' => 'Apprenant', 'email' => 'apprenant@exemple.bj']);
+
+    $presence = ['inscription_id' => $inscription->id, 'jour' => today(), 'statut' => 'present', 'methode' => 'manuel'];
+    App\Models\Presence::create($presence);
+
+    expect(fn () => App\Models\Presence::create($presence))->toThrow(QueryException::class);
+});

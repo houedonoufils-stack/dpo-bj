@@ -85,6 +85,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $utilisateur instanceof self && $utilisateur->estAdmin();
     }
 
+        /** La personne actuellement connectée est-elle formateur ? */
+    public static function connecteEstFormateur(): bool
+    {
+        $utilisateur = Auth::user();
+
+        return $utilisateur instanceof self && $utilisateur->role_plateforme === 'formateur';
+    }
+
         /** Sessions animées par ce formateur. */
     public function sessionsAnimees(): HasMany
     {
