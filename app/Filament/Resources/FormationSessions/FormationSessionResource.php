@@ -10,17 +10,56 @@ use App\Filament\Resources\FormationSessions\Schemas\FormationSessionForm;
 use App\Filament\Resources\FormationSessions\Schemas\FormationSessionInfolist;
 use App\Filament\Resources\FormationSessions\Tables\FormationSessionsTable;
 use App\Models\FormationSession;
+use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class FormationSessionResource extends Resource
 {
     protected static ?string $model = FormationSession::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    /**
+     * L'admin voit toutes les sessions ; un formateur ne voit que les siennes.
+     * Filament passe par cette requête pour la liste ET pour ouvrir une session :
+     * la session d'un collègue renvoie donc « introuvable » (404).
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        return User::connecteEstAdmin()
+            ? $query
+            : $query->where('formateur_id', Auth::id());
+    }
+
+    // Seul l'admin crée, modifie ou supprime des sessions ; le formateur consulte.
+    public static function canCreate(): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return User::connecteEstAdmin();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -54,7 +93,7 @@ class FormationSessionResource extends Resource
         ];
     }
 
-        public static function getNavigationGroup(): ?string
+    public static function getNavigationGroup(): ?string
     {
         return 'Académie';
     }

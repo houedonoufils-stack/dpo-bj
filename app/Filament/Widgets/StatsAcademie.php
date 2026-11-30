@@ -6,6 +6,7 @@ use App\Models\DemandeContact;
 use App\Models\Formation;
 use App\Models\FormationSession;
 use App\Models\Inscription;
+use App\Models\User;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -17,15 +18,22 @@ class StatsAcademie extends StatsOverviewWidget
     // Affiché tout de suite, sans chargement différé
     protected static bool $isLazy = false;
 
+    // Chiffres de l'entreprise (dont les demandes de contact) : réservés à l'admin
+    public static function canView(): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
     protected function getStats(): array
     {
+        // Une session compte tant qu'elle n'est pas terminée (en cours ou à venir)
         $sessionsAVenir = FormationSession::query()
             ->where('statut', 'planifiee')
             ->where('fin', '>=', now());
 
         $inscrits = Inscription::query()
             ->where('statut', '!=', 'annule')
-            ->whereHas('session', fn ($q) => $q->where('statut', 'En cours ou pas encore commencées')->where('fin', '>=', now()))
+            ->whereHas('session', fn ($q) => $q->where('statut', 'planifiee')->where('fin', '>=', now()))
             ->count();
 
         return [
@@ -35,7 +43,7 @@ class StatsAcademie extends StatsOverviewWidget
                 ->color('primary'),
 
             Stat::make('Sessions à venir', $sessionsAVenir->count())
-                ->description('Planifiées, pas encore commencées')
+                ->description('En cours ou pas encore commencées')
                 ->descriptionIcon(Heroicon::OutlinedCalendarDays)
                 ->color('info'),
 

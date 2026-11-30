@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Support\Facades\Password;
 
+use Illuminate\Support\Facades\Auth;
+
 /**
  * @property int $id
  * @property string $name
@@ -73,6 +75,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function estAdmin(): bool
     {
         return $this->role_plateforme === 'admin';
+    }
+
+        /** La personne actuellement connectée est-elle admin du back-office ? */
+    public static function connecteEstAdmin(): bool
+    {
+        $utilisateur = Auth::user();
+
+        return $utilisateur instanceof self && $utilisateur->estAdmin();
     }
 
         /** Sessions animées par ce formateur. */

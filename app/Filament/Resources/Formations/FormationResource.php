@@ -16,6 +16,9 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+
 class FormationResource extends Resource
 {
     protected static ?string $model = Formation::class;
@@ -25,6 +28,22 @@ class FormationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return FormationForm::configure($schema);
+    }
+
+        // Seul l'admin crée ou modifie les formations ; le formateur consulte.
+    public static function canCreate(): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return User::connecteEstAdmin();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return User::connecteEstAdmin();
     }
 
     public static function infolist(Schema $schema): Schema

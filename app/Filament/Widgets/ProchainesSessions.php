@@ -4,10 +4,12 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\FormationSessions\FormationSessionResource;
 use App\Models\FormationSession;
+use App\Models\User;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class ProchainesSessions extends TableWidget
 {
@@ -23,11 +25,13 @@ class ProchainesSessions extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn (): Builder => FormationSession::query()
+            ->query(fn () => FormationSession::query()
                 ->with(['formation', 'formateur'])
                 ->withCount('inscriptions')
                 ->where('statut', 'planifiee')
                 ->where('fin', '>=', now())
+                // Un formateur ne voit que ses propres sessions
+                ->when(! User::connecteEstAdmin(), fn (Builder $q) => $q->where('formateur_id', Auth::id()))
                 ->orderBy('debut')
                 ->limit(5))
             ->paginated(false)

@@ -201,3 +201,55 @@ test('après avoir choisi son mot de passe, un formateur est envoyé vers le bac
         ->assertStatus(409)
         ->assertHeader('X-Inertia-Location', url('/admin/login'));
 });
+
+function creerFormateur(): User
+{
+    $formateur = User::factory()->create();
+    $formateur->forceFill(['role_plateforme' => 'formateur'])->save();
+
+    return $formateur;
+}
+
+test('un formateur ne voit que ses propres sessions', function () {
+    $formateur = creerFormateur();
+
+    creerSession()->update(['formateur_id' => $formateur->id]);
+
+    $autre = Formation::create(['slug' => 'adb-autre', 'titre' => 'Formation du collègue', 'active' => true]);
+    FormationSession::create(['formation_id' => $autre->id, 'debut' => now()->addMonth(), 'fin' => now()->addMonth()->addDay()]);
+
+    $this->actingAs($formateur)
+        ->get('/admin/formation-sessions')
+        ->assertOk()
+        ->assertSee('Formation DPO de test')
+        ->assertDontSee('Formation du collègue');
+});
+
+test("un formateur ne peut pas ouvrir la session d'un collègue", function () {
+    $session = creerSession();
+
+    $this->actingAs(creerFormateur())
+        ->get('/admin/formation-sessions/'.$session->id)
+        ->assertNotFound();
+});
+
+test('un formateur consulte sans pouvoir créer ni modifier', function () {
+    $formateur = creerFormateur();
+    $session = creerSession();
+    $session->update(['formateur_id' => $formateur->id]);
+
+    $this->actingAs($formateur);
+
+    $this->get('/admin/formation-sessions/'.$session->id)->assertOk();
+    $this->get('/admin/formation-sessions/create')->assertForbidden();
+    $this->get('/admin/formation-sessions/'.$session->id.'/edit')->assertForbidden();
+    $this->get('/admin/formations/create')->assertForbidden();
+});
+
+test("le tableau de bord du formateur ne montre pas les chiffres de l'entreprise", function () {
+    $this->actingAs(creerFormateur())
+        ->get('/admin')
+        ->assertOk()
+        ->assertSee('Prochaines sessions')
+        ->assertDontSee('Demandes de contact');
+});
