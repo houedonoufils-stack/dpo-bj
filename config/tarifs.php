@@ -4,9 +4,10 @@
 |--------------------------------------------------------------------------
 | Offres et tarifs (section 4.2 du cahier des charges)
 |--------------------------------------------------------------------------
-| Montants HT en FCFA, indicatifs : à valider par l'étude de marché.
-| Corrections du boss (27/11) : Essentiel pour les startups et PME (le plus choisi),
-| Pro pour les institutions et administrations, offre Cabinet DPO retirée.
+| Montants HT en FCFA. Vente à l'année uniquement : 12 mois facturés 10.
+| Corrections du boss (30/11) : Basic, Essentiel (500 000 FCFA/an), Pro (700 000 FCFA/an) ;
+| l'offre Accompagnement sur devis est retirée pour le moment.
+| 'prix_mensuel' × 10 = prix annuel affiché.
 */
 
 return [
@@ -17,45 +18,45 @@ return [
 
     'offres' => [
         [
-            'slug' => 'essentiel',
-            'nom' => 'Essentiel',
+            'slug' => 'basic',
+            'nom' => 'Basic',
             'cible' => 'Startups et PME',
-            'prix_mensuel' => 20000,
+            'prix_mensuel' => 20000,        // 200 000 FCFA HT par an (prix inchangé : à confirmer)
             'complement' => null,
-            'mise_en_avant' => true,
+            'mise_en_avant' => false,
             'inclus' => [
                 '1 organisation, 3 utilisateurs',
                 'Registre et qualification du régime',
-                'Dossiers APDP et suivi des délais',
+                'Accompagnement pour vos déclarations de données personnelles',
+                "Prise en compte des injonctions de l'APDP",
+                'Formation à la protection des données personnelles',
+            ],
+        ],
+        [
+            'slug' => 'essentiel',
+            'nom' => 'Essentiel',
+            'cible' => 'Institutions et administrations',
+            'prix_mensuel' => 50000,        // 500 000 FCFA HT par an
+            'complement' => null,
+            'mise_en_avant' => false,
+            'inclus' => [
+                '10 utilisateurs',
+                'Tout Basic',
+                'Registre des traitements de données',
                 'Demandes de droits et violations',
             ],
         ],
         [
             'slug' => 'pro',
             'nom' => 'Pro',
-            'cible' => 'Institutions et administrations',
-            'prix_mensuel' => 60000,
+            'cible' => 'Grandes organisations',   // à confirmer par le boss
+            'prix_mensuel' => 70000,        // 700 000 FCFA HT par an
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
-                '10 utilisateurs',
                 'Tout Essentiel',
                 'Transferts hors du Bénin',
                 "Analyses d'impact (AIPD)",
-                "Rapport annuel à l'APDP",
-            ],
-        ],
-        [
-            'slug' => 'accompagnement',
-            'nom' => 'Accompagnement',
-            'cible' => 'En option',
-            'prix_mensuel' => null,          // null = sur devis
-            'complement' => null,
-            'mise_en_avant' => false,
-            'inclus' => [
-                'Aide à un dossier APDP',
-                "Aide à une analyse d'impact",
-                'DPO externe',
             ],
         ],
     ],

@@ -21,9 +21,7 @@
             <div class="wrap grid g3 offres">
             @foreach ($offres as $offre)
                 <article @class(['card', 'offre', 'offre-phare' => $offre['mise_en_avant']])>
-                    @if ($offre['mise_en_avant'])
-                        <span class="tag t-warn">Le plus choisi</span>
-                    @endif
+                    
                     <h2 class="h3">{{ $offre['nom'] }}</h2>
                     <p class="mut small">{{ $offre['cible'] }}</p>
 
