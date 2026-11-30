@@ -32,7 +32,7 @@ return [
         ],
         [
             'code' => 'ADB-DPO',
-            'titre' => 'Métier du délégué à la protection des données (DPO)',
+            'titre' => "Formation à l'outil Sitael pour la protection de vos données (DPO)",
             'duree' => '36 h',
             'inspiree' => 'Cnam DNT105 et séminaire DPO de référence (20 thèmes)',
             'public' => 'Toute personne désignée DPO ou appelée à le devenir, dans le public comme dans le privé',
