@@ -22,6 +22,8 @@ use Laravel\Fortify\Contracts\VerifyEmailResponse as VerifyEmailResponseContract
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
+use App\Models\User;
+use Laravel\Fortify\Contracts\PasswordResetResponse;
 
 use Laravel\Fortify\Contracts\LogoutResponse;
 
@@ -44,6 +46,20 @@ class FortifyServiceProvider extends ServiceProvider
             public function toResponse($request)
             {
                 return Inertia::location(route('home'));
+            }
+        });
+
+                // Après avoir choisi son mot de passe : l'équipe dpo.bj (admin, formateurs) va vers le back-office,
+        // les autres vers la connexion de Sitael.
+            $this->app->bind(PasswordResetResponse::class, fn () => new class implements PasswordResetResponse
+        {
+            public function toResponse($request)
+            {
+                $role = User::where('email', $request->input('email'))->value('role_plateforme');
+
+                return Inertia::location(in_array($role, User::ROLES_BACK_OFFICE, true)
+                    ? url('/admin/login')
+                    : route('login'));
             }
         });
     }

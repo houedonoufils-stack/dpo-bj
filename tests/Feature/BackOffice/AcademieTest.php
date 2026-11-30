@@ -187,3 +187,17 @@ test("l'invitation du formateur est en français et sans donnée personnelle", f
         ->and($mail->actionText)->toBe('Choisir mon mot de passe')
         ->and(implode(' ', $mail->introLines))->not->toContain('Awa');
 });
+
+test('après avoir choisi son mot de passe, un formateur est envoyé vers le back-office', function () {
+    $formateur = User::factory()->create();
+    $formateur->forceFill(['role_plateforme' => 'formateur'])->save();
+
+    $this->post('/reset-password', [
+        'token' => $formateur->creerJetonMotDePasse(),
+        'email' => $formateur->email,
+        'password' => 'Formateur-Solide-2026!',
+        'password_confirmation' => 'Formateur-Solide-2026!',
+    ], ['X-Inertia' => 'true'])
+        ->assertStatus(409)
+        ->assertHeader('X-Inertia-Location', url('/admin/login'));
+});
