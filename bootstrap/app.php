@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->prepend(\App\Http\Middleware\ProtegerRecette::class);
+        $middleware->prepend(\App\Http\Middleware\ForcerHttps::class);
 
         $middleware->web(append: [
             HandleAppearance::class,
