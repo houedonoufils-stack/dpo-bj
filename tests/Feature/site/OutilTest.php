@@ -28,12 +28,12 @@ test('les anciennes adresses Logiciel redirigent vers Outil', function () {
     $this->get('/logiciel/mobile')->assertRedirect('/outil');
 });
 
-test('le menu affiche Outil, Formation et Quiz', function () {
+test('le menu affiche Outil et Quiz, sans Formation', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Outil</a>', false)
-        ->assertSee('Formation</a>', false)
         ->assertSee('Quiz</a>', false)
+        ->assertDontSee('Formation</a>', false)
         ->assertDontSee('Apprendre</button>', false)
         ->assertDontSee('Logiciel</button>', false);
 });

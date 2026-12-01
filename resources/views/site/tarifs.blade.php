@@ -18,12 +18,14 @@
     </section>
 
     <section class="band">
-            <div class="wrap grid g3 offres">
+            <div class="wrap grid offres offres-4">
             @foreach ($offres as $offre)
                 <article @class(['card', 'offre', 'offre-phare' => $offre['mise_en_avant']])>
                     
                     <h2 class="h3">{{ $offre['nom'] }}</h2>
-                    <p class="mut small">{{ $offre['cible'] }}</p>
+                                        @if ($offre['cible'])
+                        <p class="mut small">{{ $offre['cible'] }}</p>
+                    @endif
 
                     @if ($offre['prix'] === null)
                         <div class="prix">Sur devis</div>

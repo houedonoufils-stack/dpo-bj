@@ -17,7 +17,7 @@ test('tous les liens du menu sont dans le panneau, dans le bon ordre', function 
             'Outil</a>',
             'Tarifs</a>',
             'Services</a>',
-            'Formation</a>',
+            
             'Quiz</a>',
             'Contact</a>',
             'Diagnostic gratuit',
@@ -26,12 +26,11 @@ test('tous les liens du menu sont dans le panneau, dans le bon ordre', function 
         ->assertDontSee('Solutions</button>', false);
 });
 
-test('Formation est un lien direct, sans menu déroulant', function () {
-    $this->get('/')
+test("Formation n'est plus dans les menus : elle se gère dans Sitael", function () {
+    $this->get('/tarifs')
         ->assertOk()
-        ->assertSee('href="'.route('site.academie').'"', false)
-        ->assertDontSee('class="dd"', false)
-        ->assertDontSee('Formation</button>', false);
+        ->assertDontSee('Formation</a>', false)
+        ->assertDontSee('href="'.route('site.academie').'"', false);
 });
 
 test('les pages Livre V, Formulaires et Ressources sont dans le pied de page', function () {

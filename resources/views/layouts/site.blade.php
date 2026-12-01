@@ -34,7 +34,7 @@
                     <a href="{{ route('site.outil') }}" @class(['on' => request()->routeIs('site.outil')])>Outil</a>
                     <a href="{{ route('site.tarifs') }}" @class(['on' => request()->routeIs('site.tarifs')])>Tarifs</a>
                     <a href="{{ route('site.services') }}" @class(['on' => request()->routeIs('site.services')])>Services</a>
-                    <a href="{{ route('site.academie') }}" @class(['on' => request()->routeIs('site.academie')])>Formation</a>
+                    
                     <a href="{{ route('site.quiz') }}" @class(['on' => request()->routeIs('site.quiz')])>Quiz</a>
                     <a href="{{ route('site.contact') }}" @class(['on' => request()->routeIs('site.contact')])>Contact</a>
                 </nav>
@@ -67,7 +67,7 @@
                 <div class="small">
                     <b>Le site</b><br>
                     <a href="{{ route('site.outil') }}">Sitael, l'outil</a><br>
-                    <a href="{{ route('site.academie') }}">Formation</a><br>
+                    
                     <a href="{{ route('site.diagnostic') }}">Diagnostic gratuit</a><br>
                     <a href="{{ route('site.quiz') }}">Quiz</a><br>
                     <a href="{{ route('site.scanner') }}">Scanner de site</a><br>

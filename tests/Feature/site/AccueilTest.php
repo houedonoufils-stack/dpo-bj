@@ -27,11 +27,12 @@ test("l'accueil explique la vidéosurveillance avec le décret de 2017", functio
 });
 
 test("l'accueil rappelle les tarifs en annuel uniquement", function () {
-    // Essentiel : 20 000 × 10 = 200 000 FCFA HT par an
+        
+       // Basic, l'offre la moins chère : 5 000 × 10 = 50 000 FCFA HT par an
     $this->get('/')
         ->assertOk()
         ->assertSee('Annuel · 2 mois offerts')
-        ->assertSee('200 000 FCFA HT par an')
+        ->assertSee('50 000 FCFA HT par an')
         ->assertDontSee('par mois');
 });
 

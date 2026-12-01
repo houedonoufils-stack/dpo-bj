@@ -1,40 +1,43 @@
 <?php
 
 test('les tarifs sont affichés par an, avec 2 mois offerts', function () {
-    // Basic : 20 000 × 10 = 200 000 ; Essentiel : 50 000 × 10 = 500 000 ; Pro : 70 000 × 10 = 700 000
+    // prix_mensuel × 10 : 50 000, 100 000, 200 000 et 400 000 FCFA HT par an
     $this->get('/tarifs')
         ->assertOk()
+        ->assertSee('50 000')
+        ->assertSee('100 000')
         ->assertSee('200 000')
-        ->assertSee('500 000')
-        ->assertSee('700 000')
+        ->assertSee('400 000')
         ->assertSee('par an')
         ->assertSee('Annuel · 2 mois offerts');
 });
 
-test('les trois offres sont Basic, Essentiel et Pro, Basic étant le plus choisi', function () {
+test('les quatre offres sont Basic, Essentiel, Avancé et Pro, dans cet ordre', function () {
     $this->get('/tarifs')
         ->assertOk()
-                ->assertSeeInOrder(['Basic', 'Startups et PME', 'Essentiel', 'Institutions et administrations', 'Pro'])
+        ->assertSeeInOrder(['Basic', 'Essentiel', 'Avancé', 'Pro'])
         ->assertDontSee('Le plus choisi');
 });
 
 test('chaque offre présente le contenu décidé par le boss', function () {
     $this->get('/tarifs')
         ->assertOk()
-        ->assertSee('Formation à la protection des données personnelles')
-        ->assertSee("Prise en compte des injonctions de l'APDP")
-        ->assertSee('Registre des traitements de données')
-        ->assertSee('Transferts hors du Bénin');
+        ->assertSeeInOrder(['1 formulaire APDP', '1 utilisateur', '3 formulaires APDP', '5 formulaires APDP', 'Tous types de formulaires APDP', '10 utilisateurs'])
+        ->assertSee('Cartographie de vos traitements de données')
+        ->assertSee('DPO externe')
+        ->assertSee("Rapport annuel à l'APDP")
+        ->assertSee('Gestion des incidents de violation de données')
+        ->assertSee("Audit et analyse d'impact");
 });
 
 test("les anciennes offres n'existent plus", function () {
     $this->get('/tarifs')
         ->assertOk()
         ->assertDontSee('Cabinet DPO')
-        ->assertDontSee('Accompagnement</h2>', false)
         ->assertDontSee('Sur devis')
-        ->assertDontSee('Dossiers APDP et suivi des délais')
-        ->assertDontSee("Rapport annuel à l'APDP");
+        ->assertDontSee('Transferts hors du Bénin')
+        ->assertDontSee('500 000')
+        ->assertDontSee('700 000');
 });
 
 test("il n'y a plus de tarif mensuel", function () {
@@ -49,4 +52,10 @@ test("la page mentionne la TVA et l'essai gratuit", function () {
         ->assertOk()
         ->assertSee('TVA de 18 %')
         ->assertSee('Essai gratuit de 15 jours');
+});
+
+test("l'accueil annonce le prix de départ de 50 000 FCFA", function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('50 000');
 });

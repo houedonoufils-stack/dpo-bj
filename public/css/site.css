@@ -338,3 +338,8 @@ footer .a-completer { background: transparent; color: #fcd34d; padding: 0; }
   .tableau.comp th, .tableau.comp td { display: table-cell; }
   .row .btn { flex: 1 1 auto; }
 }
+
+/* Page Tarifs : 4 offres côte à côte sur grand écran, empilées sur téléphone */
+.grid.offres-4 {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
