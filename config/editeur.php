@@ -20,16 +20,28 @@ return [
     'telephone' => env('EDITEUR_TELEPHONE', '+229 01 6161 4747'),
     'directeur_publication' => env('EDITEUR_DIRECTEUR_PUBLICATION', 'M. GBENOU Habib Isaac, Directeur Général'),
 
-    // Hébergeur de dpo.bj : à choisir (au Bénin d'après la section 5 du cahier des charges)
+    // Hébergeur : Hostinger, hors du Bénin (depuis le 29/11/2026).
+    // L'entité exacte et son adresse figurent sur la facture Hostinger (hPanel → Facturation).
+    // Le pays des serveurs figure dans hPanel → Hébergement → Détails.
     'hebergeur' => [
-        'nom' => env('HEBERGEUR_NOM'),
+        'nom' => env('HEBERGEUR_NOM', 'Hostinger'),
         'adresse' => env('HEBERGEUR_ADRESSE'),
-        'telephone' => env('HEBERGEUR_TELEPHONE'),
+        'site' => env('HEBERGEUR_SITE', 'https://www.hostinger.com'),
+        'pays_serveurs' => env('HEBERGEUR_PAYS_SERVEURS'),
     ],
 
     // Formalités de dpo.bj auprès de l'APDP pour ses propres traitements
     'recepisse_apdp' => env('EDITEUR_RECEPISSE_APDP', 'N°2025-002/APDP/PT/AP/CFRI/SA'),
 
-    'politique_mise_a_jour' => '25/11/2026',
+    // Formalité APDP pour le transfert vers l'hébergeur (art. 391) : à renseigner une fois faite
+    'transfert_apdp' => env('EDITEUR_TRANSFERT_APDP'),
+
+    // Ville des tribunaux compétents : à confirmer par le boss
+    'tribunal' => env('EDITEUR_TRIBUNAL'),
+
+    // Conservation des données des formations (inscriptions, présences) : à décider par le boss
+    'conservation_formation' => env('EDITEUR_CONSERVATION_FORMATION'),
+
+    'politique_mise_a_jour' => '01/12/2026',
 
 ];

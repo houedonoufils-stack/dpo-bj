@@ -56,7 +56,7 @@ class AccueilController extends Controller
                 ['question' => 'Mon entreprise est établie hors du Bénin. Suis-je concernée ?',
                  'reponse' => 'Oui si vous ciblez ou suivez des personnes au Bénin (art. 381).'],
                 ['question' => 'Où sont hébergées mes données ?',
-                 'reponse' => "L'hébergement est prévu au Bénin. Tout flux technique vers l'étranger est inscrit à l'inventaire des transferts."],
+                 'reponse' => "Le site et Sitael sont hébergés chez Hostinger, hors du Bénin. Ce transfert est décrit dans notre politique de confidentialité, conformément aux articles 391 et suivants du Code du numérique.",],
                 ['question' => 'Déposez-vous les dossiers à ma place ?',
                  'reponse' => "Il n'existe pas de dépôt en ligne auprès de l'APDP. Sitael prépare un dossier complet, vous le déposez, puis il suit l'accusé de réception et les délais. Notre service d'accompagnement peut vous aider au dépôt."],
                 ['question' => "dpo.bj est-il lié à l'APDP ?",

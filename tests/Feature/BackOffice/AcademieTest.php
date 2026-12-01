@@ -362,7 +362,7 @@ test('le formateur est prévenu quand on lui attribue une session et quand quelq
     $session->inscriptions()->create(['nom' => 'Awa Secrète', 'email' => 'awa@exemple.bj']);
 
     $titres = $formateur->notifications()->pluck('data')->pluck('title');
-    dump($formateur->notifications()->get()->pluck('data')->all());
+    
 
     expect($titres)->toContain('Une session vous a été attribuée')
         ->and($titres)->toContain('Nouvel inscrit à votre session')

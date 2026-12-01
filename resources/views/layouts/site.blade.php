@@ -53,6 +53,7 @@
     </main>
 
     {{-- Pied de page (section 4.1 du cahier des charges) --}}
+        {{-- Pied de page : Produit · Ressources · Légal · Contact, puis l'éditeur et le copyright --}}
     <footer class="band">
         <div class="wrap">
             <div class="cols">
@@ -61,17 +62,20 @@
                         <img src="{{ asset('images/logo-dpo.png') }}" alt="dpo.bj – Data Protection Officer" width="64" height="76">
                     </a>
                     <p class="small" style="margin-top:10px">
+                        Votre conformité au Livre V du Code du numérique : l'outil Sitael, l'accompagnement et la formation.
+                    </p>
+                    <p class="small">
                         Service privé, sans lien avec l'APDP. Ni le logo ni la charte graphique de l'APDP ne sont utilisés.
                     </p>
                 </div>
                 <div class="small">
-                    <b>Le site</b><br>
+                    <b>Produit</b><br>
                     <a href="{{ route('site.outil') }}">Sitael, l'outil</a><br>
-                    
+                    <a href="{{ route('site.tarifs') }}">Tarifs</a><br>
+                    <a href="{{ route('site.services') }}">Services</a><br>
                     <a href="{{ route('site.diagnostic') }}">Diagnostic gratuit</a><br>
                     <a href="{{ route('site.quiz') }}">Quiz</a><br>
-                    <a href="{{ route('site.scanner') }}">Scanner de site</a><br>
-                    <a href="{{ route('site.tarifs') }}">Tarifs</a>
+                    <a href="{{ route('site.scanner') }}">Scanner de site</a>
                 </div>
                 <div class="small">
                     <b>Ressources</b><br>
@@ -80,24 +84,23 @@
                     <a href="{{ route('site.ressources') }}">Ressources et blog</a>
                 </div>
                 <div class="small">
-                    <b>Éditeur</b><br>
-                    <x-a-completer :valeur="config('editeur.raison_sociale')" />, <x-a-completer :valeur="config('editeur.forme_juridique')" /><br>
-                    <x-a-completer :valeur="config('editeur.siege')" /><br>
-                    RCCM : <x-a-completer :valeur="config('editeur.rccm')" /><br>
-                    IFU : <x-a-completer :valeur="config('editeur.ifu')" /><br>
-                    
-                    <a href="{{ route('site.mentions') }}">Mentions légales</a> ·
-                    <a href="{{ route('site.confidentialite') }}">Confidentialité</a>
+                    <b>Légal</b><br>
+                    <a href="{{ route('site.mentions') }}">Mentions légales</a><br>
+                    <a href="{{ route('site.confidentialite') }}">Politique de confidentialité</a><br>
+                    <a href="{{ route('site.confidentialite') }}#cookies">Cookies</a>
                 </div>
                 <div class="small">
                     <b>Contact</b><br>
+                    <a href="{{ route('site.contact') }}">Nous contacter</a><br>
                     <a href="mailto:contact@dpo.bj">contact@dpo.bj</a><br>
                     Téléphone et WhatsApp : <x-a-completer :valeur="config('editeur.telephone')" /><br>
                     DPO de l'éditeur : <a href="mailto:dpo@dpo.bj">dpo@dpo.bj</a>
                 </div>
             </div>
             <p class="small bottom">
-                © {{ date('Y') }} dpo.bj · Édité par <x-a-completer :valeur="config('editeur.raison_sociale')" />
+                Un service de <x-a-completer :valeur="config('editeur.raison_sociale')" /> ·
+                © {{ date('Y') }} dpo.bj. Tous droits réservés.<br>
+                Conçu selon le Livre V du Code du numérique du Bénin
             </p>
         </div>
     </footer>
