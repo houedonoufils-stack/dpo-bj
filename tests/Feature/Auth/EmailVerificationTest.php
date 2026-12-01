@@ -103,3 +103,13 @@ test('already verified user visiting verification link is redirected without fir
     Event::assertNotDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
+
+test("l'e-mail de vérification est en français et sans donnée personnelle", function () {
+    $user = App\Models\User::factory()->unverified()->create(['name' => 'Awa Secrète']);
+
+    $mail = (new Illuminate\Auth\Notifications\VerifyEmail)->toMail($user);
+
+    expect($mail->subject)->toBe('Confirmez votre adresse e-mail · Sitael')
+        ->and($mail->actionText)->toBe('Confirmer mon adresse')
+        ->and(implode(' ', $mail->introLines))->not->toContain('Awa');
+});

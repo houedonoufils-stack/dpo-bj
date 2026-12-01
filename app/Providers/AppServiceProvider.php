@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +31,16 @@ class AppServiceProvider extends ServiceProvider
             if ($this->app->environment('production'))  {
             URL::forceScheme('https');
         }
+
+                // E-mail de vérification de Sitael, en français et sans donnée personnelle
+        VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => (new MailMessage)
+            ->subject('Confirmez votre adresse e-mail · Sitael')
+            ->greeting('Bonjour,')
+            ->line('Merci d\'avoir créé votre compte Sitael. Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail.')
+            ->action('Confirmer mon adresse', $url)
+            ->line('Ce lien expire dans '.config('auth.verification.expire', 60).' minutes.')
+            ->line('Si vous n\'avez pas créé de compte, ignorez simplement cet e-mail.')
+            ->salutation('L\'équipe dpo.bj'));
     }
 
     /**
