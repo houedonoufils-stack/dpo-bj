@@ -9,61 +9,65 @@ import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
+// Style « technique bleu clair » de dpo.bj
+const champ =
+    'h-11 rounded-xl border-[#BAE6FD] bg-[#F8FBFE] focus-visible:border-[#0284C7] focus-visible:ring-[#BAE6FD]';
+
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title="Mot de passe oublié" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-center text-sm font-medium text-green-700">
                     {status}
                 </div>
             )}
 
-            <div className="space-y-6">
-                <Form {...email.form()}>
+            <div className="flex flex-col gap-5">
+                <Form {...email.form()} className="flex flex-col gap-5">
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email" className="font-semibold">
+                                    Adresse e-mail
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    autoComplete="email"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder="vous@organisation.bj"
+                                    className={champ}
                                 />
-
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="my-6 flex items-center justify-start">
-                                <Button
-                                    className="w-full"
-                                    disabled={processing}
-                                    data-test="email-password-reset-link-button"
-                                >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    Email password reset link
-                                </Button>
-                            </div>
+                            <Button
+                                className="h-12 w-full rounded-full bg-[#0369A1] text-base font-bold text-white hover:bg-[#075985]"
+                                disabled={processing}
+                                data-test="email-password-reset-link-button"
+                            >
+                                {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                                Recevoir le lien
+                            </Button>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
-                </div>
+                <p className="text-center text-sm text-[#3B5470]">
+                    Vous vous en souvenez ?{' '}
+                    <TextLink href={login()} className="font-semibold text-[#0369A1]">
+                        Se connecter
+                    </TextLink>
+                </p>
             </div>
         </>
     );
 }
 
 ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
+    title: 'Mot de passe oublié',
+    description: 'Indiquez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.',
 };

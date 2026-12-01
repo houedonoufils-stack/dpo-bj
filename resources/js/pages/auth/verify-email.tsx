@@ -9,28 +9,41 @@ import { send } from '@/routes/verification';
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Email verification" />
+            <Head title="Vérification de l'adresse e-mail" />
+
+            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] p-4 text-sm text-[#3B5470]">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0369A1" strokeWidth="2" className="mt-0.5 flex-none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                </svg>
+                <span>
+                    Ouvrez l'e-mail « Confirmez votre adresse e-mail · Sitael » et cliquez sur le bouton.
+                    Pensez à regarder dans les <b>spams</b>.
+                </span>
+            </div>
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                <div className="mb-5 rounded-xl border border-green-200 bg-green-50 p-3 text-center text-sm font-medium text-green-700">
+                    Un nouveau lien de confirmation vient d'être envoyé à l'adresse indiquée lors de votre inscription.
                 </div>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} className="flex flex-col gap-4 text-center">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
+                        <Button
+                            disabled={processing}
+                            className="h-12 w-full rounded-full bg-[#0369A1] text-base font-bold text-white hover:bg-[#075985]"
+                        >
                             {processing && <Spinner />}
-                            Resend verification email
+                            Renvoyer l'e-mail de confirmation
                         </Button>
 
                         <TextLink
                             href={logout()}
-                            className="mx-auto block text-sm"
+                            className="mx-auto block text-sm font-semibold text-[#0369A1]"
                         >
-                            Log out
+                            Se déconnecter
                         </TextLink>
                     </>
                 )}
@@ -40,7 +53,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Email verification',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+    title: 'Confirmez votre adresse e-mail',
+    description: 'Nous venons de vous envoyer un lien. Cliquez dessus pour activer votre compte Sitael.',
 };
