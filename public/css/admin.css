@@ -109,3 +109,47 @@
 .dpo-date-tuile b { display: block; font: 600 20px var(--mono); color: var(--pri); }
 .dpo-date-tuile span { font: 500 11px var(--mono); color: var(--mut); text-transform: uppercase; }
 .dpo-colonne { display: flex; flex-direction: column; gap: 20px; }
+
+/* Carte de l'utilisateur en bas du menu de gauche */
+.dpo-sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: auto 16px 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e0f2fe;
+}
+
+.dpo-sidebar-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: #0369a1;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.dpo-sidebar-infos {
+    min-width: 0;
+}
+
+.dpo-sidebar-nom {
+    margin: 0;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dpo-sidebar-role {
+    margin: 0;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 12px;
+    color: #64748b;
+}

@@ -45,6 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ->font('Plus Jakarta Sans', url: asset('css/polices-admin.css'), provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.filemtime(public_path('css/admin.css')).'">')
             // La cloche des notifications, en haut à droite
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.sidebar-utilisateur')->render())
             ->databaseNotifications()
             ->navigationGroups(['Académie'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
