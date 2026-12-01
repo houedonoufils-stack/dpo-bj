@@ -107,8 +107,9 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
+            Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
             'teamInvitation' => $this->teamInvitation($request),
+            'offre' => $this->offreChoisie($request),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
@@ -162,6 +163,35 @@ class FortifyServiceProvider extends ServiceProvider
         return [
             'code' => $invitation->code,
             'teamName' => $invitation->team->name,
+        ];
+    }
+
+        /**
+     * L'offre choisie sur la page Tarifs (/register?offre=basic), pour l'afficher sur l'inscription.
+     *
+     * @return array{slug: string, nom: string, prix: string}|null
+     */
+    private function offreChoisie(Request $request): ?array
+    {
+        $slug = $request->query('offre');
+
+        if (! is_string($slug)) {
+            return null;
+        }
+
+        $offre = collect(config('tarifs.offres'))->firstWhere('slug', $slug);
+
+        if (! $offre) {
+            return null;
+        }
+
+        // Prix annuel : 12 mois moins les mois offerts (12 payés 10)
+        $mois = 12 - (int) config('tarifs.remise_annuelle_mois');
+
+        return [
+            'slug' => $offre['slug'],
+            'nom' => $offre['nom'],
+            'prix' => number_format($offre['prix_mensuel'] * $mois, 0, ',', ' '),
         ];
     }
 }

@@ -11,20 +11,27 @@ import { login } from '@/routes';
 import { store } from '@/routes/register';
 import type { TeamInvitationContext } from '@/types';
 
+type Offre = { slug: string; nom: string; prix: string };
+
 type Props = {
     passwordRules: string;
     teamInvitation?: TeamInvitationContext | null;
+    offre?: Offre | null; // envoyée par le serveur quand on vient de la page Tarifs
 };
 
-export default function Register({ passwordRules, teamInvitation }: Props) {
+// Style « technique bleu clair » de dpo.bj
+const champ =
+    'h-11 rounded-xl border-[#BAE6FD] bg-[#F8FBFE] focus-visible:border-[#0284C7] focus-visible:ring-[#BAE6FD]';
+
+export default function Register({ passwordRules, teamInvitation, offre }: Props) {
     return (
         <>
-            <Head title="Register" />
+            <Head title="Créer un compte" />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-5"
             >
                 {({ processing, errors }) => (
                     <>
@@ -35,9 +42,28 @@ export default function Register({ passwordRules, teamInvitation }: Props) {
                             />
                         )}
 
-                        <div className="grid gap-6">
+                        {offre && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-3">
+                                <div className="leading-tight">
+                                    <div className="font-mono text-[11px] font-semibold text-[#0369A1]">
+                                        OFFRE CHOISIE
+                                    </div>
+                                    <div className="font-bold">
+                                        {offre.nom} · {offre.prix} F HT par an
+                                    </div>
+                                </div>
+                                <a href="/tarifs" className="text-sm font-semibold text-[#0369A1] hover:underline">
+                                    Changer
+                                </a>
+                                <input type="hidden" name="offre" value={offre.slug} />
+                            </div>
+                        )}
+
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name" className="font-semibold">
+                                    Nom et prénom
+                                </Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -46,16 +72,16 @@ export default function Register({ passwordRules, teamInvitation }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Full name"
+                                    placeholder="Koffi Adjovi"
+                                    className={champ}
                                 />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
+                                <InputError message={errors.name} className="mt-2" />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email" className="font-semibold">
+                                    Adresse e-mail professionnelle
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -63,71 +89,90 @@ export default function Register({ passwordRules, teamInvitation }: Props) {
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder="vous@organisation.bj"
+                                    className={champ}
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
-                                <PasswordInput
-                                    id="password"
-                                    required
-                                    tabIndex={3}
-                                    autoComplete="new-password"
-                                    name="password"
-                                    placeholder="Password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError message={errors.password} />
-                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password" className="font-semibold">
+                                        Mot de passe
+                                    </Label>
+                                    <PasswordInput
+                                        id="password"
+                                        required
+                                        tabIndex={3}
+                                        autoComplete="new-password"
+                                        name="password"
+                                        placeholder="Mot de passe"
+                                        passwordrules={passwordRules}
+                                        className={champ}
+                                    />
+                                    <InputError message={errors.password} />
+                                </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    required
-                                    tabIndex={4}
-                                    autoComplete="new-password"
-                                    name="password_confirmation"
-                                    placeholder="Confirm password"
-                                    passwordrules={passwordRules}
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password_confirmation" className="font-semibold">
+                                        Confirmation
+                                    </Label>
+                                    <PasswordInput
+                                        id="password_confirmation"
+                                        required
+                                        tabIndex={4}
+                                        autoComplete="new-password"
+                                        name="password_confirmation"
+                                        placeholder="Confirmez"
+                                        passwordrules={passwordRules}
+                                        className={champ}
+                                    />
+                                    <InputError message={errors.password_confirmation} />
+                                </div>
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="mt-1 h-12 w-full rounded-full bg-[#0369A1] text-base font-bold text-white hover:bg-[#075985]"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Create account
+                                Créer mon compte
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
+                        {/* Information obligatoire lors de la collecte (art. 415) */}
+                        <p className="text-xs leading-relaxed text-[#3B5470]">
+                            Vos données servent à créer et sécuriser votre compte (contrat). Responsable :
+                            HOUEDONOU &amp; FILS, éditeur de dpo.bj. Vos droits et leur exercice :{' '}
+                            <a href="/confidentialite" className="font-semibold text-[#0369A1] hover:underline">
+                                politique de confidentialité
+                            </a>{' '}
+                            ·{' '}
+                            <a href="mailto:dpo@dpo.bj" className="font-semibold text-[#0369A1] hover:underline">
+                                dpo@dpo.bj
+                            </a>
+                            .
+                        </p>
+
+                        <div className="text-center text-sm text-[#3B5470]">
+                            Vous avez déjà un compte ?{' '}
                             <TextLink
                                 href={
                                     teamInvitation
                                         ? login.url({
                                               query: {
-                                                  invitation:
-                                                      teamInvitation.code,
+                                                  invitation: teamInvitation.code,
                                               },
                                           })
                                         : login()
                                 }
                                 data-test="team-invitation-login-link"
                                 tabIndex={6}
+                                className="font-semibold text-[#0369A1]"
                             >
-                                Log in
+                                Se connecter
                             </TextLink>
                         </div>
                     </>
@@ -138,6 +183,6 @@ export default function Register({ passwordRules, teamInvitation }: Props) {
 }
 
 Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    title: 'Créer un compte',
+    description: 'Essai gratuit de 15 jours, sans moyen de paiement.',
 };

@@ -49,8 +49,8 @@
                     @if ($offre['prix'] === null)
                         <a class="btn" href="{{ route('site.contact') }}">Demander un devis</a>
                     @else
-                        <a @class(['btn', 'hot' => $offre['mise_en_avant'], 'pri' => ! $offre['mise_en_avant']]) href="{{ route('register') }}">
-                            Essayer {{ $essaiJours }} jours
+                        <a @class(['btn', 'hot' => $offre['mise_en_avant'], 'pri' => ! $offre['mise_en_avant']]) href="{{ route('register', ['offre' => $offre['slug']]) }}">
+                            Choisir {{ $offre['nom'] }}
                         </a>
                     @endif
                 </article>

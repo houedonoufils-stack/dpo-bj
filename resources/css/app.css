@@ -2,16 +2,35 @@
 
 @import 'tw-animate-css';
 
+/* Polices hébergées sur notre serveur, comme le site public (pas de Google Fonts) */
+@font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('/fonts/ibm-plex-mono-500.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('/fonts/ibm-plex-mono-600.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -61,40 +80,41 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Style « technique bleu clair » de dpo.bj */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --background: #F4F9FE;
+    --foreground: #0C2A43;
+    --card: #FFFFFF;
+    --card-foreground: #0C2A43;
+    --popover: #FFFFFF;
+    --popover-foreground: #0C2A43;
+    --primary: #0369A1;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F0F9FF;
+    --secondary-foreground: #0369A1;
+    --muted: #EAF3FB;
+    --muted-foreground: #3B5470;
+    --accent: #E0F2FE;
+    --accent-foreground: #0369A1;
+    --destructive: #B91C1C;
+    --destructive-foreground: #B91C1C;
+    --border: #D6EAF8;
+    --input: #BAE6FD;
+    --ring: #7DD3FC;
+    --chart-1: #0369A1;
+    --chart-2: #0284C7;
+    --chart-3: #7DD3FC;
+    --chart-4: #F59E0B;
+    --chart-5: #166534;
+    --radius: 0.75rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #0C2A43;
+    --sidebar-primary: #0369A1;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #E0F2FE;
+    --sidebar-accent-foreground: #0369A1;
+    --sidebar-border: #D6EAF8;
+    --sidebar-ring: #7DD3FC;
 }
 
 .dark {

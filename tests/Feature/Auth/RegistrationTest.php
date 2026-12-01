@@ -46,3 +46,16 @@ test('new users can register', function () {
     $user = User::where('email', 'test@example.com')->first();
     $response->assertRedirect(route('dashboard'));
 });
+
+test("l'inscription affiche l'offre choisie sur la page Tarifs", function () {
+    $this->get('/register?offre=avance')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('auth/register')
+            ->where('offre.nom', 'Avancé')
+            ->where('offre.prix', '200 000'));
+
+    $this->get('/register?offre=inconnue')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('offre', null));
+});
