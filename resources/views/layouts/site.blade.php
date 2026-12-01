@@ -94,7 +94,7 @@
                     <a href="{{ route('site.contact') }}">Nous contacter</a><br>
                     <a href="mailto:contact@dpo.bj">contact@dpo.bj</a><br>
                     Téléphone et WhatsApp : <x-a-completer :valeur="config('editeur.telephone')" /><br>
-                    DPO de l'éditeur : <a href="mailto:dpo@dpo.bj">dpo@dpo.bj</a>
+                    DPO de l'éditeur : <a href="mailto:dpo@houedonou@gmail.com">dpo@houedonou@gmail.com</a>
                 </div>
             </div>
             <p class="small bottom">
