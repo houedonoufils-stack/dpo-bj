@@ -17,6 +17,8 @@ use App\Http\Controllers\Site\ApprendreController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\LegalController;
 
+use App\Http\Controllers\ValiderCodePresenceController;
+
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -56,6 +58,10 @@ Route::prefix('{current_team}')
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
+        // Saisie du code de présence par l'apprenant : 10 essais par minute au plus
+    Route::post('presence', ValiderCodePresenceController::class)
+        ->middleware(['verified', 'throttle:10,1'])
+        ->name('presence.valider');
 });
 
 require __DIR__.'/settings.php';

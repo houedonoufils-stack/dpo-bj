@@ -107,13 +107,13 @@
     --chart-4: #F59E0B;
     --chart-5: #166534;
     --radius: 0.75rem;
-    --sidebar: #FFFFFF;
-    --sidebar-foreground: #0C2A43;
+    --sidebar: #DDF0FC;
+    --sidebar-foreground: #0C4A6E;
     --sidebar-primary: #0369A1;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #E0F2FE;
+    --sidebar-accent: #FFFFFF;
     --sidebar-accent-foreground: #0369A1;
-    --sidebar-border: #D6EAF8;
+    --sidebar-border: #BAE6FD;
     --sidebar-ring: #7DD3FC;
 }
 
@@ -160,4 +160,17 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* Menu de Sitael : bleu clair quadrillé, l'élément actif en carte blanche (maquette validée) */
+[data-sidebar='sidebar'] {
+    background-image:
+        linear-gradient(rgba(3, 105, 161, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(3, 105, 161, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+[data-sidebar='menu-button'][data-active='true'] {
+    box-shadow: 0 4px 14px rgba(3, 105, 161, 0.12);
+    font-weight: 700;
 }
