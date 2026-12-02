@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Teams;
 
+use App\Enums\RoleConformite;
 use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Rules\UniqueTeamInvitation;
@@ -25,6 +26,7 @@ class CreateTeamInvitationRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255', new UniqueTeamInvitation($team)],
             'role' => ['required', 'string', Rule::enum(TeamRole::class)],
+            'role_conformite' => ['nullable', 'string', Rule::enum(RoleConformite::class)],
         ];
     }
 }

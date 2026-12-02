@@ -4,6 +4,8 @@ namespace App\Concerns;
 
 use App\Data\TeamPermissions;
 use App\Data\UserTeam;
+use App\Enums\PermissionConformite;
+use App\Enums\RoleConformite;
 use App\Enums\TeamPermission;
 use App\Enums\TeamRole;
 use App\Models\Membership;
@@ -25,7 +27,7 @@ trait HasTeams
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'team_members', 'user_id', 'team_id')
-            ->withPivot(['role'])
+            ->withPivot(['role', 'role_conformite', 'fonction'])
             ->withTimestamps();
     }
 
@@ -126,6 +128,25 @@ trait HasTeams
             ->where('team_id', $team->id)
             ->first()
             ?->role;
+    }
+
+    /**
+     * Rôle de conformité de l'utilisateur dans l'organisation (responsable, DPO, référent, lecteur).
+     */
+    public function roleConformite(Team $team): ?RoleConformite
+    {
+        return $this->teamMemberships()
+            ->where('team_id', $team->id)
+            ->first()
+            ?->role_conformite;
+    }
+
+    /**
+     * L'utilisateur a-t-il cette permission dans l'outil de conformité de l'organisation ?
+     */
+    public function aPermissionConformite(Team $team, PermissionConformite $permission): bool
+    {
+        return $this->roleConformite($team)?->aPermission($permission) ?? false;
     }
 
     /**

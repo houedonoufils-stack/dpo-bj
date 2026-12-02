@@ -13,7 +13,12 @@ enum TeamRole: string
      */
     public function label(): string
     {
-        return ucfirst($this->value);
+        // Accès au compte de l'organisation (cahier, section 2.3 : « Administrateur de compte »)
+        return match ($this) {
+            self::Owner => 'Titulaire du compte',
+            self::Admin => 'Administrateur de compte',
+            self::Member => 'Membre',
+        };
     }
 
     /**

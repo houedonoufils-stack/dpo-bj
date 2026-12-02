@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Teams;
 
 use App\Actions\Teams\CreateTeam;
+use App\Enums\FonctionMembre;
+use App\Enums\RoleConformite;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Teams\DeleteTeamRequest;
@@ -60,6 +62,8 @@ class TeamController extends Controller
                 'name' => $team->name,
                 'slug' => $team->slug,
                 'isPersonal' => $team->is_personal,
+                'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
+                'enEssai' => $team->estEnEssai(),
             ],
             'members' => $team->members()->get()->map(function (User $member) {
                 /** @var Membership $membership */
@@ -72,6 +76,11 @@ class TeamController extends Controller
                     'avatar' => $member->avatar ?? null,
                     'role' => $membership->role->value,
                     'role_label' => $membership->role->label(),
+                    'role_conformite' => $membership->role_conformite?->value,
+                    'role_conformite_label' => $membership->role_conformite?->label(),
+                    'fonction' => $membership->fonction?->value,
+                    'fonction_label' => $membership->fonction?->label(),
+                    'alerte' => FonctionMembre::alerte($membership->role_conformite, $membership->fonction),
                 ];
             }),
             'invitations' => $team->invitations()
@@ -82,10 +91,13 @@ class TeamController extends Controller
                     'email' => $invitation->email,
                     'role' => $invitation->role->value,
                     'role_label' => $invitation->role->label(),
+                    'role_conformite_label' => $invitation->role_conformite?->label(),
                     'created_at' => $invitation->created_at->toISOString(),
                 ]),
             'permissions' => $user->toTeamPermissions($team),
             'availableRoles' => TeamRole::assignable(),
+            'rolesConformite' => RoleConformite::options(),
+            'fonctions' => FonctionMembre::options(),
         ]);
     }
 

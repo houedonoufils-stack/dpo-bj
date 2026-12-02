@@ -1,5 +1,8 @@
 export type TeamRole = 'owner' | 'admin' | 'member';
 
+/** Rôle de conformité dans une organisation (cahier des charges, section 2.3). */
+export type RoleConformite = 'responsable' | 'dpo' | 'referent' | 'lecteur';
+
 export type Team = {
     id: number;
     name: string;
@@ -8,6 +11,8 @@ export type Team = {
     role?: TeamRole;
     roleLabel?: string;
     isCurrent?: boolean;
+    essaiJusquAu?: string | null;
+    enEssai?: boolean;
 };
 
 export type TeamMember = {
@@ -17,6 +22,11 @@ export type TeamMember = {
     avatar?: string | null;
     role: TeamRole;
     role_label: string;
+    role_conformite: RoleConformite | null;
+    role_conformite_label: string | null;
+    fonction: string | null;
+    fonction_label: string | null;
+    alerte: string | null;
 };
 
 export type TeamInvitation = {
@@ -24,7 +34,19 @@ export type TeamInvitation = {
     email: string;
     role: TeamRole;
     role_label: string;
+    role_conformite_label: string | null;
     created_at: string;
+};
+
+export type RoleConformiteOption = {
+    value: RoleConformite;
+    label: string;
+    description: string;
+};
+
+export type FonctionOption = {
+    value: string;
+    label: string;
 };
 
 export type TeamInvitationContext = {

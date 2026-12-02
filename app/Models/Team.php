@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Concerns\GeneratesUniqueTeamSlugs;
 use App\Enums\TeamRole;
-use Database\Factories\TeamFactory;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $slug
  * @property bool $is_personal
+ * @property Carbon|null $essai_jusqu_au
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $members
  */
-#[Fillable(['name', 'slug', 'is_personal'])]
+#[Fillable(['name', 'slug', 'is_personal', 'essai_jusqu_au'])]
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */
@@ -71,7 +72,7 @@ class Team extends Model
     {
         return $this->belongsToMany(User::class, 'team_members', 'team_id', 'user_id')
             ->using(Membership::class)
-            ->withPivot(['role'])
+            ->withPivot(['role', 'role_conformite', 'fonction'])
             ->withTimestamps();
     }
 
@@ -104,7 +105,14 @@ class Team extends Model
     {
         return [
             'is_personal' => 'boolean',
+            'essai_jusqu_au' => 'datetime',
         ];
+    }
+
+    /** L'organisation est-elle dans sa période d'essai gratuit ? */
+    public function estEnEssai(): bool
+    {
+        return $this->essai_jusqu_au !== null && $this->essai_jusqu_au->isFuture();
     }
 
     /**

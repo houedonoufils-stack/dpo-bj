@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Teams;
 
+use App\Enums\RoleConformite;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Teams\CreateTeamInvitationRequest;
@@ -27,6 +28,10 @@ class TeamInvitationController extends Controller
         $invitation = $team->invitations()->create([
             'email' => $request->validated('email'),
             'role' => TeamRole::from($request->validated('role')),
+            // Dans une organisation, chaque invité reçoit un rôle de conformité (lecteur par défaut)
+            'role_conformite' => $team->is_personal
+                ? null
+                : (RoleConformite::tryFrom((string) $request->validated('role_conformite')) ?? RoleConformite::Lecteur),
             'invited_by' => $request->user()->id,
             'expires_at' => now()->addDays(3),
         ]);
@@ -67,7 +72,7 @@ class TeamInvitationController extends Controller
 
             $team->memberships()->firstOrCreate(
                 ['user_id' => $user->id],
-                ['role' => $invitation->role],
+                ['role' => $invitation->role, 'role_conformite' => $invitation->role_conformite],
             );
 
             $invitation->update(['accepted_at' => now()]);
