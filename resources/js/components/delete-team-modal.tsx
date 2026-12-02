@@ -47,31 +47,25 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                     {({ errors, processing }) => (
                         <>
                             <DialogHeader>
-                                <DialogTitle>Are you sure?</DialogTitle>
+                                <DialogTitle>Supprimer l'organisation ?</DialogTitle>
                                 <DialogDescription>
-                                    This action cannot be undone. This will
-                                    permanently delete the team{' '}
-                                    <strong>"{team.name}"</strong>.
+                                    Cette action est irréversible : l'organisation <strong>« {team.name} »</strong> et ses
+                                    données seront supprimées.
                                 </DialogDescription>
                             </DialogHeader>
 
                             <div className="space-y-4 py-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="confirmation-name">
-                                        Type <strong>"{team.name}"</strong> to
-                                        confirm
+                                        Pour confirmer, tapez <strong>« {team.name} »</strong>
                                     </Label>
                                     <Input
                                         id="confirmation-name"
                                         name="name"
                                         data-test="delete-team-name"
                                         value={confirmationName}
-                                        onChange={(event) =>
-                                            setConfirmationName(
-                                                event.target.value,
-                                            )
-                                        }
-                                        placeholder="Enter team name"
+                                        onChange={(event) => setConfirmationName(event.target.value)}
+                                        placeholder="Nom de l'organisation"
                                         autoComplete="off"
                                     />
                                     <InputError message={errors.name} />
@@ -80,7 +74,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
 
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
-                                    <Button variant="secondary">Cancel</Button>
+                                    <Button variant="secondary">Annuler</Button>
                                 </DialogClose>
 
                                 <Button
@@ -89,7 +83,7 @@ export default function DeleteTeamModal({ team, open, onOpenChange }: Props) {
                                     data-test="delete-team-confirm"
                                     disabled={!canDeleteTeam || processing}
                                 >
-                                    Delete team
+                                    Supprimer définitivement
                                 </Button>
                             </DialogFooter>
                         </>

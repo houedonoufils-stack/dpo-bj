@@ -24,29 +24,24 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
-                <Form
-                    key={String(open)}
-                    {...store.form()}
-                    className="space-y-6"
-                    onSuccess={() => setOpen(false)}
-                >
+                <Form key={String(open)} {...store.form()} className="space-y-6" onSuccess={() => setOpen(false)}>
                     {({ errors, processing }) => (
                         <>
                             <DialogHeader>
-                                <DialogTitle>Create a new team</DialogTitle>
+                                <DialogTitle>Nouvelle organisation</DialogTitle>
                                 <DialogDescription>
-                                    Create a new team to collaborate with
-                                    others.
+                                    Créez l'organisation à mettre en conformité. Elle démarre avec 15 jours d'essai
+                                    gratuit, et vous en devenez le titulaire du compte et le responsable du traitement.
                                 </DialogDescription>
                             </DialogHeader>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Team name</Label>
+                                <Label htmlFor="name">Nom de l'organisation</Label>
                                 <Input
                                     id="name"
                                     name="name"
                                     data-test="create-team-name"
-                                    placeholder="My team"
+                                    placeholder="Ex. : Clinique Exemple SARL"
                                     required
                                 />
                                 <InputError message={errors.name} />
@@ -54,15 +49,11 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
 
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
-                                    <Button variant="secondary">Cancel</Button>
+                                    <Button variant="secondary">Annuler</Button>
                                 </DialogClose>
 
-                                <Button
-                                    type="submit"
-                                    data-test="create-team-submit"
-                                    disabled={processing}
-                                >
-                                    Create team
+                                <Button type="submit" data-test="create-team-submit" disabled={processing}>
+                                    Créer l'organisation
                                 </Button>
                             </DialogFooter>
                         </>

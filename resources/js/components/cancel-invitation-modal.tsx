@@ -20,12 +20,7 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-export default function CancelInvitationModal({
-    team,
-    invitation,
-    open,
-    onOpenChange,
-}: Props) {
+export default function CancelInvitationModal({ team, invitation, open, onOpenChange }: Props) {
     const [processing, setProcessing] = useState(false);
 
     const cancelInvitation = () => {
@@ -44,16 +39,16 @@ export default function CancelInvitationModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Cancel invitation</DialogTitle>
+                    <DialogTitle>Annuler l'invitation</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to cancel the invitation for{' '}
-                        <strong>{invitation?.email}</strong>?
+                        Voulez-vous vraiment annuler l'invitation envoyée à <strong>{invitation?.email}</strong> ? Le
+                        lien reçu ne fonctionnera plus.
                     </DialogDescription>
                 </DialogHeader>
 
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="secondary">Keep invitation</Button>
+                        <Button variant="secondary">Garder l'invitation</Button>
                     </DialogClose>
 
                     <Button
@@ -62,7 +57,7 @@ export default function CancelInvitationModal({
                         disabled={processing}
                         onClick={cancelInvitation}
                     >
-                        Cancel invitation
+                        Annuler l'invitation
                     </Button>
                 </DialogFooter>
             </DialogContent>

@@ -38,25 +38,20 @@ export default function LeaveTeamModal({ team, open, onOpenChange }: Props) {
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Leave team</DialogTitle>
+                    <DialogTitle>Quitter l'organisation</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to leave{' '}
-                        <strong>{team?.name}</strong>?
+                        Voulez-vous vraiment quitter <strong>{team?.name}</strong> ? Vous n'aurez plus accès à ses
+                        données.
                     </DialogDescription>
                 </DialogHeader>
 
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="secondary">Cancel</Button>
+                        <Button variant="secondary">Annuler</Button>
                     </DialogClose>
 
-                    <Button
-                        variant="destructive"
-                        data-test="leave-team-confirm"
-                        disabled={processing}
-                        onClick={leaveTeam}
-                    >
-                        Leave team
+                    <Button variant="destructive" data-test="leave-team-confirm" disabled={processing} onClick={leaveTeam}>
+                        Quitter
                     </Button>
                 </DialogFooter>
             </DialogContent>

@@ -6,12 +6,7 @@ import Heading from '@/components/heading';
 import LeaveTeamModal from '@/components/leave-team-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { edit, index } from '@/routes/teams';
 import type { Team } from '@/types';
 
@@ -30,52 +25,41 @@ export default function TeamsIndex({ teams }: Props) {
 
     return (
         <>
-            <Head title="Teams" />
+            <Head title="Organisations" />
 
-            <h1 className="sr-only">Teams</h1>
+            <h1 className="sr-only">Organisations</h1>
 
             <div className="flex flex-col space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                     <Heading
                         variant="small"
-                        title="Teams"
-                        description="Manage your teams and team memberships"
+                        title="Organisations"
+                        description="Vos organisations, et votre espace personnel d'apprenant"
                     />
 
                     <CreateTeamModal>
                         <Button data-test="teams-new-team-button">
-                            <Plus /> New team
+                            <Plus /> Nouvelle organisation
                         </Button>
                     </CreateTeamModal>
                 </div>
 
                 <div className="space-y-3">
                     {teams.map((team) => {
-                        const canLeaveTeam =
-                            !team.isPersonal && team.role !== 'owner';
+                        const canLeaveTeam = !team.isPersonal && team.role !== 'owner';
 
                         return (
                             <div
                                 key={team.id}
                                 data-test="team-row"
-                                className="flex items-center justify-between gap-4 rounded-lg border p-4"
+                                className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4"
                             >
-                                <div className="flex items-center gap-4">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-medium">
-                                                {team.name}
-                                            </span>
-                                            {team.isPersonal ? (
-                                                <Badge variant="secondary">
-                                                    Personal
-                                                </Badge>
-                                            ) : null}
-                                        </div>
-                                        <span className="text-sm text-muted-foreground">
-                                            {team.roleLabel}
-                                        </span>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-medium">{team.name}</span>
+                                        {team.isPersonal ? <Badge variant="secondary">Espace personnel</Badge> : null}
                                     </div>
+                                    <span className="text-sm text-muted-foreground">{team.roleLabel}</span>
                                 </div>
 
                                 <TooltipProvider>
@@ -87,17 +71,14 @@ export default function TeamsIndex({ teams }: Props) {
                                                         variant="ghost"
                                                         size="sm"
                                                         data-test="team-leave-button"
-                                                        onClick={() =>
-                                                            openLeaveTeamDialog(
-                                                                team,
-                                                            )
-                                                        }
+                                                        aria-label={`Quitter ${team.name}`}
+                                                        onClick={() => openLeaveTeamDialog(team)}
                                                     >
                                                         <LogOut className="h-4 w-4" />
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p>Leave team</p>
+                                                    <p>Quitter l'organisation</p>
                                                 </TooltipContent>
                                             </Tooltip>
                                         ) : null}
@@ -105,45 +86,27 @@ export default function TeamsIndex({ teams }: Props) {
                                         {team.role === 'member' ? (
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        data-test="team-view-button"
-                                                        asChild
-                                                    >
-                                                        <Link
-                                                            href={edit(
-                                                                team.slug,
-                                                            )}
-                                                        >
+                                                    <Button variant="ghost" size="sm" data-test="team-view-button" asChild>
+                                                        <Link href={edit(team.slug)} aria-label={`Voir ${team.name}`}>
                                                             <Eye className="h-4 w-4" />
                                                         </Link>
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p>View team</p>
+                                                    <p>Voir</p>
                                                 </TooltipContent>
                                             </Tooltip>
                                         ) : (
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        data-test="team-edit-button"
-                                                        asChild
-                                                    >
-                                                        <Link
-                                                            href={edit(
-                                                                team.slug,
-                                                            )}
-                                                        >
+                                                    <Button variant="ghost" size="sm" data-test="team-edit-button" asChild>
+                                                        <Link href={edit(team.slug)} aria-label={`Gérer ${team.name}`}>
                                                             <Pencil className="h-4 w-4" />
                                                         </Link>
                                                     </Button>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p>Edit team</p>
+                                                    <p>Gérer</p>
                                                 </TooltipContent>
                                             </Tooltip>
                                         )}
@@ -155,17 +118,13 @@ export default function TeamsIndex({ teams }: Props) {
 
                     {teams.length === 0 ? (
                         <p className="py-8 text-center text-muted-foreground">
-                            You don't belong to any teams yet.
+                            Vous ne faites partie d'aucune organisation pour le moment.
                         </p>
                     ) : null}
                 </div>
             </div>
 
-            <LeaveTeamModal
-                team={teamLeaving}
-                open={leaveTeamDialogOpen}
-                onOpenChange={setLeaveTeamDialogOpen}
-            />
+            <LeaveTeamModal team={teamLeaving} open={leaveTeamDialogOpen} onOpenChange={setLeaveTeamDialogOpen} />
         </>
     );
 }
@@ -173,7 +132,7 @@ export default function TeamsIndex({ teams }: Props) {
 TeamsIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Teams',
+            title: 'Organisations',
             href: index(),
         },
     ],
