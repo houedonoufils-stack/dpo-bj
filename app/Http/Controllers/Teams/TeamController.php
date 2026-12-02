@@ -42,9 +42,10 @@ class TeamController extends Controller
 
         $team = $createTeam->handle($request->user(), $request->validated('name'));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
 
-        return to_route('teams.edit', ['team' => $team->slug]);
+        // Nouvelle organisation : on enchaîne sur l'onboarding (les 5 questions)
+        return to_route('onboarding.questions', ['current_team' => $team->slug]);
     }
 
     /**
@@ -64,6 +65,7 @@ class TeamController extends Controller
                 'isPersonal' => $team->is_personal,
                 'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
                 'enEssai' => $team->estEnEssai(),
+                'onboardingTermine' => $team->onboardingTermine(),
             ],
             'members' => $team->members()->get()->map(function (User $member) {
                 /** @var Membership $membership */

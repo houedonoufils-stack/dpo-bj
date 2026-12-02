@@ -20,6 +20,13 @@ use Illuminate\Support\Carbon;
  * @property string $slug
  * @property bool $is_personal
  * @property Carbon|null $essai_jusqu_au
+ * @property string|null $secteur                        // NOUVEAU
+ * @property string|null $taille                         // NOUVEAU
+ * @property string|null $statut                         // NOUVEAU
+ * @property string|null $implantation                   // NOUVEAU
+ * @property string|null $dpo_designe                    // NOUVEAU
+ * @property array<int, string>|null $traitements_types  // NOUVEAU
+ * @property Carbon|null $onboarding_termine_le          // NOUVEAU
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
@@ -27,7 +34,11 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $members
  */
-#[Fillable(['name', 'slug', 'is_personal', 'essai_jusqu_au'])]
+#[Fillable([
+    'name', 'slug', 'is_personal', 'essai_jusqu_au',
+    'secteur', 'taille', 'statut', 'implantation', 'dpo_designe', // NOUVEAU
+    'traitements_types', 'onboarding_termine_le',                 // NOUVEAU
+])]
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */
@@ -106,6 +117,8 @@ class Team extends Model
         return [
             'is_personal' => 'boolean',
             'essai_jusqu_au' => 'datetime',
+            'traitements_types' => 'array',         // NOUVEAU
+            'onboarding_termine_le' => 'datetime',  // NOUVEAU
         ];
     }
 
@@ -113,6 +126,21 @@ class Team extends Model
     public function estEnEssai(): bool
     {
         return $this->essai_jusqu_au !== null && $this->essai_jusqu_au->isFuture();
+    }
+
+    // NOUVEAU
+    /** Les 5 questions de l'onboarding ont-elles été répondues ? */
+    public function aReponduAuxQuestions(): bool
+    {
+        return $this->secteur !== null && $this->taille !== null && $this->statut !== null
+            && $this->implantation !== null && $this->dpo_designe !== null;
+    }
+
+    // NOUVEAU
+    /** L'onboarding est-il terminé (questions et traitements types) ? */
+    public function onboardingTermine(): bool
+    {
+        return $this->onboarding_termine_le !== null;
     }
 
     /**

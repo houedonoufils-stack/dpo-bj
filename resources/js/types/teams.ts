@@ -13,6 +13,7 @@ export type Team = {
     isCurrent?: boolean;
     essaiJusquAu?: string | null;
     enEssai?: boolean;
+    onboardingTermine?: boolean;
 };
 
 export type TeamMember = {

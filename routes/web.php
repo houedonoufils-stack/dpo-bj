@@ -3,6 +3,7 @@
 
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,12 @@ Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+        // Onboarding de l'organisation (cahier des charges, section 4.3)
+        Route::get('demarrage', [OnboardingController::class, 'questions'])->name('onboarding.questions');
+        Route::post('demarrage', [OnboardingController::class, 'enregistrerQuestions'])->name('onboarding.questions.enregistrer');
+        Route::get('demarrage/traitements', [OnboardingController::class, 'traitements'])->name('onboarding.traitements');
+        Route::post('demarrage/traitements', [OnboardingController::class, 'enregistrerTraitements'])->name('onboarding.traitements.enregistrer');
     });
 
 Route::middleware(['auth'])->group(function () {

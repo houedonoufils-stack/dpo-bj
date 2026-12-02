@@ -1,4 +1,4 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
 import { AlertTriangle, ChevronDown, Mail, UserPlus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import CancelInvitationModal from '@/components/cancel-invitation-modal';
@@ -134,6 +134,16 @@ export default function TeamEdit({
                             Votre organisation est en essai jusqu'au <b>{team.essaiJusquAu}</b>. Vous pourrez ensuite
                             choisir une offre.
                         </p>
+                    </div>
+                ) : null} :
+                {estOrganisation && permissions.canUpdateTeam && team.onboardingTermine === false ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#78350F]">
+                        <p>
+                            Présentez votre organisation en 5 questions : Sitael en déduit vos formalités APDP.
+                        </p>
+                        <Button asChild size="sm" data-test="onboarding-lien">
+                            <Link href={`/${team.slug}/demarrage`}>Présenter l'organisation</Link>
+                        </Button>
                     </div>
                 ) : null}
 
