@@ -19,11 +19,11 @@ type TeamSwitcherProps = {
 };
 
 export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
-    const page = usePage();
+       const page = usePage();
     const isMobile = useIsMobile();
     const currentTeam = page.props.currentTeam;
     const teams = page.props.teams ?? [];
-
+    const peutCreer = page.props.peutCreerOrganisation;
     const switchTeam = (team: Team) => {
         const previousTeamSlug = currentTeam?.slug;
 
@@ -127,16 +127,18 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                     </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <CreateTeamModal>
-                    <DropdownMenuItem
-                        data-test="team-switcher-new-team"
-                        className={classeElement}
-                        onSelect={(event) => event.preventDefault()}
-                    >
-                        <Plus className={classeIcone} />
-                        <span>Nouvelle organisation</span>
-                    </DropdownMenuItem>
-                </CreateTeamModal>
+                                {peutCreer ? (
+                    <CreateTeamModal>
+                        <DropdownMenuItem
+                            data-test="team-switcher-new-team"
+                            className={classeElement}
+                            onSelect={(event) => event.preventDefault()}
+                        >
+                            <Plus className={classeIcone} />
+                            <span>Nouvelle organisation</span>
+                        </DropdownMenuItem>
+                    </CreateTeamModal>
+                ) : null}
                 <DropdownMenuItem asChild className={classeElement}>
                     <Link href={toutesMesOrganisations()} data-test="team-switcher-all-teams">
                         <Building2 className={classeIcone} />

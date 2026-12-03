@@ -24,12 +24,12 @@ class TeamPolicy
         return $user->belongsToTeam($team);
     }
 
-    /**
-     * Determine whether the user can create models.
+       /**
+     * Peut-il créer une organisation ? Pas s'il n'y est entré que par invitation.
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->peutCreerOrganisation();
     }
 
     /**

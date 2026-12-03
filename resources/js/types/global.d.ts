@@ -15,6 +15,13 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             currentTeam: Team | null;
             teams: Team[];
+            peutCreerOrganisation: boolean;
+            menuOrganisation: {
+                cle: string;
+                titre: string;
+                lien: string | null;
+                bientot: boolean;
+            }[];
             [key: string]: unknown;
         };
     }

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\TeamInvitation;
+use App\Support\EspaceApprenant;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Support\EspaceApprenant;
 
 class DashboardController extends Controller
 {
@@ -23,7 +23,7 @@ class DashboardController extends Controller
                 ->orWhere('expires_at', '>=', now()))
             ->latest()
             ->get()
-                ->map(fn ($invitation) => [
+            ->map(fn ($invitation) => [
                 'code' => $invitation->code,
                 'inviterName' => $invitation->inviter->name,
                 'team' => [

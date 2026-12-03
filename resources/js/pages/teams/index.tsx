@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Eye, LogOut, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import CreateTeamModal from '@/components/create-team-modal';
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export default function TeamsIndex({ teams }: Props) {
+    const peutCreer = usePage().props.peutCreerOrganisation;
     const [leaveTeamDialogOpen, setLeaveTeamDialogOpen] = useState(false);
     const [teamLeaving, setTeamLeaving] = useState<Team | null>(null);
 
@@ -36,11 +37,13 @@ export default function TeamsIndex({ teams }: Props) {
                         <p className="mt-2 text-[#3B5470]">Vos organisations, et votre espace personnel d'apprenant.</p>
                     </div>
 
-                    <CreateTeamModal>
-                        <Button data-test="teams-new-team-button">
-                            <Plus /> Nouvelle organisation
-                        </Button>
-                    </CreateTeamModal>
+                    {peutCreer ? (
+                        <CreateTeamModal>
+                            <Button data-test="teams-new-team-button">
+                                <Plus /> Nouvelle organisation
+                            </Button>
+                        </CreateTeamModal>
+                    ) : null}
                 </div>
 
                 <div className="space-y-3">

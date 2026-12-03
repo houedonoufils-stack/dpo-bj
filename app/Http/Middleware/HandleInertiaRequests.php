@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Support\EspaceOrganisation;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -46,6 +47,9 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
+            'peutCreerOrganisation' => fn () => $user?->peutCreerOrganisation() ?? false,
+            // Liens du menu « CONFORMITÉ · SITAEL » selon le rôle dans l'organisation choisie
+            'menuOrganisation' => fn () => $user ? EspaceOrganisation::menu($user, $user->currentTeam) : [],
         ];
     }
 }

@@ -148,6 +148,18 @@ trait HasTeams
     {
         return $this->roleConformite($team)?->aPermission($permission) ?? false;
     }
+        /**
+     * Peut-il créer une organisation ?
+     * Oui s'il n'est membre d'aucune organisation (nouveau client, apprenant)
+     * ou s'il est titulaire d'au moins une. Non s'il n'y est entré que par invitation.
+     */
+    public function peutCreerOrganisation(): bool
+    {
+        $organisations = $this->teams()->where('is_personal', false)->get();
+
+        return $organisations->isEmpty()
+            || $organisations->contains(fn (Team $team) => $this->ownsTeam($team));
+    }
 
     /**
      * Get the user's teams as a collection of UserTeam objects.
