@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\GeneratesUniqueTeamSlugs;
 use App\Enums\TeamRole;
 
+use App\Enums\StatutAbonnement;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, TeamInvitation> $invitations
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $members
+ * @property-read Collection<int, Abonnement> $abonnements
  */
 #[Fillable([
     'name', 'slug', 'is_personal', 'essai_jusqu_au',
@@ -105,6 +107,33 @@ class Team extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(TeamInvitation::class);
+    }
+
+        /**
+     * Abonnements de l'organisation (le plus récent en premier).
+     *
+     * @return HasMany<Abonnement, $this>
+     */
+    public function abonnements(): HasMany
+    {
+        return $this->hasMany(Abonnement::class)->latest();
+    }
+
+    /** Abonnement payé et en cours, s'il y en a un. */
+    public function abonnementActif(): ?Abonnement
+    {
+        return $this->abonnements()
+            ->where('statut', StatutAbonnement::Actif->value)
+            ->whereDate('fin_le', '>=', today())
+            ->first();
+    }
+
+    /** Offre choisie mais pas encore payée, s'il y en a une. */
+    public function abonnementEnAttente(): ?Abonnement
+    {
+        return $this->abonnements()
+            ->where('statut', StatutAbonnement::EnAttente->value)
+            ->first();
     }
 
     /**

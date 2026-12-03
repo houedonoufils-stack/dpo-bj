@@ -132,16 +132,24 @@ export default function TeamEdit({
                     </div>
                     <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{pageTitle}</h1>
                 </div>
-                {estOrganisation && team.enEssai && team.essaiJusquAu ? (
-                    <div className="rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] p-4 text-sm text-[#0C4A6E]">
-                        <span className="font-mono text-xs font-semibold text-[#0369A1]">ESSAI GRATUIT</span>
-                        <p className="mt-1">
-                            Votre organisation est en essai jusqu'au <b>{team.essaiJusquAu}</b>. Vous pourrez ensuite
-                            choisir une offre.
-                        </p>
+                                {estOrganisation && team.enEssai && team.essaiJusquAu ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] p-4 text-sm text-[#0C4A6E]">
+                        <div>
+                            <span className="font-mono text-xs font-semibold text-[#0369A1]">ESSAI GRATUIT</span>
+                            <p className="mt-1">
+                                Votre organisation est en essai jusqu'au <b>{team.essaiJusquAu}</b>. Vous pourrez ensuite
+                                choisir une offre.
+                            </p>
+                        </div>
+                        {permissions.canUpdateTeam ? (
+                            <Button asChild size="sm" data-test="choisir-offre-lien">
+                                <Link href={`/organisations/${team.slug}/abonnement`}>Choisir une offre</Link>
+                            </Button>
+                        ) : null}
                     </div>
-                ) : null} :
-                    {estOrganisation && team.peutPresenter && team.onboardingTermine === false ? (
+                ) : null}
+
+                {estOrganisation && team.peutPresenter && team.onboardingTermine === false ? (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#78350F]">
                         <p>
                             Présentez votre organisation en 5 questions : Sitael en déduit vos formalités APDP.

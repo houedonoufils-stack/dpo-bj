@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Award, Building2, GraduationCap, LayoutGrid, ShieldCheck } from 'lucide-react';
+import { Award, Building2, CreditCard, GraduationCap, LayoutGrid, ShieldCheck } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
 import { TeamSwitcher } from '@/components/team-switcher';
@@ -34,7 +34,12 @@ export function AppSidebar() {
 
     // « Mon organisation » : seulement si l'équipe choisie est une organisation (pas l'espace personnel)
     const organisation = equipe && !equipe.isPersonal ? equipe : null;
-    const surMonOrganisation = page.url.startsWith('/organisations/') || page.url.includes('/demarrage');
+    const surAbonnement = page.url.includes('/abonnement');
+    const surMonOrganisation =
+        (page.url.startsWith('/organisations/') && !surAbonnement) || page.url.includes('/demarrage');
+
+    // L'abonnement est l'affaire du titulaire et des administrateurs du compte (cahier, section 2.3)
+    const gereLeCompte = organisation !== null && (organisation.role === 'owner' || organisation.role === 'admin');
 
     const titreGroupe = 'font-mono text-[11px] font-semibold tracking-wider text-[#0369A1]';
 
@@ -106,6 +111,20 @@ export function AppSidebar() {
                                 </SidebarMenuButton>
                             )}
                         </SidebarMenuItem>
+                        {gereLeCompte && organisation ? (
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={surAbonnement} tooltip="Abonnement">
+                                    <Link
+                                        href={`/organisations/${organisation.slug}/abonnement`}
+                                        prefetch
+                                        data-test="menu-abonnement"
+                                    >
+                                        <CreditCard />
+                                        <span>Abonnement</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ) : null}
                         <SidebarMenuItem>
                             <SidebarMenuButton disabled tooltip="Mode formation (bientôt)">
                                 <ShieldCheck />
