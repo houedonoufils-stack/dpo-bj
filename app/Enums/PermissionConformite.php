@@ -19,4 +19,7 @@ enum PermissionConformite: string
 
     /** Tout gérer : demandes de droits, AIPD, violations, rapport annuel (DPO). */
     case GererConformite = 'conformite:gerer';
+
+    /** Présenter l'organisation (onboarding) : responsable du traitement et DPO. */
+    case PresenterOrganisation = 'conformite:presenter';
 }

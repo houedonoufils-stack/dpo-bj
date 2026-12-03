@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Enums\PermissionConformite;
 
 class TeamController extends Controller
 {
@@ -66,6 +67,7 @@ class TeamController extends Controller
                 'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
                 'enEssai' => $team->estEnEssai(),
                 'onboardingTermine' => $team->onboardingTermine(),
+                'peutPresenter' => $user->aPermissionConformite($team, PermissionConformite::PresenterOrganisation),
             ],
             'members' => $team->members()->get()->map(function (User $member) {
                 /** @var Membership $membership */

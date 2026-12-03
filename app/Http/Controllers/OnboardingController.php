@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PermissionConformite;
 use App\Models\Team;
 use App\Support\Onboarding;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -142,12 +142,18 @@ class OnboardingController extends Controller
         return to_route('dashboard', ['current_team' => $team->slug]);
     }
 
-    /** Organisation (pas l'espace personnel) que l'utilisateur a le droit de modifier. */
+       /**
+     * Organisation (pas l'espace personnel) que l'utilisateur a le droit de présenter :
+     * responsable du traitement ou DPO (cahier des charges, section 2.3).
+     */
     private function organisation(Team $team): Team
     {
         abort_if($team->is_personal, 404);
 
-        Gate::authorize('update', $team);
+        abort_unless(
+            request()->user()->aPermissionConformite($team, PermissionConformite::PresenterOrganisation),
+            403,
+        );
 
         return $team;
     }

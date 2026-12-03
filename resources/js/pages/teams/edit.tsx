@@ -136,7 +136,7 @@ export default function TeamEdit({
                         </p>
                     </div>
                 ) : null} :
-                {estOrganisation && permissions.canUpdateTeam && team.onboardingTermine === false ? (
+                    {estOrganisation && team.peutPresenter && team.onboardingTermine === false ? (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#78350F]">
                         <p>
                             Présentez votre organisation en 5 questions : Sitael en déduit vos formalités APDP.

@@ -202,3 +202,34 @@ test('les déductions : organisme public, DPO désigné, grande taille', functio
     expect($textes(['secteur' => 'commerce', 'statut' => 'prive', 'taille' => '1-10', 'dpo' => 'non']))
         ->toContain("n'est pas obligatoire");
 });
+
+test("le DPO peut présenter l'organisation, même s'il n'est que membre du compte", function () {
+    [$organisation] = organisationNeuve();
+    $dpo = User::factory()->create();
+    $organisation->members()->attach($dpo, ['role' => TeamRole::Member->value, 'role_conformite' => 'dpo']);
+
+    $this->actingAs($dpo)
+        ->get(route('onboarding.questions', ['current_team' => $organisation->slug]))
+        ->assertOk();
+
+    $this->actingAs($dpo)
+        ->post(route('onboarding.questions.enregistrer', ['current_team' => $organisation->slug]), reponsesClinique())
+        ->assertRedirect(route('onboarding.traitements', ['current_team' => $organisation->slug]));
+
+    expect($organisation->fresh()->secteur)->toBe('sante');
+});
+
+test("un administrateur de compte sans rôle de conformité ne présente pas l'organisation", function () {
+    [$organisation] = organisationNeuve();
+    $admin = User::factory()->create();
+    $organisation->members()->attach($admin, ['role' => TeamRole::Admin->value, 'role_conformite' => null]);
+
+    $this->actingAs($admin)
+        ->get(route('onboarding.questions', ['current_team' => $organisation->slug]))
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->get(route('teams.edit', ['team' => $organisation->slug]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('team.peutPresenter', false));
+});

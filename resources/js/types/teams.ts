@@ -14,6 +14,7 @@ export type Team = {
     essaiJusquAu?: string | null;
     enEssai?: boolean;
     onboardingTermine?: boolean;
+    peutPresenter?: boolean;
 };
 
 export type TeamMember = {

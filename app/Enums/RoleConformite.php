@@ -39,18 +39,20 @@ enum RoleConformite: string
     /**
      * @return array<PermissionConformite>
      */
-    public function permissions(): array
+        public function permissions(): array
     {
         return match ($this) {
             self::Responsable => [
                 PermissionConformite::Consulter,
                 PermissionConformite::RenseignerFiches,
                 PermissionConformite::ValiderDossiers,
+                PermissionConformite::PresenterOrganisation,
             ],
             self::Dpo => [
                 PermissionConformite::Consulter,
                 PermissionConformite::RenseignerFiches,
                 PermissionConformite::GererConformite,
+                PermissionConformite::PresenterOrganisation,
             ],
             self::Referent => [
                 PermissionConformite::Consulter,
