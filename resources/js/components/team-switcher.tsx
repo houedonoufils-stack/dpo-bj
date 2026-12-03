@@ -1,5 +1,5 @@
-import { router, usePage } from '@inertiajs/react';
-import { Check, ChevronsUpDown, Plus, Users } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Building2, Check, ChevronsUpDown, Plus, Users } from 'lucide-react';
 import CreateTeamModal from '@/components/create-team-modal';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +11,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { switchMethod } from '@/routes/teams';
+import { index as toutesMesOrganisations, switchMethod } from '@/routes/teams';
 import type { Team } from '@/types';
 
 type TeamSwitcherProps = {
@@ -51,6 +51,9 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
         });
     };
 
+    const classeElement = inHeader ? 'cursor-pointer gap-2' : 'cursor-pointer gap-2 p-2';
+    const classeIcone = inHeader ? 'size-4' : 'h-4 w-4';
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -84,7 +87,7 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                                     : 'truncate font-semibold'
                             }
                         >
-                            {currentTeam?.name ?? 'Select team'}
+                            {currentTeam?.name ?? 'Choisir une organisation'}
                         </span>
                     </div>
                     <ChevronsUpDown
@@ -107,46 +110,39 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                 sideOffset={inHeader ? undefined : 4}
             >
                 <DropdownMenuLabel className="text-xs text-muted-foreground">
-                    Teams
+                    Vos organisations
                 </DropdownMenuLabel>
                 {teams.map((team) => (
                     <DropdownMenuItem
                         key={team.id}
                         data-test="team-switcher-item"
-                        className={
-                            inHeader
-                                ? 'cursor-pointer gap-2'
-                                : 'cursor-pointer gap-2 p-2'
-                        }
+                        className={classeElement}
                         onSelect={() => switchTeam(team)}
                     >
-                        {team.name}
-                        {currentTeam?.id === team.id && (
-                            <Check
-                                className={
-                                    inHeader
-                                        ? 'ml-auto size-4'
-                                        : 'ml-auto h-4 w-4'
-                                }
-                            />
+                        <span className="truncate">{team.name}</span>
+                        {team.isPersonal && (
+                            <span className="text-xs text-muted-foreground">(personnel)</span>
                         )}
+                        {currentTeam?.id === team.id && <Check className={`ml-auto ${classeIcone}`} />}
                     </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
                 <CreateTeamModal>
                     <DropdownMenuItem
                         data-test="team-switcher-new-team"
-                        className={
-                            inHeader
-                                ? 'cursor-pointer gap-2'
-                                : 'cursor-pointer gap-2 p-2'
-                        }
+                        className={classeElement}
                         onSelect={(event) => event.preventDefault()}
                     >
-                        <Plus className={inHeader ? 'size-4' : 'h-4 w-4'} />
-                        <span className="text-muted-foreground">New team</span>
+                        <Plus className={classeIcone} />
+                        <span>Nouvelle organisation</span>
                     </DropdownMenuItem>
                 </CreateTeamModal>
+                <DropdownMenuItem asChild className={classeElement}>
+                    <Link href={toutesMesOrganisations()} data-test="team-switcher-all-teams">
+                        <Building2 className={classeIcone} />
+                        <span>Toutes mes organisations</span>
+                    </Link>
+                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     );

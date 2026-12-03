@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Award, Building2, GraduationCap, LayoutGrid, Lock, ShieldCheck } from 'lucide-react';
+import { Award, Building2, GraduationCap, LayoutGrid, ShieldCheck } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
 import { TeamSwitcher } from '@/components/team-switcher';
@@ -15,8 +15,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { edit as pageOrganisation } from '@/routes/teams';
 
-/** Étiquette « bientôt » ou cadenas pour les entrées pas encore disponibles. */
+/** Étiquette « bientôt » pour les entrées pas encore disponibles. */
 function Bientot() {
     return (
         <span className="ml-auto rounded bg-white/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#3B5470] group-data-[collapsible=icon]:hidden">
@@ -27,8 +28,13 @@ function Bientot() {
 
 export function AppSidebar() {
     const page = usePage();
-    const dashboardUrl = page.props.currentTeam ? dashboard(page.props.currentTeam.slug) : '/';
+    const equipe = page.props.currentTeam;
+    const dashboardUrl = equipe ? dashboard(equipe.slug) : '/';
     const surTableauDeBord = page.url.includes('/dashboard');
+
+    // « Mon organisation » : seulement si l'équipe choisie est une organisation (pas l'espace personnel)
+    const organisation = equipe && !equipe.isPersonal ? equipe : null;
+    const surMonOrganisation = page.url.startsWith('/organisations/') || page.url.includes('/demarrage');
 
     const titreGroupe = 'font-mono text-[11px] font-semibold tracking-wider text-[#0369A1]';
 
@@ -81,16 +87,24 @@ export function AppSidebar() {
                     </SidebarMenu>
                 </SidebarGroup>
 
-                {/* Partie 2 : l'outil de conformité, verrouillé tant que l'organisation n'est pas abonnée */}
+                {/* Partie 2 : l'outil de conformité de l'organisation choisie */}
                 <SidebarGroup>
                     <SidebarGroupLabel className={titreGroupe}>CONFORMITÉ · SITAEL</SidebarGroupLabel>
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton disabled tooltip="Mon organisation (verrouillé)">
-                                <Building2 />
-                                <span>Mon organisation</span>
-                                <Lock className="ml-auto text-[#B45309] group-data-[collapsible=icon]:hidden" aria-label="verrouillé" />
-                            </SidebarMenuButton>
+                            {organisation ? (
+                                <SidebarMenuButton asChild isActive={surMonOrganisation} tooltip="Mon organisation">
+                                    <Link href={pageOrganisation(organisation.slug)} prefetch data-test="menu-mon-organisation">
+                                        <Building2 />
+                                        <span>Mon organisation</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            ) : (
+                                <SidebarMenuButton disabled tooltip="Choisissez ou créez une organisation">
+                                    <Building2 />
+                                    <span>Mon organisation</span>
+                                </SidebarMenuButton>
+                            )}
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                             <SidebarMenuButton disabled tooltip="Mode formation (bientôt)">

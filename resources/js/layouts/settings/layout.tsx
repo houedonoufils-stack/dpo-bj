@@ -8,9 +8,10 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import { index as teams } from '@/routes/teams';
+
 import type { NavItem } from '@/types';
 
+// Les Paramètres ne concernent que la personne : les organisations ont leurs propres pages
 const sidebarNavItems: NavItem[] = [
     {
         title: 'Profil',
@@ -20,11 +21,6 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Sécurité',
         href: editSecurity(),
-        icon: null,
-    },
-    {
-        title: 'Organisations',
-        href: teams(),
         icon: null,
     },
     {
@@ -39,7 +35,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     return (
         <div className="px-4 py-6">
-            <Heading title="Paramètres" description="Gérez votre profil, la sécurité de votre compte et vos organisations" />
+            <Heading title="Paramètres" description="Gérez votre profil, la sécurité de votre compte et l'apparence" />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">

@@ -29,11 +29,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 
-    Route::get('settings/teams', [TeamController::class, 'index'])->name('teams.index');
+        // Les organisations ne sont plus dans les Paramètres : elles ont leurs propres pages
+    Route::get('organisations', [TeamController::class, 'index'])->name('teams.index');
     Route::post('settings/teams', [TeamController::class, 'store'])->name('teams.store');
 
     Route::middleware(EnsureTeamMembership::class)->group(function () {
-        Route::get('settings/teams/{team}', [TeamController::class, 'edit'])->name('teams.edit');
+        Route::get('organisations/{team}', [TeamController::class, 'edit'])->name('teams.edit');
         Route::patch('settings/teams/{team}', [TeamController::class, 'update'])->name('teams.update');
         Route::delete('settings/teams/{team}', [TeamController::class, 'destroy'])->name('teams.destroy');
         Route::post('settings/teams/{team}/switch', [TeamController::class, 'switch'])->name('teams.switch');
@@ -45,4 +46,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('settings/teams/{team}/invitations', [TeamInvitationController::class, 'store'])->name('teams.invitations.store');
         Route::delete('settings/teams/{team}/invitations/{invitation}', [TeamInvitationController::class, 'destroy'])->name('teams.invitations.destroy');
     });
+
+    
+// Anciennes adresses des organisations (avant le 03/12/2026) : on redirige vers les nouvelles
+Route::middleware(['auth'])->group(function () {
+    Route::get('settings/teams', fn () => redirect('/organisations', 301));
+    Route::get('settings/teams/{team}', fn (string $team) => redirect("/organisations/{$team}", 301));
+});
+
 });

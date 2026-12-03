@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Eye, LogOut, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import CreateTeamModal from '@/components/create-team-modal';
-import Heading from '@/components/heading';
+
 import LeaveTeamModal from '@/components/leave-team-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,15 +27,14 @@ export default function TeamsIndex({ teams }: Props) {
         <>
             <Head title="Organisations" />
 
-            <h1 className="sr-only">Organisations</h1>
-
-            <div className="flex flex-col space-y-6">
-                <div className="flex items-center justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Organisations"
-                        description="Vos organisations, et votre espace personnel d'apprenant"
-                    />
+            <div className="flex w-full max-w-4xl flex-col space-y-6 p-4 text-[#0C2A43] md:p-8">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    {/* En-tête de la page, dans le style du tableau de bord */}
+                    <div>
+                        <div className="font-mono text-sm font-medium text-[#0284C7]">Toutes mes organisations</div>
+                        <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Organisations</h1>
+                        <p className="mt-2 text-[#3B5470]">Vos organisations, et votre espace personnel d'apprenant.</p>
+                    </div>
 
                     <CreateTeamModal>
                         <Button data-test="teams-new-team-button">

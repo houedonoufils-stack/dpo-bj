@@ -124,9 +124,14 @@ export default function TeamEdit({
         <>
             <Head title={pageTitle} />
 
-            <h1 className="sr-only">{pageTitle}</h1>
-
-            <div className="flex flex-col space-y-10">
+            <div className="flex w-full max-w-4xl flex-col space-y-10 p-4 text-[#0C2A43] md:p-8">
+                {/* En-tête de la page, dans le style du tableau de bord */}
+                <div>
+                    <div className="font-mono text-sm font-medium text-[#0284C7]">
+                        {estOrganisation ? 'Mon organisation' : 'Mon espace personnel'}
+                    </div>
+                    <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{pageTitle}</h1>
+                </div>
                 {estOrganisation && team.enEssai && team.essaiJusquAu ? (
                     <div className="rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] p-4 text-sm text-[#0C4A6E]">
                         <span className="font-mono text-xs font-semibold text-[#0369A1]">ESSAI GRATUIT</span>
@@ -150,11 +155,7 @@ export default function TeamEdit({
                 <div className="space-y-6">
                     {permissions.canUpdateTeam ? (
                         <>
-                            <Heading
-                                variant="small"
-                                title={estOrganisation ? "Paramètres de l'organisation" : "Paramètres de l'espace"}
-                                description="Modifiez le nom"
-                            />
+                           
 
                             <Form {...update.form(team.slug)} className="space-y-6">
                                 {({ errors, processing }) => (
