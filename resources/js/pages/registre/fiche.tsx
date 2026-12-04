@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
+import CircuitFiche, { type Circuit } from '@/components/circuit-fiche';
 import InputError from '@/components/input-error';
 import { dashboard } from '@/routes';
 
@@ -39,6 +40,7 @@ type Props = {
     peutConfier: boolean;
     basesLegales: Option[];
     referents: { id: number; name: string }[];
+    circuit: Circuit;
 };
 
 const champ =
@@ -57,7 +59,7 @@ function Section({ titre, article, children }: { titre: string; article?: string
 }
 
 /** Les 3 étapes du circuit, comme dans la maquette. */
-function Circuit({ etape }: { etape: string }) {
+function EtapesCircuit({ etape }: { etape: string }) {
     const rang: Record<string, number> = { brouillon: 1, renvoyee: 1, a_verifier: 2, a_valider: 3, validee: 4 };
     const actuelle = rang[etape] ?? 1;
     const etapes = ['Le référent remplit', 'Le DPO vérifie', 'Le responsable valide'];
@@ -83,7 +85,21 @@ function Circuit({ etape }: { etape: string }) {
     );
 }
 
-export default function RegistreFiche({ team, fiche, completude, controles, peutModifier, peutConfier, basesLegales, referents }: Props) {
+export default function RegistreFiche({
+    team,
+    fiche,
+    completude,
+    controles,
+    peutModifier,
+    peutConfier,
+    basesLegales,
+    referents,
+    circuit,
+}: Props) {
+    // Pendant la validation, ou une fois validée, la fiche est figée.
+    const figee = fiche.etape === 'a_valider' || fiche.etape === 'validee';
+    const modifiable = peutModifier && !figee;
+
     const form = useForm({
         nom: fiche.nom,
         service: fiche.service ?? '',
@@ -161,17 +177,21 @@ export default function RegistreFiche({ team, fiche, completude, controles, peut
                     </p>
                 </div>
 
-                <Circuit etape={fiche.etape} />
+                <EtapesCircuit etape={fiche.etape} />
 
-                {!peutModifier ? (
+                {!modifiable ? (
                     <div className="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-3 text-sm text-[#0C4A6E]">
-                        Vous consultez cette fiche. Selon votre rôle et son étape, vous ne pouvez pas la modifier.
+                        {fiche.etape === 'validee'
+                            ? 'Cette fiche est validée. Pour la changer, utilisez « Modifier (nouvelle version) » dans le circuit de validation.'
+                            : fiche.etape === 'a_valider'
+                              ? 'Cette fiche attend la signature du responsable : elle ne peut plus être modifiée.'
+                              : 'Vous consultez cette fiche. Selon votre rôle et son étape, vous ne pouvez pas la modifier.'}
                     </div>
                 ) : null}
 
                 <div className="flex flex-wrap items-start gap-5">
                     <form onSubmit={enregistrer} className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
-                        <fieldset disabled={!peutModifier} className="flex flex-col gap-4">
+                        <fieldset disabled={!modifiable} className="flex flex-col gap-4">
                             <Section titre="Identification">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     {texte('nom', 'Nom du traitement')}
@@ -260,7 +280,7 @@ export default function RegistreFiche({ team, fiche, completude, controles, peut
                             </Section>
                         </fieldset>
 
-                        {peutModifier ? (
+                        {modifiable ? (
                             <div className="flex justify-end">
                                 <button
                                     type="submit"
@@ -274,8 +294,17 @@ export default function RegistreFiche({ team, fiche, completude, controles, peut
                         ) : null}
                     </form>
 
-                    {/* À droite : complétude, contrôles, formalité */}
+                    {/* À droite : circuit de validation, complétude, contrôles, formalité */}
                     <aside className="flex flex-[1_1_300px] flex-col gap-4">
+                        <CircuitFiche
+                            slug={team.slug}
+                            ficheId={fiche.id}
+                            etape={fiche.etape}
+                            version={fiche.version}
+                            circuit={circuit}
+                            frise={false}
+                        />
+
                         <div className="rounded-[20px] border border-[#D6EAF8] bg-white p-5">
                             <div className="font-mono text-xs font-semibold text-[#0284C7]">COMPLÉTUDE</div>
                             <div className="mt-1 font-mono text-3xl font-semibold">{completude} %</div>

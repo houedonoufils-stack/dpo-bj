@@ -125,6 +125,22 @@ class RegistreController extends Controller
                 ->get()
                 ->map(fn ($membre) => ['id' => $membre->id, 'name' => $membre->name])
                 ->all(),
+
+                            'circuit' => [
+                'actions' => collect(\App\Support\CircuitValidation::actionsPossibles($request->user(), $traitement))
+                    ->map(fn ($cle) => ['cle' => $cle, 'titre' => \App\Support\CircuitValidation::BOUTONS[$cle]])
+                    ->values(),
+                'champsManquants' => \App\Support\CircuitValidation::champsManquants($traitement),
+                'aUnDpo' => \App\Support\CircuitValidation::aUnDpo($current_team),
+                'historique' => $traitement->evenements()->with('auteur:id,name')->get()->map(fn ($e) => [
+                    'id' => $e->id,
+                    'libelle' => $e->libelle(),
+                    'auteur' => $e->auteur?->name ?? 'Compte supprimé',
+                    'date' => $e->created_at->timezone('Africa/Porto-Novo')->format('d/m/Y à H:i'),
+                    'commentaire' => $e->commentaire,
+                    'version' => $e->version,
+                ]),
+            ],
         ]);
     }
 
@@ -135,7 +151,14 @@ class RegistreController extends Controller
         $fiche = $this->ficheDe($team, $traitement);
         $user = $request->user();
 
+        
+
         abort_unless(Registre::peutModifier($user, $fiche), 403);
+        abort_if(
+            in_array($traitement->etape, [\App\Enums\EtapeFiche::AValider, \App\Enums\EtapeFiche::Validee], true),
+            422,
+            'Cette fiche est en validation ou déjà validée. Utilisez « Modifier (nouvelle version) » ou demandez qu\'elle vous soit renvoyée.'
+        );
 
         $texte = ['nullable', 'string', 'max:2000'];
 

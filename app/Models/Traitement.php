@@ -62,6 +62,11 @@ class Traitement extends Model
     {
         return $this->belongsTo(User::class, 'confie_a');
     }
+        /** Le journal de la fiche, du plus récent au plus ancien. */
+    public function evenements(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TraitementEvenement::class)->latest()->latest('id');
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

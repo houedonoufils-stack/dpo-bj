@@ -72,6 +72,10 @@ Route::prefix('{current_team}')
         Route::post('registre', [RegistreController::class, 'store'])->name('registre.store');
         Route::get('registre/{traitement}', [RegistreController::class, 'show'])->whereNumber('traitement')->name('registre.fiche');
         Route::patch('registre/{traitement}', [RegistreController::class, 'update'])->whereNumber('traitement')->name('registre.update');
+
+        Route::post('registre/{traitement}/circuit', \App\Http\Controllers\CircuitController::class)
+            ->whereNumber('traitement')
+            ->name('registre.circuit');
     });
 
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)
