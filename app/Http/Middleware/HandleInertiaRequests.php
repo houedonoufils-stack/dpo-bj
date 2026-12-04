@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use App\Support\EspaceOrganisation;
+use App\Notifications\AlerteSitael;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -49,7 +50,24 @@ class HandleInertiaRequests extends Middleware
             'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
             'peutCreerOrganisation' => fn () => $user?->peutCreerOrganisation() ?? false,
             // Liens du menu « CONFORMITÉ · SITAEL » selon le rôle dans l'organisation choisie
-            'menuOrganisation' => fn () => $user ? EspaceOrganisation::menu($user, $user->currentTeam) : [],
+                        'menuOrganisation' => fn () => $user ? EspaceOrganisation::menu($user, $user->currentTeam) : [],
+            // Cloche 🔔 : le nombre de non lues et les 8 dernières alertes de Sitael
+            'notifications' => fn () => $user ? [
+                'nonLues' => $user->unreadNotifications()->where('type', AlerteSitael::class)->count(),
+                'liste' => $user->notifications()
+                    ->where('type', AlerteSitael::class)
+                    ->limit(8)
+                    ->get()
+                    ->map(fn ($notification) => [
+                        'id' => $notification->id,
+                        'titre' => $notification->data['titre'] ?? '',
+                        'texte' => $notification->data['texte'] ?? '',
+                        'lue' => $notification->read_at !== null,
+                        'quand' => $notification->created_at->locale('fr')->diffForHumans(),
+                    ])
+                    ->all(),
+            ] : null,
         ];
+        
     }
 }

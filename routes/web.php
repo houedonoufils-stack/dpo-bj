@@ -21,6 +21,7 @@ use App\Http\Controllers\Site\LegalController;
 use App\Http\Controllers\ValiderCodePresenceController;
 use App\Http\Controllers\LienInvitationController;
 
+use App\Http\Controllers\NotificationController;
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -72,12 +73,16 @@ Route::post('invitations/{invitation}/changer-de-compte', [LienInvitationControl
     ->name('invitations.changer-de-compte');
 
 Route::middleware(['auth'])->group(function () {
+    // Notifications de la cloche 🔔 (chacun ne touche qu'aux siennes)
+    Route::post('notifications/tout-lu', [NotificationController::class, 'toutLu'])->name('notifications.tout-lu');
+    Route::post('notifications/{id}/ouvrir', [NotificationController::class, 'ouvrir'])->name('notifications.ouvrir');
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
         // Saisie du code de présence par l'apprenant : 10 essais par minute au plus
     Route::post('presence', ValiderCodePresenceController::class)
         ->middleware(['verified', 'throttle:10,1'])
         ->name('presence.valider');
+    
 });
 
 require __DIR__.'/settings.php';

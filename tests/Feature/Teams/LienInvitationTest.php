@@ -8,6 +8,8 @@ use App\Models\TeamInvitation;
 use App\Models\User;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use App\Notifications\AlerteSitael;
+use Illuminate\Auth\Notifications\VerifyEmail;
 
 /** Une invitation de « Clinique Exemple » pour l'adresse donnée. */
 function invitationPour(string $email, array $etat = []): TeamInvitation
@@ -121,7 +123,11 @@ test("s'inscrire depuis l'invitation confirme l'adresse et fait entrer dans l'or
         ->and($user->roleConformite($invitation->team))->toBe($invitation->role_conformite)
         ->and($invitation->fresh()->accepted_at)->not->toBeNull();
 
-    Notification::assertNothingSentTo($user);
+       // Pas d'e-mail de confirmation : le lien d'invitation prouve déjà l'adresse
+    Notification::assertNotSentTo($user, VerifyEmail::class);
+
+    // Mais l'alerte « Bienvenue » arrive dans la cloche
+    Notification::assertSentTo($user, AlerteSitael::class);
 });
 
 test("avec une autre adresse que celle de l'invitation, rien n'est confirmé ni accepté", function () {

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use App\Notifications\AlerteSitael;
 
 /**
  * @property int $id
@@ -40,10 +41,40 @@ class TeamInvitation extends Model
     {
         parent::boot();
 
-        static::creating(function (TeamInvitation $invitation) {
+                static::creating(function (TeamInvitation $invitation) {
             if (empty($invitation->code)) {
                 $invitation->code = Str::random(64);
             }
+        });
+
+        // Invitation acceptée (bouton « Accepter » ou inscription depuis le lien) : on prévient
+        // le nouveau membre et ceux qui gèrent le compte. Pas de nom de personne dans les messages.
+        static::updated(function (TeamInvitation $invitation) {
+            if (! $invitation->wasChanged('accepted_at') || $invitation->accepted_at === null) {
+                return;
+            }
+
+            $team = $invitation->team;
+            $lien = "/organisations/{$team->slug}";
+            $role = $invitation->role_conformite?->label() ?? 'membre';
+
+            $nouveau = User::whereRaw('LOWER(email) = ?', [strtolower($invitation->email)])->first();
+
+            $nouveau?->notify(new AlerteSitael(
+                'Bienvenue',
+                "Vous avez rejoint « {$team->name} » comme {$role}.",
+                $lien,
+            ));
+
+            $team->members()
+                ->wherePivotIn('role', [TeamRole::Owner->value, TeamRole::Admin->value])
+                ->get()
+                ->reject(fn (User $user) => $user->id === $nouveau?->id)
+                ->each(fn (User $user) => $user->notify(new AlerteSitael(
+                    'Nouveau membre',
+                    "Un nouveau membre a rejoint « {$team->name} » ({$role}).",
+                    $lien,
+                )));
         });
     }
 

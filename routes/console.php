@@ -14,3 +14,13 @@ use App\Models\DemandeContact;
 
 // Supprime chaque nuit les demandes de contact de plus de 3 ans (art. 383)
 Schedule::command('model:prune', ['--model' => [DemandeContact::class]])->daily();
+
+
+// Chaque matin : rappel aux organisations dont l'essai gratuit se termine bientôt
+Schedule::command('sitael:rappels-essai')->dailyAt('08:00')->timezone('Africa/Porto-Novo');
+
+
+// Hébergement partagé : la tâche cron traite la file d'attente des e-mails chaque minute
+Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
+    ->everyMinute()
+    ->withoutOverlapping();

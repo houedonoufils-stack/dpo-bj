@@ -22,6 +22,17 @@ declare module '@inertiajs/core' {
                 lien: string | null;
                 bientot: boolean;
             }[];
+
+                notifications: {
+                nonLues: number;
+                liste: {
+                    id: string;
+                    titre: string;
+                    texte: string;
+                    lue: boolean;
+                    quand: string;
+                }[];
+            } | null;
             [key: string]: unknown;
         };
     }
