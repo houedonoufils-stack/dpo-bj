@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+use App\Support\Registre;
+
 /**
  * Onboarding d'une organisation (cahier des charges, section 4.3).
  *
@@ -129,17 +131,22 @@ class OnboardingController extends Controller
             'traitements.*' => ['string', Rule::in($slugs)],
         ]);
 
-        $team->update([
+                $team->update([
             'traitements_types' => array_values(array_unique($valide['traitements'])),
             'onboarding_termine_le' => $team->onboarding_termine_le ?? now(),
         ]);
 
+        // Une fiche préremplie dans le registre pour chaque traitement coché (section 6.1)
+        $creees = Registre::creerDepuisOnboarding($team, $request->user());
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Votre organisation est présentée. La liste de vos formalités arrive bientôt.',
+            'message' => $creees > 0
+                ? "Votre organisation est présentée : {$creees} fiche(s) créée(s) dans votre registre."
+                : 'Votre organisation est présentée.',
         ]);
 
-        return to_route('dashboard', ['current_team' => $team->slug]);
+        return to_route('registre.index', ['current_team' => $team->slug]);
     }
 
        /**

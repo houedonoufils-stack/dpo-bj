@@ -54,16 +54,18 @@ test('chaque rôle voit seulement les liens de ses actions', function () {
         ->toBe(['organisation', 'registre']);
 });
 
-test("les pages pas encore construites sont marquées « bientôt », sans lien", function () {
+test("les pages pas encore construites sont marquées « bientôt », les autres ont leur lien", function () {
     [$organisation, $comptes] = organisationAvecRoles();
 
-    $liens = collect(EspaceOrganisation::menu($comptes['titulaire'], $organisation))->keyBy('cle');
+    $titulaire = collect(EspaceOrganisation::menu($comptes['titulaire'], $organisation))->keyBy('cle');
+    $dpo = collect(EspaceOrganisation::menu($comptes['dpo'], $organisation))->keyBy('cle');
 
-    expect($liens['registre']['bientot'])->toBeTrue()
-        ->and($liens['registre']['lien'])->toBeNull()
-        ->and($liens['abonnement']['bientot'])->toBeFalse()
-        ->and($liens['abonnement']['lien'])->toBe("/organisations/{$organisation->slug}/abonnement")
-        ->and($liens['fiche']['lien'])->toBe("/{$organisation->slug}/demarrage");
+    expect($titulaire['registre']['lien'])->toBe("/{$organisation->slug}/registre")
+        ->and($titulaire['valider']['lien'])->toBe("/{$organisation->slug}/registre?filtre=a_valider")
+        ->and($titulaire['abonnement']['bientot'])->toBeFalse()
+        ->and($titulaire['fiche']['lien'])->toBe("/{$organisation->slug}/demarrage")
+        ->and($dpo['formalites']['bientot'])->toBeTrue()
+        ->and($dpo['formalites']['lien'])->toBeNull();
 });
 
 test("l'espace personnel n'a pas de liens de conformité", function () {

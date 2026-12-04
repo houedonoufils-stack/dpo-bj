@@ -126,12 +126,16 @@ test("les traitements cochés sont enregistrés et l'onboarding est terminé", f
         ->post(route('onboarding.traitements.enregistrer', ['current_team' => $organisation->slug]), [
             'traitements' => ['dossier-patient', 'personnel-paie'],
         ])
-        ->assertRedirect(route('dashboard', ['current_team' => $organisation->slug]));
+            ->assertRedirect(route('registre.index', ['current_team' => $organisation->slug]));
+
 
     $organisation->refresh();
 
     expect($organisation->traitements_types)->toBe(['dossier-patient', 'personnel-paie'])
         ->and($organisation->onboardingTermine())->toBeTrue();
+    
+    // Une fiche préremplie dans le registre pour chaque traitement coché
+    expect($organisation->traitements()->count())->toBe(2);
 });
 
 test("un traitement d'un autre secteur est refusé", function () {

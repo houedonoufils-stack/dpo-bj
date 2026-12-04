@@ -27,6 +27,7 @@ class EspaceOrganisation
 
         $peut = fn (PermissionConformite $permission) => $user->aPermissionConformite($team, $permission);
         $role = $user->roleConformite($team);
+        $registre = "/{$team->slug}/registre";
 
         $liens = [
             self::lien('organisation', 'Mon organisation', "/organisations/{$team->slug}"),
@@ -36,18 +37,22 @@ class EspaceOrganisation
             $liens[] = self::lien('fiche', "Fiche de l'organisation", "/{$team->slug}/demarrage");
         }
 
+        // Le registre : tous les rôles de conformité le consultent
         if ($peut(PermissionConformite::Consulter)) {
-                $liens[] = self::lien('registre', 'Registre', null);
+            $liens[] = self::lien('registre', 'Registre', $registre);
         }
 
+        // Le responsable du traitement : le registre filtré sur les fiches à valider
         if ($peut(PermissionConformite::ValiderDossiers)) {
-            $liens[] = self::lien('valider', 'Fiches à valider', null);
+            $liens[] = self::lien('valider', 'Fiches à valider', "{$registre}?filtre=a_valider");
         }
 
+        // Le référent : le registre filtré sur les fiches qui lui sont confiées
         if ($role === RoleConformite::Referent) {
-            $liens[] = self::lien('remplir', 'Mes fiches à remplir', null);
+            $liens[] = self::lien('remplir', 'Mes fiches à remplir', "{$registre}?filtre=mes_fiches");
         }
 
+        // Le DPO : les formalités APDP (étape C, encore « bientôt »)
         if ($peut(PermissionConformite::GererConformite)) {
             $liens[] = self::lien('formalites', 'Formalités APDP', null);
         }

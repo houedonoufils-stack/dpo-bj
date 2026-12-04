@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BaseLegale;
+use App\Enums\EtapeFiche;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Une fiche du registre des traitements (art. 409 et 435).
+ *
+ * @property int $id
+ * @property int $team_id
+ * @property string $nom
+ * @property string|null $type_slug
+ * @property string|null $service
+ * @property string|null $finalite
+ * @property BaseLegale|null $base_legale
+ * @property string|null $personnes_concernees
+ * @property string|null $volume
+ * @property string|null $categories_donnees
+ * @property bool $donnees_sensibles
+ * @property string|null $destinataires
+ * @property string|null $sous_traitants
+ * @property string|null $duree_conservation
+ * @property string|null $mesures_securite
+ * @property bool $transfert_hors_benin
+ * @property string|null $transfert_details
+ * @property string|null $service_droits
+ * @property string|null $formalite
+ * @property EtapeFiche $etape
+ * @property int|null $confie_a
+ * @property int|null $cree_par
+ * @property int|null $valide_par
+ * @property Carbon|null $valide_le
+ * @property int $version
+ * @property-read Team $team
+ * @property-read User|null $referent
+ */
+#[Fillable([
+    'team_id', 'nom', 'type_slug', 'service',
+    'finalite', 'base_legale',
+    'personnes_concernees', 'volume', 'categories_donnees', 'donnees_sensibles',
+    'destinataires', 'sous_traitants', 'duree_conservation', 'mesures_securite',
+    'transfert_hors_benin', 'transfert_details', 'service_droits',
+    'formalite', 'etape', 'confie_a', 'cree_par', 'valide_par', 'valide_le', 'version',
+])]
+class Traitement extends Model
+{
+    /** @return BelongsTo<Team, $this> */
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
+
+    /** Le référent à qui la fiche est confiée. */
+    /** @return BelongsTo<User, $this> */
+    public function referent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'confie_a');
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'base_legale' => BaseLegale::class,
+            'etape' => EtapeFiche::class,
+            'donnees_sensibles' => 'boolean',
+            'transfert_hors_benin' => 'boolean',
+            'valide_le' => 'datetime',
+            'version' => 'integer',
+        ];
+    }
+}

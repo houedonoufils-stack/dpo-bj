@@ -22,6 +22,10 @@ use App\Http\Controllers\ValiderCodePresenceController;
 use App\Http\Controllers\LienInvitationController;
 
 use App\Http\Controllers\NotificationController;
+
+
+use App\Http\Controllers\RegistreController;
+
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -62,6 +66,12 @@ Route::prefix('{current_team}')
         Route::post('demarrage', [OnboardingController::class, 'enregistrerQuestions'])->name('onboarding.questions.enregistrer');
         Route::get('demarrage/traitements', [OnboardingController::class, 'traitements'])->name('onboarding.traitements');
         Route::post('demarrage/traitements', [OnboardingController::class, 'enregistrerTraitements'])->name('onboarding.traitements.enregistrer');
+        
+        // Registre des traitements (cahier des charges, section 3.1)
+        Route::get('registre', [RegistreController::class, 'index'])->name('registre.index');
+        Route::post('registre', [RegistreController::class, 'store'])->name('registre.store');
+        Route::get('registre/{traitement}', [RegistreController::class, 'show'])->whereNumber('traitement')->name('registre.fiche');
+        Route::patch('registre/{traitement}', [RegistreController::class, 'update'])->whereNumber('traitement')->name('registre.update');
     });
 
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)

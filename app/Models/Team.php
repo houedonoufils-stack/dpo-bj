@@ -37,6 +37,7 @@ use App\Support\Tarifs;
  * @property-read Collection<int, Membership> $memberships
  * @property-read Collection<int, User> $members
  * @property-read Collection<int, Abonnement> $abonnements
+ * @property-read Collection<int, Traitement> $traitements
  */
 #[Fillable([
     'name', 'slug', 'is_personal', 'essai_jusqu_au',
@@ -136,6 +137,16 @@ class Team extends Model
         return $this->abonnements()
             ->where('statut', StatutAbonnement::EnAttente->value)
             ->first();
+    }
+
+        /**
+     * Les fiches du registre des traitements de l'organisation.
+     *
+     * @return HasMany<Traitement, $this>
+     */
+    public function traitements(): HasMany
+    {
+        return $this->hasMany(Traitement::class)->orderBy('nom');
     }
 
         /** Nombre d'utilisateurs permis : celui de l'offre payée, sinon celui de l'essai. */

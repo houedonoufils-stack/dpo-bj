@@ -60,8 +60,20 @@ export function AppSidebar() {
     const adresse = page.url.split('?')[0];
 
     // « Mon organisation » : adresse exacte ; les autres : la page et ses sous-pages
-    const estActif = (cle: string, lien: string | null) =>
-        lien !== null && (cle === 'organisation' ? adresse === lien : adresse.startsWith(lien));
+        // Un lien qui correspond exactement à l'adresse (filtre compris) gagne.
+    // Sinon : « Mon organisation » à l'adresse exacte, les autres pour la page et ses sous-pages.
+    const lienExact = liens.find((l) => l.lien === page.url)?.cle;
+    const estActif = (cle: string, lien: string | null) => {
+        if (lien === null) {
+            return false;
+        }
+
+        if (lienExact) {
+            return cle === lienExact;
+        }
+
+        return cle === 'organisation' ? adresse === lien : adresse.startsWith(lien.split('?')[0]) && !lien.includes('?');
+    };
 
     const titreGroupe = 'font-mono text-[11px] font-semibold tracking-wider text-[#0369A1]';
 
