@@ -33,22 +33,21 @@ class TeamInvitation extends Notification implements ShouldQueue
     /**
      * Get the mail representation of the notification.
      */
+        /**
+     * Get the mail representation of the notification.
+     */
     public function toMail(object $notifiable): MailMessage
     {
         $team = $this->invitation->team;
-        $inviter = $this->invitation->inviter;
 
         return (new MailMessage)
-            ->subject(__("You've been invited to join :teamName", ['teamName' => $team->name]))
-            ->line(__(':inviterName has invited you to join the :teamName team.', [
-                'inviterName' => $inviter->name,
-                'teamName' => $team->name,
-            ]))
-            ->line(__('Log in and visit your dashboard to accept or decline this invitation.'))
-            ->action(
-                __('Log in'),
-                route('login', ['invitation' => $this->invitation->code]),
-            );
+            ->subject("Invitation à rejoindre {$team->name} sur Sitael")
+            ->greeting('Bonjour,')
+            ->line("Vous êtes invité à rejoindre l'organisation {$team->name} sur Sitael, l'outil de conformité de dpo.bj.")
+            ->line("Cliquez sur le bouton : si vous n'avez pas encore de compte, vous pourrez le créer avec cette adresse e-mail.")
+            ->action('Rejoindre l\'organisation', route('invitations.afficher', $this->invitation->code))
+            ->line("Si vous n'attendiez pas cette invitation, ignorez simplement cet e-mail.")
+            ->salutation("L'équipe dpo.bj");
     }
 
     /**

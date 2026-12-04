@@ -21,11 +21,9 @@ use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseCo
 use Laravel\Fortify\Contracts\VerifyEmailResponse as VerifyEmailResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
-
 use App\Models\User;
-use Laravel\Fortify\Contracts\PasswordResetResponse;
-
 use Laravel\Fortify\Contracts\LogoutResponse;
+use Laravel\Fortify\Contracts\PasswordResetResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -39,7 +37,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(TwoFactorLoginResponseContract::class, TwoFactorLoginResponse::class);
         $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
 
-                // Après la déconnexion de Sitael, on revient sur le site public (page Blade, hors Inertia).
+        // Après la déconnexion de Sitael, on revient sur le site public (page Blade, hors Inertia).
         // Inertia::location() force un vrai rechargement, au lieu d'afficher le site dans une fenêtre.
         $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
         {
@@ -49,9 +47,9 @@ class FortifyServiceProvider extends ServiceProvider
             }
         });
 
-                // Après avoir choisi son mot de passe : l'équipe dpo.bj (admin, formateurs) va vers le back-office,
+        // Après avoir choisi son mot de passe : l'équipe dpo.bj (admin, formateurs) va vers le back-office,
         // les autres vers la connexion de Sitael.
-            $this->app->bind(PasswordResetResponse::class, fn () => new class implements PasswordResetResponse
+        $this->app->bind(PasswordResetResponse::class, fn () => new class implements PasswordResetResponse
         {
             public function toResponse($request)
             {
@@ -92,6 +90,8 @@ class FortifyServiceProvider extends ServiceProvider
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
             'teamInvitation' => $this->teamInvitation($request),
+            // Adresse qu'on vient d'inscrire (invité renvoyé sur la connexion) : pour la pré-remplir
+            'emailInscrit' => $request->session()->get('email_inscrit'),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
@@ -107,7 +107,7 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-            Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
+        Fortify::registerView(fn (Request $request) => Inertia::render('auth/register', [
             'teamInvitation' => $this->teamInvitation($request),
             'offre' => $this->offreChoisie($request),
         ]));
@@ -137,7 +137,7 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Get the pending team invitation context for auth pages.
      *
-     * @return array{code: string, teamName: string}|null
+     * @return array{code: string, teamName: string, email: string}|null
      */
     private function teamInvitation(Request $request): ?array
     {
@@ -163,10 +163,12 @@ class FortifyServiceProvider extends ServiceProvider
         return [
             'code' => $invitation->code,
             'teamName' => $invitation->team->name,
+            // Pour pré-remplir l'adresse : le compte doit être créé avec l'adresse invitée
+            'email' => $invitation->email,
         ];
     }
 
-        /**
+    /**
      * L'offre choisie sur la page Tarifs (/register?offre=basic), pour l'afficher sur l'inscription.
      *
      * @return array{slug: string, nom: string, prix: string}|null

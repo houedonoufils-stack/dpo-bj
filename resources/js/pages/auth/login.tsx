@@ -17,6 +17,7 @@ type Props = {
     status?: string;
     canResetPassword: boolean;
     teamInvitation?: TeamInvitationContext | null;
+    emailInscrit?: string | null; // adresse qu'on vient d'inscrire, pour la pré-remplir
 };
 
 // Style « technique bleu clair » de dpo.bj
@@ -27,6 +28,7 @@ export default function Login({
     status,
     canResetPassword,
     teamInvitation,
+    emailInscrit,
 }: Props) {
     return (
         <>
@@ -62,10 +64,11 @@ export default function Login({
                                     type="email"
                                     name="email"
                                     required
-                                    autoFocus
+                                    autoFocus={!teamInvitation}
                                     tabIndex={1}
                                     autoComplete="email"
                                     placeholder="vous@organisation.bj"
+                                    defaultValue={teamInvitation?.email ?? emailInscrit ?? ''}
                                     className={champ}
                                 />
                                 <InputError message={errors.email} />
@@ -133,7 +136,9 @@ export default function Login({
                             tabIndex={6}
                             className="rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-5 py-3 text-center font-bold text-[#0369A1] no-underline"
                         >
-                            Créer un compte · essai gratuit 15 jours
+                            {teamInvitation
+                                ? `Créer mon compte pour rejoindre « ${teamInvitation.teamName} »`
+                                : 'Créer un compte · essai gratuit 15 jours'}
                         </TextLink>
 
                         {/* Lien normal (pas Inertia) : le site public n'est pas une page React */}

@@ -31,41 +31,27 @@ test('team invitations can be created', function () {
     ]);
 });
 
-test('invitation email for existing users uses login route', function () {
-    $owner = User::factory()->create();
-    $invitedUser = User::factory()->create(['email' => 'invited@example.com']);
-    $team = Team::factory()->create();
+
+
+test("l'e-mail d'invitation mène au lien intelligent, sans nom de personne", function () {
+    $owner = User::factory()->create(['name' => 'Directeur Exemple']);
+    $team = Team::factory()->create(['name' => 'Clinique Exemple']);
 
     $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
 
     $invitation = TeamInvitation::factory()->create([
         'team_id' => $team->id,
-        'email' => $invitedUser->email,
-        'invited_by' => $owner->id,
-    ]);
-
-    $mail = (new TeamInvitationNotification($invitation))->toMail($invitedUser);
-
-    expect($mail->actionUrl)->toBe(route('login', ['invitation' => $invitation->code]));
-    $this->assertStringContainsString('Connectez-vous à Sitael', implode(' ', $mail->introLines));
-});
-
-test('invitation email for unknown users uses login route', function () {
-    $owner = User::factory()->create();
-    $team = Team::factory()->create();
-
-    $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
-
-    $invitation = TeamInvitation::factory()->create([
-        'team_id' => $team->id,
-        'email' => 'unknown@example.com',
+        'email' => 'nouveau@example.com',
         'invited_by' => $owner->id,
     ]);
 
     $mail = (new TeamInvitationNotification($invitation))->toMail((object) []);
+    $texte = implode(' ', $mail->introLines);
 
-    expect($mail->actionUrl)->toBe(route('login', ['invitation' => $invitation->code]));
-    $this->assertStringContainsString('connectez-vous', strtolower(implode(' ', $mail->introLines)));
+    expect($mail->actionUrl)->toBe(route('invitations.afficher', $invitation->code))
+        ->and($mail->subject)->toContain('Clinique Exemple')
+        ->and($texte)->toContain('Clinique Exemple')
+        ->and($texte)->not->toContain('Directeur Exemple');
 });
 
 test('team invitations can be created by admins', function () {

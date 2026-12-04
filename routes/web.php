@@ -19,6 +19,7 @@ use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\LegalController;
 
 use App\Http\Controllers\ValiderCodePresenceController;
+use App\Http\Controllers\LienInvitationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +62,14 @@ Route::prefix('{current_team}')
         Route::get('demarrage/traitements', [OnboardingController::class, 'traitements'])->name('onboarding.traitements');
         Route::post('demarrage/traitements', [OnboardingController::class, 'enregistrerTraitements'])->name('onboarding.traitements.enregistrer');
     });
+
+// Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)
+Route::get('invitations/{invitation}', [LienInvitationController::class, 'afficher'])->name('invitations.afficher');
+
+// « Me déconnecter et continuer », quand un autre compte est connecté
+Route::post('invitations/{invitation}/changer-de-compte', [LienInvitationController::class, 'changerDeCompte'])
+    ->middleware('auth')
+    ->name('invitations.changer-de-compte');
 
 Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');

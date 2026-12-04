@@ -15,7 +15,9 @@ export default function TeamInvitationAlert({ invitation, action }: Props) {
         >
             <InfoIcon />
             <AlertDescription className="text-blue-900 dark:text-blue-100">
-                {action} to join the "{invitation.teamName}" team.
+                    {action === 'Log in'
+                    ? `Connectez-vous pour rejoindre « ${invitation.teamName} ». Pas encore de compte ? Créez-le en bas de la page.`
+                    : `Créez votre compte pour rejoindre « ${invitation.teamName} ».`}
             </AlertDescription>
         </Alert>
     );

@@ -35,6 +35,9 @@ export default function Register({ passwordRules, teamInvitation, offre }: Props
             >
                 {({ processing, errors }) => (
                     <>
+                        {/* Code de l'invitation, envoyé avec le formulaire (CreateNewUser) */}
+                        {teamInvitation && <input type="hidden" name="invitation" value={teamInvitation.code} />}
+
                         {teamInvitation && (
                             <TeamInvitationAlert
                                 invitation={teamInvitation}
@@ -90,8 +93,15 @@ export default function Register({ passwordRules, teamInvitation, offre }: Props
                                     autoComplete="email"
                                     name="email"
                                     placeholder="vous@organisation.bj"
-                                    className={champ}
+                                    defaultValue={teamInvitation?.email ?? ''}
+                                    readOnly={Boolean(teamInvitation)}
+                                    className={`${champ} ${teamInvitation ? 'bg-[#F1F5F9] text-[#475569]' : ''}`}
                                 />
+                                {teamInvitation ? (
+                                    <p className="text-xs text-[#4B6178]">
+                                        L'adresse de votre invitation : votre compte sera créé avec celle-ci.
+                                    </p>
+                                ) : null}
                                 <InputError message={errors.email} />
                             </div>
 
