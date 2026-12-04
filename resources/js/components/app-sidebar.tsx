@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import type { LucideIcon } from 'lucide-react';
 import {
     Award,
     BookOpen,
@@ -12,7 +13,6 @@ import {
     Send,
     ShieldCheck,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
 import { TeamSwitcher } from '@/components/team-switcher';
@@ -29,16 +29,10 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 
-/** Étiquette « bientôt » pour les entrées pas encore disponibles. */
-function Bientot() {
-    return (
-        <span className="ml-auto rounded bg-white/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#3B5470] group-data-[collapsible=icon]:hidden">
-            bientôt
-        </span>
-    );
-}
+/** Un lien du menu de l'organisation, envoyé par EspaceOrganisation::menu() côté Laravel. */
+type LienMenu = { cle: string; titre: string; lien: string | null; bientot: boolean };
 
-/** Icône de chaque lien du menu, d'après sa « cle » (app/Support/EspaceOrganisation.php). */
+/** L'icône de chaque lien, retrouvée grâce à sa « cle ». */
 const icones: Record<string, LucideIcon> = {
     organisation: Building2,
     fiche: ClipboardList,
@@ -49,30 +43,35 @@ const icones: Record<string, LucideIcon> = {
     abonnement: CreditCard,
 };
 
+/** Étiquette « bientôt » pour les entrées pas encore disponibles. */
+function Bientot() {
+    return (
+        <span className="ml-auto rounded bg-white/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#3B5470] group-data-[collapsible=icon]:hidden">
+            bientôt
+        </span>
+    );
+}
+
 export function AppSidebar() {
     const page = usePage();
     const equipe = page.props.currentTeam;
-    const dashboardUrl = equipe ? dashboard(equipe.slug) : '/';
-    const surTableauDeBord = page.url.includes('/dashboard');
+    const menu = (page.props as { menuOrganisation?: LienMenu[] }).menuOrganisation ?? [];
 
-    // Liens de l'organisation choisie, selon le rôle (vide pour l'espace personnel)
-    const liens = page.props.menuOrganisation ?? [];
+    // Espace organisation = une équipe qui n'est PAS l'espace personnel.
+    const espaceOrganisation = equipe !== null && !equipe.isPersonal;
+
+    const dashboardUrl = equipe ? dashboard(equipe.slug).url : '/';
     const adresse = page.url.split('?')[0];
+    const surTableauDeBord = adresse === dashboardUrl;
 
-    // « Mon organisation » : adresse exacte ; les autres : la page et ses sous-pages
-        // Un lien qui correspond exactement à l'adresse (filtre compris) gagne.
-    // Sinon : « Mon organisation » à l'adresse exacte, les autres pour la page et ses sous-pages.
-    const lienExact = liens.find((l) => l.lien === page.url)?.cle;
+    // Quel lien du menu est « actif » (surligné) ?
+    const lienExact = menu.find((l) => l.lien === page.url)?.cle;
     const estActif = (cle: string, lien: string | null) => {
-        if (lien === null) {
-            return false;
-        }
-
-        if (lienExact) {
-            return cle === lienExact;
-        }
-
-        return cle === 'organisation' ? adresse === lien : adresse.startsWith(lien.split('?')[0]) && !lien.includes('?');
+        if (lien === null) return false;
+        if (lienExact) return cle === lienExact;
+        return cle === 'organisation'
+            ? adresse === lien
+            : adresse.startsWith(lien.split('?')[0]) && !lien.includes('?');
     };
 
     const titreGroupe = 'font-mono text-[11px] font-semibold tracking-wider text-[#0369A1]';
@@ -97,83 +96,86 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                {/* Partie 1 : la formation de l'apprenant */}
-                <SidebarGroup>
-                    <SidebarGroupLabel className={titreGroupe}>MA FORMATION</SidebarGroupLabel>
-                    <SidebarMenu>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton asChild isActive={surTableauDeBord} tooltip="Tableau de bord">
-                                <Link href={dashboardUrl} prefetch>
-                                    <LayoutGrid />
-                                    <span>Tableau de bord</span>
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton disabled tooltip="Mes formations (bientôt)">
-                                <GraduationCap />
-                                <span>Mes formations</span>
-                                <Bientot />
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton disabled tooltip="Mes attestations (bientôt)">
-                                <Award />
-                                <span>Mes attestations</span>
-                                <Bientot />
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    </SidebarMenu>
-                </SidebarGroup>
-
-                {/* Partie 2 : les actions dans l'organisation choisie, selon le rôle */}
-                <SidebarGroup>
-                    <SidebarGroupLabel className={titreGroupe}>CONFORMITÉ · SITAEL</SidebarGroupLabel>
-                    <SidebarMenu>
-                        {liens.length === 0 ? (
+                {espaceOrganisation ? (
+                    /* Espace ORGANISATION : seulement les menus de l'organisation */
+                    <SidebarGroup>
+                        <SidebarGroupLabel className={titreGroupe}>CONFORMITÉ · {equipe.name.toUpperCase()}</SidebarGroupLabel>
+                        <SidebarMenu>
                             <SidebarMenuItem>
-                                <SidebarMenuButton disabled tooltip="Choisissez une organisation">
-                                    <Building2 />
-                                    <span>Mon organisation</span>
+                                <SidebarMenuButton asChild isActive={surTableauDeBord} tooltip="Tableau de bord">
+                                    <Link href={dashboardUrl} prefetch>
+                                        <LayoutGrid />
+                                        <span>Tableau de bord</span>
+                                    </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
-                        ) : (
-                            liens.map((lien) => {
-                                const Icone = icones[lien.cle] ?? Building2;
 
-                                return (
-                                    <SidebarMenuItem key={lien.cle}>
-                                        {lien.lien ? (
-                                            <SidebarMenuButton
-                                                asChild
-                                                isActive={estActif(lien.cle, lien.lien)}
-                                                tooltip={lien.titre}
-                                            >
-                                                <Link href={lien.lien} prefetch data-test={`menu-${lien.cle}`}>
-                                                    <Icone />
-                                                    <span>{lien.titre}</span>
-                                                </Link>
-                                            </SidebarMenuButton>
-                                        ) : (
-                                            <SidebarMenuButton disabled tooltip={`${lien.titre} (bientôt)`}>
+                            {menu.map((item) => {
+                                const Icone = icones[item.cle] ?? LayoutGrid;
+
+                                if (item.bientot || item.lien === null) {
+                                    return (
+                                        <SidebarMenuItem key={item.cle}>
+                                            <SidebarMenuButton disabled tooltip={`${item.titre} (bientôt)`}>
                                                 <Icone />
-                                                <span>{lien.titre}</span>
+                                                <span>{item.titre}</span>
                                                 <Bientot />
                                             </SidebarMenuButton>
-                                        )}
+                                        </SidebarMenuItem>
+                                    );
+                                }
+
+                                return (
+                                    <SidebarMenuItem key={item.cle}>
+                                        <SidebarMenuButton asChild isActive={estActif(item.cle, item.lien)} tooltip={item.titre}>
+                                            <Link href={item.lien} prefetch>
+                                                <Icone />
+                                                <span>{item.titre}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 );
-                            })
-                        )}
-                        <SidebarMenuItem>
-                            <SidebarMenuButton disabled tooltip="Mode formation (bientôt)">
-                                <ShieldCheck />
-                                <span>Mode formation</span>
-                                <Bientot />
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    </SidebarMenu>
-                </SidebarGroup>
+                            })}
+
+                            <SidebarMenuItem>
+                                <SidebarMenuButton disabled tooltip="Mode formation (bientôt)">
+                                    <ShieldCheck />
+                                    <span>Mode formation</span>
+                                    <Bientot />
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroup>
+                ) : (
+                    /* Espace PERSONNEL : seulement les menus de la formation */
+                    <SidebarGroup>
+                        <SidebarGroupLabel className={titreGroupe}>MA FORMATION</SidebarGroupLabel>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton asChild isActive={surTableauDeBord} tooltip="Tableau de bord">
+                                    <Link href={dashboardUrl} prefetch>
+                                        <LayoutGrid />
+                                        <span>Tableau de bord</span>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton disabled tooltip="Mes formations (bientôt)">
+                                    <GraduationCap />
+                                    <span>Mes formations</span>
+                                    <Bientot />
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton disabled tooltip="Mes attestations (bientôt)">
+                                    <Award />
+                                    <span>Mes attestations</span>
+                                    <Bientot />
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroup>
+                )}
             </SidebarContent>
 
             <SidebarFooter>

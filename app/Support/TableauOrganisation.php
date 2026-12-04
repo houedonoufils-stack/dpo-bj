@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\EtapeFiche;
+use App\Enums\PermissionConformite;
+use App\Enums\TeamPermission;
+use App\Models\Team;
+use App\Models\Traitement;
+use App\Models\User;
+
+/**
+ * Les données du tableau de bord d'une organisation, selon le rôle de la personne.
+ */
+class TableauOrganisation
+{
+    /** @return array<string, mixed> */
+    public static function pour(User $user, Team $team): array
+    {
+        $fiches = $team->traitements()->get();
+        $peut = fn (PermissionConformite $permission) => $user->aPermissionConformite($team, $permission);
+        $registre = "/{$team->slug}/registre";
+
+        $compte = fn (callable $filtre) => $fiches->filter($filtre)->count();
+        $aValider = $compte(fn (Traitement $f) => $f->etape === EtapeFiche::AValider);
+        $aVerifier = $compte(fn (Traitement $f) => $f->etape === EtapeFiche::AVerifier);
+        $mesFiches = $compte(fn (Traitement $f) => $f->confie_a === $user->id && $f->etape->chezLeReferent());
+
+        // « Mes actions » : des cartes cliquables, selon le rôle
+        $actions = [];
+
+        if ($peut(PermissionConformite::PresenterOrganisation) && ! $team->onboardingTermine()) {
+            $actions[] = ['titre' => "Présenter l'organisation", 'texte' => '5 questions pour créer votre registre.', 'lien' => "/{$team->slug}/demarrage"];
+        }
+
+        if ($peut(PermissionConformite::ValiderDossiers) && $aValider > 0) {
+            $actions[] = ['titre' => "{$aValider} fiche(s) à valider", 'texte' => 'Vérifiées par le DPO, elles attendent votre validation.', 'lien' => "{$registre}?filtre=a_valider"];
+        }
+
+        if ($peut(PermissionConformite::GererConformite) && $aVerifier > 0) {
+            $actions[] = ['titre' => "{$aVerifier} fiche(s) à vérifier", 'texte' => 'Envoyées par les référents.', 'lien' => "{$registre}?filtre=a_verifier"];
+        }
+
+        if ($mesFiches > 0) {
+            $actions[] = ['titre' => "{$mesFiches} fiche(s) à remplir", 'texte' => 'Elles vous ont été confiées.', 'lien' => "{$registre}?filtre=mes_fiches"];
+        }
+
+        $gereLeCompte = $user->hasTeamPermission($team, TeamPermission::UpdateTeam);
+        $actif = $gereLeCompte ? $team->abonnementActif() : null;
+
+        return [
+            'nom' => $team->name,
+            'slug' => $team->slug,
+            'acces' => $user->teamRole($team)?->label(),
+            'role' => $user->roleConformite($team)?->label(),
+            'registre' => $peut(PermissionConformite::Consulter) ? [
+                'total' => $fiches->count(),
+                'validees' => $compte(fn (Traitement $f) => $f->etape === EtapeFiche::Validee),
+                'completude' => $fiches->isEmpty() ? 0 : (int) round($fiches->avg(fn (Traitement $f) => Registre::completude($f))),
+            ] : null,
+            'actions' => $actions,
+            // Seulement pour ceux qui gèrent le compte : essai, abonnement, utilisateurs
+            'compte' => $gereLeCompte ? [
+                'abonnement' => $actif ? "Offre {$actif->nomOffre()}, jusqu'au {$actif->fin_le->format('d/m/Y')}" : null,
+                'essaiJusquAu' => $team->estEnEssai() ? $team->essai_jusqu_au->format('d/m/Y') : null,
+                'utilisateurs' => $team->utilisateursComptes(),
+                'maxUtilisateurs' => $team->maxUtilisateurs(),
+            ] : null,
+        ];
+    }
+}
