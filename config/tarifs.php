@@ -23,6 +23,7 @@ return [
             'nom' => 'Basic',
             'cible' => null,
             'prix_mensuel' => 5000,         // 50 000 FCFA HT par an
+            'max_utilisateurs' => 1,        // le DPO n'est pas compté
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -38,6 +39,7 @@ return [
             'nom' => 'Essentiel',
             'cible' => null,
             'prix_mensuel' => 10000,        // 100 000 FCFA HT par an
+             'max_utilisateurs' => 3,
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -53,6 +55,7 @@ return [
             'nom' => 'Avancé',
             'cible' => null,
             'prix_mensuel' => 20000,        // 200 000 FCFA HT par an
+            'max_utilisateurs' => 5,
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -71,6 +74,7 @@ return [
             'nom' => 'Pro',
             'cible' => null,
             'prix_mensuel' => 40000,        // 400 000 FCFA HT par an
+            'max_utilisateurs' => 10,
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [

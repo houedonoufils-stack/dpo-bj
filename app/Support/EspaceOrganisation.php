@@ -37,7 +37,7 @@ class EspaceOrganisation
         }
 
         if ($peut(PermissionConformite::Consulter)) {
-            $liens[] = self::lien('registre', 'Registre des traitements', null);
+                $liens[] = self::lien('registre', 'Registre', null);
         }
 
         if ($peut(PermissionConformite::ValiderDossiers)) {

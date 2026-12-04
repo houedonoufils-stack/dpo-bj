@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use App\Enums\RoleConformite;
+use App\Support\Tarifs;
 
 /**
  * @property int $id
@@ -134,6 +136,56 @@ class Team extends Model
         return $this->abonnements()
             ->where('statut', StatutAbonnement::EnAttente->value)
             ->first();
+    }
+
+        /** Nombre d'utilisateurs permis : celui de l'offre payée, sinon celui de l'essai. */
+    public function maxUtilisateurs(): int
+    {
+        $actif = $this->abonnementActif();
+
+        if ($actif) {
+            return (int) (Tarifs::offre($actif->offre)['max_utilisateurs'] ?? 0);
+        }
+
+        return (int) config('sitael.essai_max_utilisateurs', 3);
+    }
+
+    /**
+     * Utilisateurs comptés : les membres (titulaire compris) et les invitations en attente,
+     * sans le DPO (décision du 04/12/2026).
+     */
+    public function utilisateursComptes(): int
+    {
+        $pasDpo = fn ($query) => $query
+            ->whereNull('role_conformite')
+            ->orWhere('role_conformite', '!=', RoleConformite::Dpo->value);
+
+        $membres = $this->memberships()->where($pasDpo)->count();
+
+        $invitations = $this->invitations()
+            ->whereNull('accepted_at')
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', now()))
+            ->where($pasDpo)
+            ->count();
+
+        return $membres + $invitations;
+    }
+
+    /** Reste-t-il une place pour un utilisateur de plus (hors DPO) ? */
+    public function peutAjouterUtilisateur(): bool
+    {
+        return $this->utilisateursComptes() < $this->maxUtilisateurs();
+    }
+
+        /** Message affiché quand la limite d'utilisateurs est atteinte. */
+    public function messageLimiteUtilisateurs(): string
+    {
+        $max = $this->maxUtilisateurs();
+        $actif = $this->abonnementActif();
+
+        return $actif
+            ? "Votre offre {$actif->nomOffre()} permet {$max} utilisateur(s), sans compter le DPO. Passez à une offre supérieure pour en ajouter."
+            : "Pendant l'essai, {$max} utilisateurs au plus, sans compter le DPO. Choisissez une offre pour en ajouter.";
     }
 
     /**

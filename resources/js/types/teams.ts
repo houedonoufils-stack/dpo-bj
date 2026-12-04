@@ -15,6 +15,7 @@ export type Team = {
     enEssai?: boolean;
     onboardingTermine?: boolean;
     peutPresenter?: boolean;
+    utilisateurs?: { comptes: number; max: number } | null;
 };
 
 export type TeamMember = {

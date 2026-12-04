@@ -34,8 +34,20 @@ class TeamMemberController extends Controller
             $changements['role'] = TeamRole::from($request->validated('role'));
         }
 
-        if ($request->has('role_conformite')) {
-            $changements['role_conformite'] = RoleConformite::tryFrom((string) $request->validated('role_conformite'));
+                if ($request->has('role_conformite')) {
+            $nouveauRole = RoleConformite::tryFrom((string) $request->validated('role_conformite'));
+
+            // Un DPO n'est pas compté dans la limite d'utilisateurs. Le passer à un autre rôle
+            // l'y fait entrer : il faut donc qu'il reste une place dans l'offre.
+            if ($membership->role_conformite === RoleConformite::Dpo
+                && $nouveauRole !== RoleConformite::Dpo
+                && ! $team->peutAjouterUtilisateur()) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => $team->messageLimiteUtilisateurs()]);
+
+                return to_route('teams.edit', ['team' => $team->slug]);
+            }
+
+            $changements['role_conformite'] = $nouveauRole;
         }
 
         if ($request->has('fonction')) {

@@ -66,8 +66,13 @@ class TeamController extends Controller
                 'isPersonal' => $team->is_personal,
                 'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
                 'enEssai' => $team->estEnEssai(),
-                'onboardingTermine' => $team->onboardingTermine(),
+                 'onboardingTermine' => $team->onboardingTermine(),
                 'peutPresenter' => $user->aPermissionConformite($team, PermissionConformite::PresenterOrganisation),
+                // Limite d'utilisateurs de l'offre ou de l'essai (le DPO n'est pas compté)
+                'utilisateurs' => $team->is_personal ? null : [
+                    'comptes' => $team->utilisateursComptes(),
+                    'max' => $team->maxUtilisateurs(),
+                ],
             ],
             'members' => $team->members()->get()->map(function (User $member) {
                 /** @var Membership $membership */

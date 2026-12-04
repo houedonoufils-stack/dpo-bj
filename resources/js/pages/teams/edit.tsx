@@ -212,6 +212,34 @@ export default function TeamEdit({
                             </Button>
                         ) : null}
                     </div>
+                    
+                    {team.utilisateurs ? (
+                        <div
+                            data-test="compteur-utilisateurs"
+                            className={
+                                'flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm ' +
+                                (team.utilisateurs.comptes >= team.utilisateurs.max
+                                    ? 'border-[#FDBA74] bg-[#FFF7ED] text-[#7C2D12]'
+                                    : 'border-[#BAE6FD] bg-[#F0F9FF] text-[#0C4A6E]')
+                            }
+                        >
+                            <span>
+                                Utilisateurs :{' '}
+                                <b className="font-mono">
+                                    {team.utilisateurs.comptes} / {team.utilisateurs.max}
+                                </b>{' '}
+                                <span className="text-xs opacity-80">(le DPO n'est pas compté)</span>
+                            </span>
+                            {team.utilisateurs.comptes >= team.utilisateurs.max && permissions.canUpdateTeam ? (
+                                <Link
+                                    href={`/organisations/${team.slug}/abonnement`}
+                                    className="text-xs font-bold underline"
+                                >
+                                    Ajouter des utilisateurs : changer d'offre
+                                </Link>
+                            ) : null}
+                        </div>
+                    ) : null}
 
                     <div className="space-y-3">
                         {members.map((member) => (

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
+use Illuminate\Validation\ValidationException;
 
 class TeamInvitationController extends Controller
 {
@@ -23,15 +24,22 @@ class TeamInvitationController extends Controller
      */
     public function store(CreateTeamInvitationRequest $request, Team $team): RedirectResponse
     {
-        Gate::authorize('inviteMember', $team);
+                Gate::authorize('inviteMember', $team);
+
+        // Dans une organisation, chaque invité reçoit un rôle de conformité (lecteur par défaut)
+        $roleConformite = $team->is_personal
+            ? null
+            : (RoleConformite::tryFrom((string) $request->validated('role_conformite')) ?? RoleConformite::Lecteur);
+
+        // Limite d'utilisateurs de l'offre (ou de l'essai) : le DPO n'est pas compté
+        if (! $team->is_personal && $roleConformite !== RoleConformite::Dpo && ! $team->peutAjouterUtilisateur()) {
+            throw ValidationException::withMessages(['email' => $team->messageLimiteUtilisateurs()]);
+        }
 
         $invitation = $team->invitations()->create([
             'email' => $request->validated('email'),
             'role' => TeamRole::from($request->validated('role')),
-            // Dans une organisation, chaque invité reçoit un rôle de conformité (lecteur par défaut)
-            'role_conformite' => $team->is_personal
-                ? null
-                : (RoleConformite::tryFrom((string) $request->validated('role_conformite')) ?? RoleConformite::Lecteur),
+            'role_conformite' => $roleConformite,
             'invited_by' => $request->user()->id,
             'expires_at' => now()->addDays(3),
         ]);
