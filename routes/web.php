@@ -76,6 +76,10 @@ Route::prefix('{current_team}')
         Route::post('registre/{traitement}/circuit', \App\Http\Controllers\CircuitController::class)
             ->whereNumber('traitement')
             ->name('registre.circuit');
+
+        Route::get('registre/{traitement}/versions', \App\Http\Controllers\VersionsController::class)
+            ->whereNumber('traitement')
+            ->name('registre.versions');
     });
 
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)

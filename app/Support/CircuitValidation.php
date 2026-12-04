@@ -116,6 +116,18 @@ class CircuitValidation
 
             $fiche->save();
 
+            // À la signature : on garde une copie figée de la version signée (cahier §3.1).
+            if ($action === 'valider') {
+                $fiche->versions()->updateOrCreate(
+                    ['version' => $fiche->version ?? 1],
+                    [
+                        'contenu' => \App\Models\TraitementVersion::contenuDe($fiche),
+                        'valide_par' => $user->id,
+                        'valide_le' => $fiche->valide_le,
+                    ],
+                );
+            }
+
             $fiche->evenements()->create([
                 'user_id' => $user->id,
                 'action' => $journal,
@@ -124,6 +136,8 @@ class CircuitValidation
                 'commentaire' => $commentaire,
                 'version' => $fiche->version ?? 1,
             ]);
+
+            
         });
 
         self::notifier($user, $fiche, $action);

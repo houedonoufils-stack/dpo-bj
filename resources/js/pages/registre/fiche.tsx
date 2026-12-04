@@ -173,7 +173,10 @@ export default function RegistreFiche({
                     </div>
                     <p className="mt-1 text-sm text-[#3B5470]">
                         {fiche.service ? `Service ${fiche.service} · ` : ''}
-                        {fiche.referent ? `confiée à ${fiche.referent} · ` : ''}version {fiche.version}
+                        {fiche.referent ? `confiée à ${fiche.referent} · ` : ''}version {fiche.version} ·{' '}
+                        <Link href={`/${team.slug}/registre/${fiche.id}/versions`} className="font-semibold text-[#0369A1] underline">
+                            voir les versions
+                        </Link>
                     </p>
                 </div>
 

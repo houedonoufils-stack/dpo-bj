@@ -68,6 +68,25 @@ class Traitement extends Model
         return $this->hasMany(TraitementEvenement::class)->latest()->latest('id');
     }
 
+        /** Les versions signées de la fiche, de la plus récente à la plus ancienne. */
+    public function versions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TraitementVersion::class)->orderByDesc('version');
+    }
+
+        /** Les engagements de conformité de la fiche, du plus récent au plus ancien. */
+    public function engagements(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(EngagementConformite::class)->orderByDesc('version_apres');
+    }
+
+    /** Les tâches liées à la fiche. */
+    public function taches(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Tache::class);
+    }
+
+
     /** @return array<string, string> */
     protected function casts(): array
     {
