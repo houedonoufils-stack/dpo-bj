@@ -52,14 +52,20 @@ function verFiche(Team $organisation, User $referent, EtapeFiche $etape = EtapeF
 }
 
 /** Clique sur un bouton du circuit. */
+/** Clique sur un bouton du circuit. */
 function verAction($test, User $user, Traitement $fiche, string $action): void
 {
+    $donnees = ['action' => $action];
+
+    if ($action === 'rouvrir') {
+        $donnees += ['type_modification' => 'modification', 'commentaire' => 'Mise à jour de la fiche'];
+    }
+
     $test->actingAs($user)->post(route('registre.circuit', [
         'current_team' => $fiche->team->slug,
         'traitement' => $fiche->id,
-    ]), ['action' => $action])->assertSessionHasNoErrors();
+    ]), $donnees)->assertSessionHasNoErrors();
 }
-
 /** Signe la v1, rouvre, change la durée, puis repasse tout le circuit et signe la v2. */
 function verDeuxVersions($test, Traitement $fiche, array $m): Traitement
 {

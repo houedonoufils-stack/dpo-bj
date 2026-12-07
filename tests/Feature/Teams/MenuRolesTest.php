@@ -39,19 +39,19 @@ test('chaque rôle voit seulement les liens de ses actions', function () {
     [$organisation, $comptes] = organisationAvecRoles();
 
     expect(clesDuMenu($comptes['titulaire'], $organisation))
-        ->toBe(['organisation', 'fiche', 'registre', 'valider', 'abonnement']);
+        ->toBe(['organisation', 'fiche', 'registre', 'taches', 'valider', 'abonnement']);
 
     expect(clesDuMenu($comptes['comptable'], $organisation))
-        ->toBe(['organisation', 'registre', 'abonnement']);
+        ->toBe(['organisation', 'registre', 'taches', 'abonnement']);
 
     expect(clesDuMenu($comptes['dpo'], $organisation))
-        ->toBe(['organisation', 'fiche', 'registre', 'formalites']);
+        ->toBe(['organisation', 'fiche', 'registre', 'taches', 'formalites']);
 
     expect(clesDuMenu($comptes['referent'], $organisation))
-        ->toBe(['organisation', 'registre', 'remplir']);
+        ->toBe(['organisation', 'registre', 'taches', 'remplir']);
 
     expect(clesDuMenu($comptes['lecteur'], $organisation))
-        ->toBe(['organisation', 'registre']);
+        ->toBe(['organisation', 'registre', 'taches']);
 });
 
 test("les pages pas encore construites sont marquées « bientôt », les autres ont leur lien", function () {
@@ -61,6 +61,8 @@ test("les pages pas encore construites sont marquées « bientôt », les autres
     $dpo = collect(EspaceOrganisation::menu($comptes['dpo'], $organisation))->keyBy('cle');
 
     expect($titulaire['registre']['lien'])->toBe("/{$organisation->slug}/registre")
+        ->and($titulaire['taches']['lien'])->toBe("/{$organisation->slug}/taches")
+        ->and($titulaire['taches']['bientot'])->toBeFalse()
         ->and($titulaire['valider']['lien'])->toBe("/{$organisation->slug}/registre?filtre=a_valider")
         ->and($titulaire['abonnement']['bientot'])->toBeFalse()
         ->and($titulaire['fiche']['lien'])->toBe("/{$organisation->slug}/demarrage")
@@ -83,8 +85,9 @@ test("le menu arrive sur chaque page, pour l'organisation choisie", function () 
         ->get(route('dashboard', ['current_team' => $organisation->slug]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('menuOrganisation', 3)
-            ->where('menuOrganisation.2.cle', 'remplir')
+            ->has('menuOrganisation', 4)
+            ->where('menuOrganisation.2.cle', 'taches')
+            ->where('menuOrganisation.3.cle', 'remplir')
             ->where('peutCreerOrganisation', false));
 });
 

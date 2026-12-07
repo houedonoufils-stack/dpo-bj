@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Une tâche affectée à un membre de l'organisation, avec une échéance (cahier §3.12).
+ *
+ * @property \Illuminate\Support\Carbon|null $echeance
+ * @property \Illuminate\Support\Carbon|null $terminee_le
  */
 class Tache extends Model
 {

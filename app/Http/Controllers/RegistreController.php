@@ -126,12 +126,36 @@ class RegistreController extends Controller
                 ->map(fn ($membre) => ['id' => $membre->id, 'name' => $membre->name])
                 ->all(),
 
-                            'circuit' => [
+                'circuit' => [
+                            'engagements' => $traitement->engagements()->with('traitement:id')->get()->map(function ($e) {
+                $tache = \App\Models\Tache::where('engagement_id', $e->id)->with('responsable:id,name')->first();
+
+                return [
+                    'id' => $e->id,
+                    'type' => $e->libelleType(),
+                    'motif' => $e->motif,
+                    'versions' => "v{$e->version_avant} → v{$e->version_apres}",
+                    'statut' => $e->libelleStatut(),
+                    'brouillon' => $e->statut === 'brouillon',
+                    'changements' => $e->changements,
+                    'tache' => $tache ? [
+                        'responsable' => $tache->responsable?->name ?? 'Personne',
+                        'echeance' => $tache->echeance?->format('d/m/Y'),
+                        'enRetard' => $tache->estEnRetard(),
+                        'terminee' => $tache->statut === 'terminee',
+                    ] : null,
+                ];
+
+                
+            }),
                 'actions' => collect(\App\Support\CircuitValidation::actionsPossibles($request->user(), $traitement))
                     ->map(fn ($cle) => ['cle' => $cle, 'titre' => \App\Support\CircuitValidation::BOUTONS[$cle]])
                     ->values(),
                 'champsManquants' => \App\Support\CircuitValidation::champsManquants($traitement),
                 'aUnDpo' => \App\Support\CircuitValidation::aUnDpo($current_team),
+                'typesModification' => collect(\App\Models\EngagementConformite::TYPES)
+                    ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
+                    ->values(),
                 'historique' => $traitement->evenements()->with('auteur:id,name')->get()->map(fn ($e) => [
                     'id' => $e->id,
                     'libelle' => $e->libelle(),
@@ -141,6 +165,28 @@ class RegistreController extends Controller
                     'version' => $e->version,
                 ]),
             ],
+
+                        'engagements' => $traitement->engagements()->get()->map(function ($e) {
+                $tache = \App\Models\Tache::where('engagement_id', $e->id)->with('responsable:id,name')->first();
+
+                return [
+                    'id' => $e->id,
+                    'type' => $e->libelleType(),
+                    'motif' => $e->motif,
+                    'versions' => "v{$e->version_avant} → v{$e->version_apres}",
+                    'statut' => $e->libelleStatut(),
+                    'brouillon' => $e->statut === 'brouillon',
+                    'changements' => $e->changements,
+                    'tache' => $tache ? [
+                        'responsable' => $tache->responsable?->name ?? 'Personne',
+                        'echeance' => $tache->echeance?->format('d/m/Y'),
+                        'enRetard' => $tache->estEnRetard(),
+                        'terminee' => $tache->statut === 'terminee',
+                    ] : null,
+                ];
+            }),
+
+
         ]);
     }
 

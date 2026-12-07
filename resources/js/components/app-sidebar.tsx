@@ -12,6 +12,7 @@ import {
     PenLine,
     Send,
     ShieldCheck,
+    ListTodo
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -41,6 +42,7 @@ const icones: Record<string, LucideIcon> = {
     remplir: PenLine,
     formalites: Send,
     abonnement: CreditCard,
+    ListTodo,
 };
 
 /** Étiquette « bientôt » pour les entrées pas encore disponibles. */

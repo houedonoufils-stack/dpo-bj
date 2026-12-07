@@ -37,9 +37,10 @@ class EspaceOrganisation
             $liens[] = self::lien('fiche', "Fiche de l'organisation", "/{$team->slug}/demarrage");
         }
 
-        // Le registre : tous les rôles de conformité le consultent
+        // Le registre et les tâches : tous les rôles de conformité (cahier §3.1 et §3.12)
         if ($peut(PermissionConformite::Consulter)) {
             $liens[] = self::lien('registre', 'Registre', $registre);
+            $liens[] = self::lien('taches', 'Tâches', "/{$team->slug}/taches");
         }
 
         // Le responsable du traitement : le registre filtré sur les fiches à valider

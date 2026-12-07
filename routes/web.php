@@ -80,6 +80,11 @@ Route::prefix('{current_team}')
         Route::get('registre/{traitement}/versions', \App\Http\Controllers\VersionsController::class)
             ->whereNumber('traitement')
             ->name('registre.versions');
+
+                Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
+        Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])
+            ->whereNumber('tache')
+            ->name('taches.terminer');
     });
 
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)

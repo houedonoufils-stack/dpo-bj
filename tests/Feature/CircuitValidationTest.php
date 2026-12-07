@@ -63,12 +63,13 @@ function cvFiche(Team $organisation, User $referent, EtapeFiche $etape = EtapeFi
 }
 
 /** Clique sur un bouton du circuit. */
-function cvAction($test, User $user, Traitement $fiche, string $action, ?string $commentaire = null)
+/** Clique sur un bouton du circuit. */
+function cvAction($test, User $user, Traitement $fiche, string $action, ?string $commentaire = null, ?string $type = null)
 {
     return $test->actingAs($user)->post(route('registre.circuit', [
         'current_team' => $fiche->team->slug,
         'traitement' => $fiche->id,
-    ]), array_filter(['action' => $action, 'commentaire' => $commentaire]));
+    ]), array_filter(['action' => $action, 'commentaire' => $commentaire, 'type_modification' => $type]));
 }
 
 test('le référent envoie une fiche complète : elle passe à vérifier et le DPO est prévenu', function () {
@@ -168,7 +169,7 @@ test('rouvrir une fiche validée crée une nouvelle version et efface la signatu
     $fiche = cvFiche($organisation, $m['referent'], EtapeFiche::AValider);
     cvAction($this, $m['responsable'], $fiche, 'valider');
 
-    cvAction($this, $m['responsable'], $fiche, 'rouvrir')->assertSessionHasNoErrors();
+    cvAction($this, $m['responsable'], $fiche, 'rouvrir', 'Ajout de caméras sur le parking', 'extension')->assertSessionHasNoErrors();
 
     $fiche->refresh();
     expect($fiche->etape)->toBe(EtapeFiche::Brouillon);

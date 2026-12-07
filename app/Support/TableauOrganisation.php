@@ -45,6 +45,16 @@ class TableauOrganisation
             $actions[] = ['titre' => "{$mesFiches} fiche(s) à remplir", 'texte' => 'Elles vous ont été confiées.', 'lien' => "{$registre}?filtre=mes_fiches"];
         }
 
+        $mesTaches = \App\Models\Tache::where('team_id', $team->id)->where('assigne_a', $user->id)->aFaire()->count();
+
+        if ($mesTaches > 0) {
+            $actions[] = [
+                'titre' => $mesTaches === 1 ? '1 tâche à faire' : "{$mesTaches} tâches à faire",
+                'texte' => 'Engagements de conformité et autres tâches qui vous sont affectées.',
+                'lien' => "/{$team->slug}/taches",
+            ];
+        }
+
         $gereLeCompte = $user->hasTeamPermission($team, TeamPermission::UpdateTeam);
         $actif = $gereLeCompte ? $team->abonnementActif() : null;
 

@@ -34,9 +34,16 @@ class CircuitController extends Controller
         $donnees = $request->validate([
             'action' => ['required', 'string', Rule::in(array_keys(CircuitValidation::BOUTONS))],
             'commentaire' => ['nullable', 'string', 'max:2000'],
+            'type_modification' => ['nullable', 'string', Rule::in(array_keys(\App\Models\EngagementConformite::TYPES))],
         ]);
 
-        CircuitValidation::executer($request->user(), $traitement, $donnees['action'], $donnees['commentaire'] ?? null);
+            CircuitValidation::executer(
+            $request->user(),
+            $traitement,
+            $donnees['action'],
+            $donnees['commentaire'] ?? null,
+            $donnees['type_modification'] ?? null,
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => self::MESSAGES[$donnees['action']]]);
 

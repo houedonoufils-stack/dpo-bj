@@ -1,8 +1,10 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import CircuitFiche, { type Circuit } from '@/components/circuit-fiche';
+import EngagementsFiche, { type Engagement } from '@/components/engagements-fiche';
 import InputError from '@/components/input-error';
 import { dashboard } from '@/routes';
+
 
 type Option = { value: string; label: string };
 
@@ -41,6 +43,7 @@ type Props = {
     basesLegales: Option[];
     referents: { id: number; name: string }[];
     circuit: Circuit;
+    engagements: Engagement[];
 };
 
 const champ =
@@ -93,8 +96,9 @@ export default function RegistreFiche({
     peutModifier,
     peutConfier,
     basesLegales,
-    referents,
+    referents, 
     circuit,
+    engagements,
 }: Props) {
     // Pendant la validation, ou une fois validée, la fiche est figée.
     const figee = fiche.etape === 'a_valider' || fiche.etape === 'validee';
@@ -305,8 +309,11 @@ export default function RegistreFiche({
                             etape={fiche.etape}
                             version={fiche.version}
                             circuit={circuit}
+                            
+
                             frise={false}
                         />
+                        <EngagementsFiche engagements={engagements} />
 
                         <div className="rounded-[20px] border border-[#D6EAF8] bg-white p-5">
                             <div className="font-mono text-xs font-semibold text-[#0284C7]">COMPLÉTUDE</div>

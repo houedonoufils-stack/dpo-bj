@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Le brouillon d'engagement de conformité créé après une modification substantielle (cahier §3.1).
+ *
+ * @property \Illuminate\Support\Carbon|null $depose_le
+ * @property array $changements
  */
 class EngagementConformite extends Model
 {

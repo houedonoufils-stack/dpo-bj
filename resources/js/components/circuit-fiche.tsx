@@ -5,6 +5,7 @@ export type Circuit = {
     actions: { cle: string; titre: string }[];
     champsManquants: string[];
     aUnDpo: boolean;
+    typesModification: { value: string; label: string }[];
     historique: {
         id: number;
         libelle: string;
@@ -32,9 +33,11 @@ const ETAPES = [
     { cle: 'validee', titre: 'Validée' },
 ];
 
+type Panneau = 'renvoyer' | 'valider' | 'rouvrir' | null;
+
 export default function CircuitFiche({ slug, ficheId, etape, version, circuit, frise = true }: Props) {
-    const form = useForm({ action: '', commentaire: '' });
-    const [panneau, setPanneau] = useState<'renvoyer' | 'valider' | null>(null);
+    const form = useForm({ action: '', commentaire: '', type_modification: '' });
+    const [panneau, setPanneau] = useState<Panneau>(null);
 
     const position = ETAPES.findIndex((e) => e.cle === (etape === 'renvoyee' ? 'brouillon' : etape));
 
@@ -50,7 +53,8 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
     };
 
     const clic = (cle: string) => {
-        if (cle === 'renvoyer' || cle === 'valider') {
+        if (cle === 'renvoyer' || cle === 'valider' || cle === 'rouvrir') {
+            form.clearErrors();
             setPanneau(panneau === cle ? null : cle);
         } else {
             envoyer(cle);
@@ -69,18 +73,17 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
                 </span>
             </div>
 
-            {/* La frise des étapes */}
             {frise ? (
-            <ol className="grid grid-cols-4 gap-1 text-center text-xs font-semibold">
-                {ETAPES.map((e, i) => (
-                    <li key={e.cle} className="flex flex-col items-center gap-1">
-                        <span
-                            className={`h-1.5 w-full rounded-full ${i <= position ? (etape === 'validee' ? 'bg-[#15803D]' : 'bg-[#0284C7]') : 'bg-[#E0F2FE]'}`}
-                        />
-                        <span className={i === position ? 'text-[#0369A1]' : 'text-[#7A8CA3]'}>{e.titre}</span>
-                    </li>
-                ))}
-            </ol>
+                <ol className="grid grid-cols-4 gap-1 text-center text-xs font-semibold">
+                    {ETAPES.map((e, i) => (
+                        <li key={e.cle} className="flex flex-col items-center gap-1">
+                            <span
+                                className={`h-1.5 w-full rounded-full ${i <= position ? (etape === 'validee' ? 'bg-[#15803D]' : 'bg-[#0284C7]') : 'bg-[#E0F2FE]'}`}
+                            />
+                            <span className={i === position ? 'text-[#0369A1]' : 'text-[#7A8CA3]'}>{e.titre}</span>
+                        </li>
+                    ))}
+                </ol>
             ) : null}
 
             {etape === 'renvoyee' ? (
@@ -89,7 +92,6 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
                 </p>
             ) : null}
 
-            {/* Les boutons permis pour cette personne */}
             {circuit.actions.length > 0 ? (
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap gap-2">
@@ -116,9 +118,7 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
                     </div>
 
                     {circuit.actions.some((a) => a.cle === 'envoyer') && circuit.champsManquants.length > 0 ? (
-                        <p className="text-sm text-[#9A3412]">
-                            Avant d'envoyer, complétez : {circuit.champsManquants.join(', ')}.
-                        </p>
+                        <p className="text-sm text-[#9A3412]">Avant d'envoyer, complétez : {circuit.champsManquants.join(', ')}.</p>
                     ) : null}
 
                     {/* Panneau : renvoyer avec commentaire */}
@@ -171,7 +171,57 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
                         </div>
                     ) : null}
 
+                    {/* Panneau : ouvrir une nouvelle version (cahier §3.1) */}
+                    {panneau === 'rouvrir' ? (
+                        <div className="flex flex-col gap-2 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] p-3" data-test="panneau-rouvrir">
+                            <p className="text-sm text-[#7C2D12]">
+                                La fiche repassera en brouillon (version {version + 1}). Si le changement est substantiel, un engagement
+                                de conformité sera préparé à la signature.
+                            </p>
+                            <label htmlFor="type_modification" className="text-sm font-bold text-[#7C2D12]">
+                                Type de modification
+                            </label>
+                            <select
+                                id="type_modification"
+                                value={form.data.type_modification}
+                                onChange={(e) => form.setData('type_modification', e.target.value)}
+                                className="rounded-lg border border-[#FDBA74] bg-white p-2 text-sm"
+                            >
+                                <option value="">Choisir…</option>
+                                {circuit.typesModification.map((t) => (
+                                    <option key={t.value} value={t.value}>
+                                        {t.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <label htmlFor="motif" className="text-sm font-bold text-[#7C2D12]">
+                                Motif
+                            </label>
+                            <textarea
+                                id="motif"
+                                rows={2}
+                                value={form.data.commentaire}
+                                onChange={(e) => form.setData('commentaire', e.target.value)}
+                                className="rounded-lg border border-[#FDBA74] bg-white p-2 text-sm"
+                                placeholder="Ex. : ajout de caméras sur le parking."
+                            />
+                            <div>
+                                <button
+                                    type="button"
+                                    disabled={form.processing}
+                                    onClick={() => envoyer('rouvrir')}
+                                    className="rounded-xl bg-[#C2410C] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                                >
+                                    Ouvrir la version {version + 1}
+                                </button>
+                            </div>
+                        </div>
+                    ) : null}
+
                     {form.errors.action ? <p className="text-sm font-semibold text-[#B91C1C]">{form.errors.action}</p> : null}
+                    {form.errors.type_modification ? (
+                        <p className="text-sm font-semibold text-[#B91C1C]">{form.errors.type_modification}</p>
+                    ) : null}
                     {form.errors.commentaire ? <p className="text-sm font-semibold text-[#B91C1C]">{form.errors.commentaire}</p> : null}
                 </div>
             ) : (
@@ -188,15 +238,12 @@ export default function CircuitFiche({ slug, ficheId, etape, version, circuit, f
                         {circuit.historique.map((h) => (
                             <li key={h.id} className="border-l-2 border-[#BAE6FD] pl-3 text-sm">
                                 <div>
-                                    <span className="font-bold">{h.libelle}</span>{' '}
-                                    <span className="text-[#3B5470]">par {h.auteur}</span>
+                                    <span className="font-bold">{h.libelle}</span> <span className="text-[#3B5470]">par {h.auteur}</span>
                                 </div>
                                 <div className="font-mono text-xs text-[#7A8CA3]">
                                     {h.date} · v{h.version}
                                 </div>
-                                {h.commentaire ? (
-                                    <p className="mt-1 rounded-lg bg-[#FFF7ED] p-2 text-[#7C2D12]">« {h.commentaire} »</p>
-                                ) : null}
+                                {h.commentaire ? <p className="mt-1 rounded-lg bg-[#FFF7ED] p-2 text-[#7C2D12]">« {h.commentaire} »</p> : null}
                             </li>
                         ))}
                     </ul>

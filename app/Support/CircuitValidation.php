@@ -4,8 +4,10 @@ namespace App\Support;
 
 use App\Enums\EtapeFiche;
 use App\Enums\PermissionConformite;
+use App\Models\EngagementConformite;
 use App\Models\Team;
 use App\Models\Traitement;
+use App\Models\TraitementVersion;
 use App\Models\User;
 use App\Notifications\AlerteSitael;
 use Illuminate\Support\Collection;
@@ -67,8 +69,13 @@ class CircuitValidation
      * Exécute une action du circuit. Refuse si la personne n'a pas le droit
      * ou si la fiche n'est pas prête.
      */
-    public static function executer(User $user, Traitement $fiche, string $action, ?string $commentaire = null): void
-    {
+    public static function executer(
+        User $user,
+        Traitement $fiche,
+        string $action,
+        ?string $commentaire = null,
+        ?string $typeModification = null,
+    ): void {
         if (! in_array($action, self::actionsPossibles($user, $fiche), true)) {
             throw ValidationException::withMessages([
                 'action' => "Cette action n'est pas possible sur cette fiche pour le moment.",
@@ -81,6 +88,21 @@ class CircuitValidation
             throw ValidationException::withMessages([
                 'commentaire' => 'Expliquez ce qui doit être corrigé avant de renvoyer la fiche.',
             ]);
+        }
+
+        // Cahier §3.1 : une nouvelle version dit quel type de modification on fait, et pourquoi.
+        if ($action === 'rouvrir') {
+            if (! array_key_exists((string) $typeModification, EngagementConformite::TYPES)) {
+                throw ValidationException::withMessages([
+                    'type_modification' => 'Choisissez le type : extension, réduction, modification ou renouvellement.',
+                ]);
+            }
+
+            if ($commentaire === null) {
+                throw ValidationException::withMessages([
+                    'commentaire' => 'Indiquez en quelques mots le motif de la modification.',
+                ]);
+            }
         }
 
         if ($action === 'envoyer' && ($manquants = self::champsManquants($fiche)) !== []) {
@@ -100,7 +122,9 @@ class CircuitValidation
             'rouvrir' => [EtapeFiche::Brouillon, 'reouverte'],
         };
 
-        DB::transaction(function () use ($user, $fiche, $action, $apres, $avant, $journal, $commentaire) {
+        DB::transaction(function () use ($user, $fiche, $action, $apres, $avant, $journal, $commentaire, $typeModification) {
+            $note = $commentaire;
+
             $fiche->etape = $apres;
 
             if ($action === 'valider') {
@@ -112,20 +136,31 @@ class CircuitValidation
                 $fiche->version = ($fiche->version ?? 1) + 1;
                 $fiche->valide_par = null;
                 $fiche->valide_le = null;
+                $fiche->type_modification = $typeModification;
+                $fiche->motif_modification = $commentaire;
+                $note = EngagementConformite::TYPES[$typeModification].' : '.$commentaire;
             }
 
             $fiche->save();
 
-            // À la signature : on garde une copie figée de la version signée (cahier §3.1).
             if ($action === 'valider') {
+                // Copie figée de la version signée (cahier §3.1, historique des versions).
                 $fiche->versions()->updateOrCreate(
                     ['version' => $fiche->version ?? 1],
                     [
-                        'contenu' => \App\Models\TraitementVersion::contenuDe($fiche),
+                        'contenu' => TraitementVersion::contenuDe($fiche),
                         'valide_par' => $user->id,
                         'valide_le' => $fiche->valide_le,
                     ],
                 );
+
+                // Modification substantielle → tâche + brouillon d'engagement (cahier §3.1).
+                if (($fiche->version ?? 1) > 1) {
+                    $engagement = ModificationSubstantielle::apresSignature($fiche, $user);
+                    $note = $engagement
+                        ? "Modification substantielle : brouillon d'engagement de conformité préparé et tâche créée."
+                        : "Modification non substantielle : pas d'engagement de conformité à déposer.";
+                }
             }
 
             $fiche->evenements()->create([
@@ -133,11 +168,9 @@ class CircuitValidation
                 'action' => $journal,
                 'etape_avant' => $avant->value,
                 'etape_apres' => $apres->value,
-                'commentaire' => $commentaire,
+                'commentaire' => $note,
                 'version' => $fiche->version ?? 1,
             ]);
-
-            
         });
 
         self::notifier($user, $fiche, $action);
