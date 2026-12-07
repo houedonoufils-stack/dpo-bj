@@ -92,6 +92,12 @@ class Traitement extends Model
         return $this->hasMany(Tache::class);
     }
 
+        /** Les dossiers de formalité APDP qui couvrent cette fiche. */
+    public function formalites(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Formalite::class)->withPivot('version')->latest('formalites.created_at');
+    }
+
 
     /** @return array<string, string> */
     protected function casts(): array

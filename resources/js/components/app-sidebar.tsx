@@ -13,6 +13,7 @@ import {
     Send,
     ShieldCheck,
     ListTodo,
+    FileCheck2
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -38,12 +39,11 @@ const icones: Record<string, LucideIcon> = {
     organisation: Building2,
     fiche: ClipboardList,
     registre: BookOpen,
+    taches: ListTodo,
     valider: CircleCheck,
     remplir: PenLine,
     formalites: Send,
     abonnement: CreditCard,
-    ListTodo,
-    taches: ListTodo,
 };
 
 /** Étiquette « bientôt » pour les entrées pas encore disponibles. */

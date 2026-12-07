@@ -53,9 +53,9 @@ class EspaceOrganisation
             $liens[] = self::lien('remplir', 'Mes fiches à remplir', "{$registre}?filtre=mes_fiches");
         }
 
-        // Le DPO : les formalités APDP (étape C, encore « bientôt »)
-        if ($peut(PermissionConformite::GererConformite)) {
-            $liens[] = self::lien('formalites', 'Formalités APDP', null);
+        // Les formalités APDP (cahier §3.2) : le DPO et le responsable, qui gèrent les dossiers
+        if (Formalites::peutGerer($user, $team)) {
+            $liens[] = self::lien('formalites', 'Formalités APDP', "/{$team->slug}/formalites");
         }
 
         if ($user->hasTeamPermission($team, TeamPermission::UpdateTeam)) {

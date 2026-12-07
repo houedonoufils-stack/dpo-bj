@@ -26,6 +26,8 @@ use App\Http\Controllers\NotificationController;
 
 use App\Http\Controllers\RegistreController;
 
+use App\Http\Controllers\FormaliteController;
+
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -85,8 +87,17 @@ Route::prefix('{current_team}')
             ->name('registre.export.pdf');
         Route::get('registre/export/excel', [\App\Http\Controllers\ExportRegistreController::class, 'excel'])
             ->name('registre.export.excel');
+        
+                // Formalités APDP (cahier §3.2)
+        Route::get('formalites', [FormaliteController::class, 'index'])->name('formalites.index');
+        Route::get('formalites/nouveau', [FormaliteController::class, 'create'])->name('formalites.create');
+        Route::post('formalites', [FormaliteController::class, 'store'])->name('formalites.store');
+        Route::get('formalites/{formalite}', [FormaliteController::class, 'show'])
+            ->whereNumber('formalite')->name('formalites.show');
+        Route::post('formalites/{formalite}/etape', [FormaliteController::class, 'etape'])
+            ->whereNumber('formalite')->name('formalites.etape');
 
-                Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
+        Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])
             ->whereNumber('tache')
             ->name('taches.terminer');

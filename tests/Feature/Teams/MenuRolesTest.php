@@ -38,8 +38,10 @@ function clesDuMenu(User $user, Team $team): array
 test('chaque rôle voit seulement les liens de ses actions', function () {
     [$organisation, $comptes] = organisationAvecRoles();
 
+    
+    
     expect(clesDuMenu($comptes['titulaire'], $organisation))
-        ->toBe(['organisation', 'fiche', 'registre', 'taches', 'valider', 'abonnement']);
+        ->toBe(['organisation', 'fiche', 'registre', 'taches', 'valider', 'formalites', 'abonnement']);
 
     expect(clesDuMenu($comptes['comptable'], $organisation))
         ->toBe(['organisation', 'registre', 'taches', 'abonnement']);
@@ -54,7 +56,7 @@ test('chaque rôle voit seulement les liens de ses actions', function () {
         ->toBe(['organisation', 'registre', 'taches']);
 });
 
-test("les pages pas encore construites sont marquées « bientôt », les autres ont leur lien", function () {
+test("les pages du menu ont toutes leur lien, aucune n'est « bientôt »", function () {
     [$organisation, $comptes] = organisationAvecRoles();
 
     $titulaire = collect(EspaceOrganisation::menu($comptes['titulaire'], $organisation))->keyBy('cle');
@@ -66,8 +68,9 @@ test("les pages pas encore construites sont marquées « bientôt », les autres
         ->and($titulaire['valider']['lien'])->toBe("/{$organisation->slug}/registre?filtre=a_valider")
         ->and($titulaire['abonnement']['bientot'])->toBeFalse()
         ->and($titulaire['fiche']['lien'])->toBe("/{$organisation->slug}/demarrage")
-        ->and($dpo['formalites']['bientot'])->toBeTrue()
-        ->and($dpo['formalites']['lien'])->toBeNull();
+        ->and($titulaire['formalites']['lien'])->toBe("/{$organisation->slug}/formalites")
+        ->and($dpo['formalites']['lien'])->toBe("/{$organisation->slug}/formalites")
+        ->and($dpo['formalites']['bientot'])->toBeFalse();
 });
 
 test("l'espace personnel n'a pas de liens de conformité", function () {

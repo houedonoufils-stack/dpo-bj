@@ -15,6 +15,11 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
+use App\Models\EngagementConformite;
+use App\Models\Tache;
+use App\Support\CircuitValidation;
+use App\Support\Formalites;
+
 /**
  * Registre des traitements (cahier des charges, section 3.1).
  * Consulter : tous les rôles de conformité. Créer : DPO et responsable.
@@ -95,11 +100,15 @@ class RegistreController extends Controller
     }
 
     /** Une fiche. */
-    public function show(Request $request, Team $current_team, Traitement $traitement): Response
+        public function show(Request $request, Team $current_team, Traitement $traitement): Response
     {
         $team = $this->organisation($request, $current_team);
         $fiche = $this->ficheDe($team, $traitement);
         $user = $request->user();
+
+        // L'état de la fiche face à l'APDP (cahier §3.2)
+        $dossier = $fiche->formalites()->where('statut', '!=', 'refuse')->first();
+        $etatApdp = Formalites::statutFiche($fiche);
 
         return Inertia::render('registre/fiche', [
             'team' => ['name' => $team->name, 'slug' => $team->slug],
@@ -120,6 +129,7 @@ class RegistreController extends Controller
             'peutModifier' => Registre::peutModifier($user, $fiche),
             'peutConfier' => Registre::peutCreer($user, $team),
             'basesLegales' => BaseLegale::options(),
+
             // Les référents de l'organisation, pour « Confier à »
             'referents' => $team->members()
                 ->wherePivot('role_conformite', RoleConformite::Referent->value)
@@ -127,37 +137,17 @@ class RegistreController extends Controller
                 ->map(fn ($membre) => ['id' => $membre->id, 'name' => $membre->name])
                 ->all(),
 
-                'circuit' => [
-                            'engagements' => $traitement->engagements()->with('traitement:id')->get()->map(function ($e) {
-                $tache = \App\Models\Tache::where('engagement_id', $e->id)->with('responsable:id,name')->first();
-
-                return [
-                    'id' => $e->id,
-                    'type' => $e->libelleType(),
-                    'motif' => $e->motif,
-                    'versions' => "v{$e->version_avant} → v{$e->version_apres}",
-                    'statut' => $e->libelleStatut(),
-                    'brouillon' => $e->statut === 'brouillon',
-                    'changements' => $e->changements,
-                    'tache' => $tache ? [
-                        'responsable' => $tache->responsable?->name ?? 'Personne',
-                        'echeance' => $tache->echeance?->format('d/m/Y'),
-                        'enRetard' => $tache->estEnRetard(),
-                        'terminee' => $tache->statut === 'terminee',
-                    ] : null,
-                ];
-
-                
-            }),
-                'actions' => collect(\App\Support\CircuitValidation::actionsPossibles($request->user(), $traitement))
-                    ->map(fn ($cle) => ['cle' => $cle, 'titre' => \App\Support\CircuitValidation::BOUTONS[$cle]])
+            // Le circuit de validation (cahier §3.1)
+            'circuit' => [
+                'actions' => collect(CircuitValidation::actionsPossibles($user, $fiche))
+                    ->map(fn ($cle) => ['cle' => $cle, 'titre' => CircuitValidation::BOUTONS[$cle]])
                     ->values(),
-                'champsManquants' => \App\Support\CircuitValidation::champsManquants($traitement),
-                'aUnDpo' => \App\Support\CircuitValidation::aUnDpo($current_team),
-                'typesModification' => collect(\App\Models\EngagementConformite::TYPES)
+                'champsManquants' => CircuitValidation::champsManquants($fiche),
+                'aUnDpo' => CircuitValidation::aUnDpo($team),
+                'typesModification' => collect(EngagementConformite::TYPES)
                     ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
                     ->values(),
-                'historique' => $traitement->evenements()->with('auteur:id,name')->get()->map(fn ($e) => [
+                'historique' => $fiche->evenements()->with('auteur:id,name')->get()->map(fn ($e) => [
                     'id' => $e->id,
                     'libelle' => $e->libelle(),
                     'auteur' => $e->auteur?->name ?? 'Compte supprimé',
@@ -167,8 +157,9 @@ class RegistreController extends Controller
                 ]),
             ],
 
-                        'engagements' => $traitement->engagements()->get()->map(function ($e) {
-                $tache = \App\Models\Tache::where('engagement_id', $e->id)->with('responsable:id,name')->first();
+            // Les engagements après une modification substantielle
+            'engagements' => $fiche->engagements()->get()->map(function ($e) {
+                $tache = Tache::where('engagement_id', $e->id)->with('responsable:id,name')->first();
 
                 return [
                     'id' => $e->id,
@@ -187,7 +178,15 @@ class RegistreController extends Controller
                 ];
             }),
 
-
+            // L'état face à l'APDP : en règle, non autorisé ou en attente de récépissé
+            'formalite' => $etatApdp === null ? null : [
+                ...$etatApdp,
+                'dossier' => $dossier ? [
+                    'id' => $dossier->id,
+                    'statut' => Formalites::ETAPES[$dossier->statut],
+                    'lien' => "/{$team->slug}/formalites/{$dossier->id}",
+                ] : null,
+            ],
         ]);
     }
 
