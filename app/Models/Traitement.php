@@ -62,6 +62,12 @@ class Traitement extends Model
     {
         return $this->belongsTo(User::class, 'confie_a');
     }
+
+        /** Le responsable qui a signé la version en cours. */
+    public function validePar(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'valide_par');
+    }
         /** Le journal de la fiche, du plus récent au plus ancien. */
     public function evenements(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

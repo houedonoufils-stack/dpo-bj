@@ -80,6 +80,11 @@ Route::prefix('{current_team}')
         Route::get('registre/{traitement}/versions', \App\Http\Controllers\VersionsController::class)
             ->whereNumber('traitement')
             ->name('registre.versions');
+        
+        Route::get('registre/export/pdf', [\App\Http\Controllers\ExportRegistreController::class, 'pdf'])
+            ->name('registre.export.pdf');
+        Route::get('registre/export/excel', [\App\Http\Controllers\ExportRegistreController::class, 'excel'])
+            ->name('registre.export.excel');
 
                 Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])

@@ -48,6 +48,7 @@ class RegistreController extends Controller
             'team' => ['name' => $team->name, 'slug' => $team->slug],
             'filtre' => $filtre,
             'peutCreer' => Registre::peutCreer($user, $team),
+            'peutExporter' => \App\Support\ExportRegistre::peutExporter($request->user(), $current_team),
             'compteurs' => [
                 'total' => $toutes->count(),
                 'validees' => $toutes->where('etape', EtapeFiche::Validee)->count(),

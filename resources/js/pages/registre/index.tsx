@@ -4,6 +4,8 @@ import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { dashboard } from '@/routes';
 
+import { FileSpreadsheet, FileText } from 'lucide-react';
+
 type Fiche = {
     id: number;
     nom: string;
@@ -30,6 +32,7 @@ type Props = {
     };
     dispense: 'possible' | 'sauf_sensibles' | null;
     fiches: Fiche[];
+    peutExporter: boolean;
 };
 
 /** Couleur de l'étape, comme dans la maquette. */
@@ -61,7 +64,7 @@ function Formalite({ formalite }: { formalite: string | null }) {
     return <span className="text-[#64748B]">—</span>;
 }
 
-export default function RegistreIndex({ team, filtre, peutCreer, compteurs, dispense, fiches }: Props) {
+export default function RegistreIndex({ team, filtre, peutCreer, compteurs, dispense, fiches,peutExporter }: Props) {
     const base = `/${team.slug}/registre`;
     const [creation, setCreation] = useState(false);
     const form = useForm({ nom: '' });
@@ -102,6 +105,30 @@ export default function RegistreIndex({ team, filtre, peutCreer, compteurs, disp
                         >
                             + Nouvelle fiche
                         </button>
+
+                        
+                    ) 
+                    
+                    : null}
+
+
+                    {peutExporter ? (
+                        <div className="flex flex-wrap gap-2" data-test="export-registre">
+                            <a
+                                href={`/${team.slug}/registre/export/pdf`}
+                                className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-white px-4 py-2 text-sm font-bold text-[#0369A1] hover:bg-[#F0F9FF]"
+                            >
+                                <FileText className="h-4 w-4" />
+                                Exporter en PDF
+                            </a>
+                            <a
+                                href={`/${team.slug}/registre/export/excel`}
+                                className="inline-flex items-center gap-2 rounded-full border border-[#BAE6FD] bg-white px-4 py-2 text-sm font-bold text-[#0369A1] hover:bg-[#F0F9FF]"
+                            >
+                                <FileSpreadsheet className="h-4 w-4" />
+                                Exporter en Excel
+                            </a>
+                        </div>
                     ) : null}
                 </div>
 
@@ -127,6 +154,8 @@ export default function RegistreIndex({ team, filtre, peutCreer, compteurs, disp
                             Créer la fiche
                         </button>
                     </form>
+
+
                 ) : null}
 
                 {/* Chiffres */}
