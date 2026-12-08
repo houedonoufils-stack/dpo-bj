@@ -212,6 +212,15 @@ class Team extends Model
         return $this->hasMany(Formalite::class);
     }
 
+        /**
+     * Le registre des violations de l'organisation (cahier §3.9).
+     *
+     * @return HasMany<Violation, $this>
+     */
+    public function violations(): HasMany
+    {
+        return $this->hasMany(Violation::class);
+    }
     /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
         /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
     public function maxFormulaires(): ?int

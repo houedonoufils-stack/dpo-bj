@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Une fiche du registre des traitements (art. 409 et 435).
@@ -96,6 +97,13 @@ class Traitement extends Model
     public function formalites(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Formalite::class)->withPivot('version')->latest('formalites.created_at');
+    }
+
+
+        /** Les violations qui ont touché ce traitement. */
+    public function violations(): BelongsToMany
+    {
+        return $this->belongsToMany(Violation::class, 'traitement_violation');
     }
 
 

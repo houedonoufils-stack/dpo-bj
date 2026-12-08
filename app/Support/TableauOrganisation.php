@@ -55,6 +55,28 @@ class TableauOrganisation
             ];
         }
 
+                // Les violations en cours (cahier §3.9 et §3.12) : en tête, c'est le plus urgent.
+        // Seulement si l'offre comprend le module (Pro), pour le DPO et le responsable.
+        if (Violations::moduleActif($team) && Violations::peutGerer($user, $team)) {
+            $ouvertes = $team->violations()->where('statut', 'ouverte')->get();
+
+            if ($ouvertes->isNotEmpty()) {
+                $nombre = $ouvertes->count();
+                $depassees = $ouvertes->filter(fn ($v) => Violations::compteARebours($v)['etat'] === 'depasse')->count();
+                $aNotifier = $ouvertes->whereNull('notifiee_apdp_le')->count();
+
+                array_unshift($actions, [
+                    'titre' => $nombre === 1 ? '1 violation de données en cours' : "{$nombre} violations de données en cours",
+                    'texte' => match (true) {
+                        $depassees > 0 => "Dont {$depassees} sans notification à l'APDP après 72 h : notifiez sans délai.",
+                        $aNotifier > 0 => "{$aNotifier} à notifier à l'APDP (cible de 72 h).",
+                        default => "L'APDP est notifiée. À suivre jusqu'à la clôture.",
+                    },
+                    'lien' => "/{$team->slug}/violations",
+                ]);
+            }
+        }
+
         $gereLeCompte = $user->hasTeamPermission($team, TeamPermission::UpdateTeam);
         $actif = $gereLeCompte ? $team->abonnementActif() : null;
 

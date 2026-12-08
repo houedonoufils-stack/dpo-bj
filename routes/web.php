@@ -22,11 +22,9 @@ use App\Http\Controllers\ValiderCodePresenceController;
 use App\Http\Controllers\LienInvitationController;
 
 use App\Http\Controllers\NotificationController;
-
-
 use App\Http\Controllers\RegistreController;
-
 use App\Http\Controllers\FormaliteController;
+use App\Http\Controllers\ViolationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,6 +94,14 @@ Route::prefix('{current_team}')
             ->whereNumber('formalite')->name('formalites.show');
         Route::post('formalites/{formalite}/etape', [FormaliteController::class, 'etape'])
             ->whereNumber('formalite')->name('formalites.etape');
+        
+                // Violations de données (cahier §3.9, offre Pro)
+        Route::get('violations', [ViolationController::class, 'index'])->name('violations.index');
+        Route::post('violations', [ViolationController::class, 'store'])->name('violations.store');
+        Route::get('violations/{violation}', [ViolationController::class, 'show'])
+            ->whereNumber('violation')->name('violations.show');
+        Route::post('violations/{violation}/action', [ViolationController::class, 'action'])
+            ->whereNumber('violation')->name('violations.action');
 
         Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])

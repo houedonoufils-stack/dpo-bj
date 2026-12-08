@@ -37,10 +37,16 @@ class EspaceOrganisation
             $liens[] = self::lien('fiche', "Fiche de l'organisation", "/{$team->slug}/demarrage");
         }
 
-        // Le registre et les tâches : tous les rôles de conformité (cahier §3.1 et §3.12)
+              // Le registre et les tâches : tous les rôles de conformité (cahier §3.1 et §3.12)
         if ($peut(PermissionConformite::Consulter)) {
             $liens[] = self::lien('registre', 'Registre', $registre);
             $liens[] = self::lien('taches', 'Tâches', "/{$team->slug}/taches");
+
+            // Les violations (cahier §3.9) : seulement si l'offre les comprend (Pro, page Tarifs).
+            // Tout membre peut déclarer, pour signaler vite depuis le terrain.
+            if (Violations::moduleActif($team)) {
+                $liens[] = self::lien('violations', 'Violations', "/{$team->slug}/violations");
+            }
         }
 
         // Le responsable du traitement : le registre filtré sur les fiches à valider
