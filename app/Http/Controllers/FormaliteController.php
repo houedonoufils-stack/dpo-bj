@@ -17,7 +17,7 @@ use Inertia\Response;
  */
 class FormaliteController extends Controller
 {
-    /** La liste des dossiers, avec l'état du délai de l'art. 412. */
+        /** La liste des dossiers, avec l'état du délai de l'art. 412 et les formulaires de l'offre. */
     public function index(Request $request, Team $current_team): Response
     {
         $this->verifierLecture($request, $current_team);
@@ -43,13 +43,25 @@ class FormaliteController extends Controller
             'dossiers' => $dossiers,
             'nbFichesDisponibles' => Formalites::fichesDisponibles($current_team)->count(),
             'peutGerer' => Formalites::peutGerer($request->user(), $current_team),
+
+            // Les formulaires APDP de l'offre (page Tarifs)
+            'formulaires' => [
+                'utilises' => $current_team->formulairesUtilises(),
+                'max' => $current_team->maxFormulaires(),
+                'peutCreer' => $current_team->peutCreerFormulaire(),
+                'message' => $current_team->messageLimiteFormulaires(),
+            ],
         ]);
     }
-
     /** Le formulaire de création : les fiches validées qui peuvent entrer dans un dossier. */
-    public function create(Request $request, Team $current_team): Response
+    public function create(Request $request, Team $current_team): Response|RedirectResponse
     {
         $this->verifierGestion($request, $current_team);
+
+        // Tous les formulaires de l'offre sont utilisés : retour à la liste, qui affiche le message
+        if (! $current_team->peutCreerFormulaire()) {
+            return to_route('formalites.index', $current_team->slug);
+        }
 
         $fiches = Formalites::fichesDisponibles($current_team)->map(function ($fiche) {
             $regime = Formalites::regimeSuggere($fiche);

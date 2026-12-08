@@ -38,6 +38,7 @@ use App\Support\Tarifs;
  * @property-read Collection<int, User> $members
  * @property-read Collection<int, Abonnement> $abonnements
  * @property-read Collection<int, Traitement> $traitements
+ * @property-read Collection<int, Formalite> $formalites
  */
 #[Fillable([
     'name', 'slug', 'is_personal', 'essai_jusqu_au',
@@ -197,6 +198,86 @@ class Team extends Model
         return $actif
             ? "Votre offre {$actif->nomOffre()} permet {$max} utilisateur(s), sans compter le DPO. Passez à une offre supérieure pour en ajouter."
             : "Pendant l'essai, {$max} utilisateurs au plus, sans compter le DPO. Choisissez une offre pour en ajouter.";
+    }
+
+        // ---------- Les limites de l'offre (page Tarifs) ----------
+
+    /**
+     * Les dossiers APDP de l'organisation.
+     *
+     * @return HasMany<Formalite, $this>
+     */
+    public function formalites(): HasMany
+    {
+        return $this->hasMany(Formalite::class);
+    }
+
+    /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
+        /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
+    public function maxFormulaires(): ?int
+    {
+        $actif = $this->abonnementActif();
+
+        if ($actif) {
+            $offre = Tarifs::offre($actif->offre) ?? [];
+
+            // null = « Tous types de formulaires » (Pro) : sans limite
+            if (array_key_exists('formulaires', $offre) && $offre['formulaires'] === null) {
+                return null;
+            }
+
+            return (int) ($offre['formulaires'] ?? 0);
+        }
+
+        return (int) config('sitael.essai_formulaires', 1);
+    }
+
+    /**
+     * Formulaires APDP utilisés sur la période en cours : l'année d'abonnement, ou l'essai.
+     * Un dossier refusé par l'APDP ne compte pas (proposition).
+     */
+    public function formulairesUtilises(): int
+    {
+        $actif = $this->abonnementActif();
+
+        return $this->formalites()
+            ->where('statut', '!=', 'refuse')
+            ->when($actif, fn ($query) => $query->where('created_at', '>=', $actif->fin_le->copy()->subYear()))
+            ->count();
+    }
+
+    /** Reste-t-il un formulaire APDP dans l'offre ? */
+    public function peutCreerFormulaire(): bool
+    {
+        $max = $this->maxFormulaires();
+
+        return $max === null || $this->formulairesUtilises() < $max;
+    }
+
+    /** Message affiché quand tous les formulaires APDP de l'offre sont utilisés. */
+    public function messageLimiteFormulaires(): string
+    {
+        $max = $this->maxFormulaires();
+        $actif = $this->abonnementActif();
+
+        return $actif
+            ? "Votre offre {$actif->nomOffre()} comprend {$max} formulaire(s) APDP par an. Passez à une offre supérieure pour en déposer d'autres."
+            : "Pendant l'essai, {$max} formulaire APDP. Choisissez une offre pour en déposer d'autres.";
+    }
+
+    /**
+     * Le module fait-il partie de l'offre ? (injonctions, rapport_annuel, formation,
+     * registre, violations, audit_analyse_impact : voir config/tarifs.php)
+     */
+    public function aModule(string $module): bool
+    {
+        $actif = $this->abonnementActif();
+
+        $modules = $actif
+            ? (Tarifs::offre($actif->offre)['modules'] ?? [])
+            : config('sitael.essai_modules', []);
+
+        return in_array($module, $modules, true);
     }
 
     /**

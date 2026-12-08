@@ -102,6 +102,10 @@ class Formalites
     /** Crée un dossier à partir de fiches validées de l'organisation. */
     public static function creer(User $user, Team $team, array $ficheIds, string $objet, string $regime, string $categorie): Formalite
     {
+                // La limite de formulaires APDP de l'offre (page Tarifs)
+        if (! $team->peutCreerFormulaire()) {
+            throw ValidationException::withMessages(['fiches' => $team->messageLimiteFormulaires()]);
+        }
         $fiches = self::fichesDisponibles($team)->whereIn('id', $ficheIds);
 
         if ($fiches->isEmpty() || $fiches->count() !== count(array_unique($ficheIds))) {

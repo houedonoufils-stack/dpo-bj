@@ -16,6 +16,9 @@ return [
     'tva' => 0.18,                  // TVA béninoise, à confirmer par le fiscaliste
     'remise_annuelle_mois' => 2,    // en annuel, 2 mois offerts (12 mois payés 10)
     'essai_jours' => 15,
+        // Pendant l'essai gratuit : les limites du Basic (proposition)
+    'essai_formulaires' => 1,
+    'essai_modules' => [],
 
     'offres' => [
         [
@@ -23,7 +26,9 @@ return [
             'nom' => 'Basic',
             'cible' => null,
             'prix_mensuel' => 5000,         // 50 000 FCFA HT par an
-            'max_utilisateurs' => 1,        // le DPO n'est pas compté
+            'max_utilisateurs' => 1,  
+            'formulaires' => 1,
+            'modules' => [],      // le DPO n'est pas compté
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -39,7 +44,9 @@ return [
             'nom' => 'Essentiel',
             'cible' => null,
             'prix_mensuel' => 10000,        // 100 000 FCFA HT par an
-             'max_utilisateurs' => 3,
+            'max_utilisateurs' => 3,
+            'formulaires' => 3,
+            'modules' => [],
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -56,6 +63,8 @@ return [
             'cible' => null,
             'prix_mensuel' => 20000,        // 200 000 FCFA HT par an
             'max_utilisateurs' => 5,
+            'formulaires' => 5,
+            'modules' => ['injonctions', 'rapport_annuel', 'formation'],
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [
@@ -75,6 +84,8 @@ return [
             'cible' => null,
             'prix_mensuel' => 40000,        // 400 000 FCFA HT par an
             'max_utilisateurs' => 10,
+            'formulaires' => null,
+            'modules' => ['registre', 'violations', 'audit_analyse_impact', 'injonctions', 'rapport_annuel', 'formation'],
             'complement' => null,
             'mise_en_avant' => false,
             'inclus' => [

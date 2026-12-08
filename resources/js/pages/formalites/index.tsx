@@ -23,6 +23,7 @@ type Props = {
     dossiers: Dossier[];
     nbFichesDisponibles: number;
     peutGerer: boolean;
+    formulaires: { utilises: number; max: number | null; peutCreer: boolean; message: string };
 };
 
 /** La couleur du statut : gris en préparation, bleu en cours à l'APDP, vert accordé, rouge refusé. */
@@ -58,11 +59,12 @@ function BadgeDelai({ delai }: { delai: Delai }) {
     );
 }
 
-export default function FormalitesIndex({ slug, dossiers, nbFichesDisponibles, peutGerer }: Props) {
+export default function FormalitesIndex({ slug, dossiers, nbFichesDisponibles, peutGerer, formulaires }: Props) {
     const base = `/${slug}/formalites`;
+    const peutCreer = peutGerer && nbFichesDisponibles > 0 && formulaires.peutCreer;
 
     return (
-                <>
+        <>
             <Head title="Formalités APDP" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
@@ -75,7 +77,7 @@ export default function FormalitesIndex({ slug, dossiers, nbFichesDisponibles, p
                         </p>
                     </div>
 
-                    {peutGerer && nbFichesDisponibles > 0 && (
+                    {peutCreer && (
                         <Button asChild>
                             <Link href={`${base}/nouveau`}>
                                 <Plus className="mr-1 size-4" />
@@ -85,7 +87,24 @@ export default function FormalitesIndex({ slug, dossiers, nbFichesDisponibles, p
                     )}
                 </div>
 
-                {peutGerer && nbFichesDisponibles > 0 && (
+                {/* Les formulaires APDP de l'offre (page Tarifs) */}
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-muted-foreground">Formulaires APDP utilisés :</span>
+                    <strong>
+                        {formulaires.utilises} / {formulaires.max ?? 'sans limite'}
+                    </strong>
+                </div>
+
+                {peutGerer && !formulaires.peutCreer && (
+                    <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                        {formulaires.message}{' '}
+                        <Link href={`/organisations/${slug}/abonnement`} className="font-medium underline">
+                            Voir les offres
+                        </Link>
+                    </p>
+                )}
+
+                {peutCreer && (
                     <p className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
                         {nbFichesDisponibles} fiche{nbFichesDisponibles > 1 ? 's' : ''} validée
                         {nbFichesDisponibles > 1 ? 's' : ''} du registre {nbFichesDisponibles > 1 ? 'ne sont' : "n'est"}{' '}
@@ -133,9 +152,10 @@ export default function FormalitesIndex({ slug, dossiers, nbFichesDisponibles, p
                     </ul>
                 )}
             </div>
-               </>
+        </>
     );
 }
+
 FormalitesIndex.layout = (props: Props) => ({
     breadcrumbs: [
         { title: 'Tableau de bord', href: dashboard(props.slug) },
