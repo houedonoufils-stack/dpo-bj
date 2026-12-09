@@ -31,6 +31,8 @@ use App\Http\Controllers\AipdController;
 use App\Http\Controllers\ProcedureApdpController;
 
 use App\Http\Controllers\RapportAnnuelController;
+
+use App\Http\Controllers\SensibilisationController;
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -136,6 +138,9 @@ Route::prefix('{current_team}')
 
         Route::get('rapports-annuels/{rapport}/pdf', [RapportAnnuelController::class, 'pdf'])
             ->whereNumber('rapport')->name('rapports-annuels.pdf');
+
+        Route::get('formation-protection-donnees', [SensibilisationController::class, 'index'])->name('sensibilisation.index');
+        Route::post('formation-protection-donnees/action', [SensibilisationController::class, 'action'])->name('sensibilisation.action');
 
 
         Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');

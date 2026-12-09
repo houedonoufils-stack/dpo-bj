@@ -106,6 +106,7 @@ class RapportsAnnuels
         $debut = $rapport->debut();
         $fin = $rapport->fin();
         $dansAnnee = fn (?CarbonInterface $date) => $date !== null && $date->between($debut, $fin);
+        
 
         // 1. L'organisation et son DPO
         $dpos = $team->members()->wherePivot('role_conformite', RoleConformite::Dpo->value)->pluck('name')->all();
@@ -141,6 +142,9 @@ class RapportsAnnuels
             'demandes' => $rapport->demandes ?? [],
             'securite' => $rapport->securite ?? [],
             'commentaire' => $rapport->commentaire,
+            'sensibilisation' => Sensibilisations::moduleActif($team)
+                ? Sensibilisations::bilan($team, $rapport->debut(), $rapport->fin())
+                : null,
         ];
 
         // 5. Les violations (module Pro)

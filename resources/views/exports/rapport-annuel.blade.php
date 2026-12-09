@@ -105,6 +105,15 @@
         <p class="non-inclus">Non suivi dans Sitael (module non inclus dans l'offre).</p>
     @endif
 
+        @if (! empty($contenu['sensibilisation']))
+            <h2>Sensibilisation du personnel</h2>
+            <p>
+                {{ $contenu['sensibilisation']['sessions'] }} sensibilisation(s) enregistrée(s),
+                {{ $contenu['sensibilisation']['personnes'] }} personne(s) différente(s),
+                {{ rtrim(rtrim(number_format($contenu['sensibilisation']['heures'], 1, ',', ' '), '0'), ',') ?: '0' }} heure(s) au total.
+            </p>
+        @endif
+
     <h2>{{ $rubriques['securite'] }}</h2>
     <table>
         @foreach ($securite as $cle => $libelle)

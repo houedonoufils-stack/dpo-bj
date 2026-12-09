@@ -61,6 +61,12 @@ class EspaceOrganisation
             if (ProceduresApdp::moduleActif($team)) {
                 $liens[] = self::lien('controles', 'Contrôles APDP', "/{$team->slug}/controles-apdp");
             }
+
+
+                        // La formation à la protection des données (cahier §3.12) : offres Avancé et Pro
+            if (Sensibilisations::moduleActif($team)) {
+                $liens[] = self::lien('sensibilisation', 'Formation protection données', "/{$team->slug}/formation-protection-donnees");
+            }
         }
 
         // Le responsable du traitement : le registre filtré sur les fiches à valider

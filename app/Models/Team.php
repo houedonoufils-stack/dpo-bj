@@ -224,6 +224,11 @@ class Team extends Model
         return $this->hasMany(Violation::class);
     }
 
+        /** @return HasMany<Sensibilisation, $this> */
+    public function sensibilisations(): HasMany
+    {
+        return $this->hasMany(Sensibilisation::class);
+    }
         /**
      * Les analyses d'impact de l'organisation (cahier §3.8).
      *

@@ -18,6 +18,7 @@ import {
     FileSearch,
     Gavel,
     FileText,
+   
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -52,6 +53,7 @@ const icones: Record<string, LucideIcon> = {
     aipd: FileSearch,
     controles: Gavel,
     rapport: FileText,
+    sensibilisation: GraduationCap,
 };
 
 /** Étiquette « bientôt » pour les entrées pas encore disponibles. */
