@@ -25,7 +25,7 @@ test('la politique de confidentialité décrit les traitements et les droits', f
         ->assertSee('Diagnostic gratuit')
         ->assertSee('Compte Sitael')
         ->assertSee('Formations')
-        ->assertSee('dpo@dpo.bj')
+        ->assertSee(config('editeur.email_site'))
         ->assertSee('art. 448');
 });
 
@@ -61,17 +61,18 @@ test('les mentions légales sont numérotées et nomment Hostinger', function ()
         ->assertOk()
         ->assertSeeInOrder([
             '1. Éditeur du site',
-            '2. Le service dpo.bj et Sitael',
-            '3. Hébergement',
-            '4. Propriété intellectuelle',
-            '5. Responsabilité',
-            '6. Conformité et protection des données',
-            '7. Droit applicable et juridiction',
-            '8. Contact',
+            '2. Directeur de la publication',
+            '3. Le service dpo.bj et Sitael',
+            '4. Hébergement',
+            '5. Propriété intellectuelle',
+            '6. Protection des données personnelles',
+            '7. Cookies',
+            '8. Responsabilité et liens',
+            '9. Droit applicable et contact',
         ])
         ->assertSee('Hostinger')
-        ->assertSee('hébergés hors du Bénin')
-        ->assertDontSee('hébergés au Bénin');
+        ->assertSee('Cotonou')
+        ->assertDontSee('à compléter');
 });
 
 test('la politique de confidentialité est numérotée et décrit le transfert hors du Bénin', function () {
@@ -99,4 +100,13 @@ test("l'accueil ne dit plus que l'hébergement est au Bénin", function () {
         ->assertOk()
         ->assertDontSee('est prévu au Bénin')
         ->assertSee('hébergés chez Hostinger, hors du Bénin');
+});
+
+
+test("le pied de page n'affiche que des adresses e-mail valides", function () {
+    $page = $this->get('/')->assertOk()->getContent();
+
+    expect($page)->toContain(config('editeur.email_site'))
+        ->not->toContain('contact@dpo.bj')
+        ->not->toContain('@houedonou@');
 });

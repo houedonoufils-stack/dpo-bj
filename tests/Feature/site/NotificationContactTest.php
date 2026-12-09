@@ -16,14 +16,14 @@ function demandeDeTest(array $modifs = []): array
     ], $modifs);
 }
 
-test("une nouvelle demande prévient contact@dpo.bj", function () {
+test("une nouvelle demande prévient l'adresse de contact", function () {
     Notification::fake();
 
     $this->post('/contact', demandeDeTest());
 
     Notification::assertSentOnDemand(
         NouvelleDemandeContact::class,
-        fn ($notification, $canaux, $destinataire) => $destinataire->routes['mail'] === 'contact@dpo.bj'
+        fn ($notification, $canaux, $destinataire) => $destinataire->routes['mail'] === config('dpo.emails.contact')
     );
 });
 

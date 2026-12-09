@@ -19,7 +19,7 @@ test("la page contact affiche le formulaire et les mentions de l'art. 415", func
     $this->get('/contact')
         ->assertOk()
         ->assertSee('Responsable du traitement :', false)
-        ->assertSee('dpo@dpo.bj', false)
+        ->assertSee(config('dpo.emails.dpo'))
         ->assertSee(DemandeContact::TEXTE_CONSENTEMENT);
 });
 
@@ -71,4 +71,14 @@ test('les demandes de plus de 3 ans sont supprimées automatiquement', function 
 
     expect(DemandeContact::whereKey($ancienne->id)->exists())->toBeFalse()
         ->and(DemandeContact::whereKey($recente->id)->exists())->toBeTrue();
+});
+
+test("la page contact n'affiche que des adresses qui fonctionnent, et le vrai responsable du traitement", function () {
+    $this->get('/contact')
+        ->assertOk()
+        ->assertSee(config('dpo.emails.contact'))
+        ->assertSee(config('editeur.raison_sociale'))
+        ->assertSee(config('editeur.apdp_email'))
+        ->assertDontSee('@dpo.bj')
+        ->assertDontSee('</b> dpo.bj.', false);
 });

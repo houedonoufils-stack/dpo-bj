@@ -17,7 +17,7 @@
             <p>
                 <x-a-completer :valeur="$editeur['raison_sociale']" />, éditeur de dpo.bj,
                 siège : <x-a-completer :valeur="$editeur['siege']" />.
-                Délégué à la protection des données : <a href="mailto:{{ $emails['dpo'] }}">{{ $emails['dpo'] }}</a>.
+                Délégué à la protection des données : <a href="mailto:{{ $editeur['email_site'] }}">{{ $editeur['email_site'] }}</a>.
                 Récépissé ou autorisation de l'APDP : <x-a-completer :valeur="$editeur['recepisse_apdp']" />.
             </p>
 
@@ -93,9 +93,9 @@
                 Les e-mails du site passent par le même prestataire. Il s'agit d'un transfert de données hors du Bénin
                 au sens des articles 391 et suivants du Code du numérique.
             </p>
-            <p>
-                Formalité auprès de l'APDP pour ce transfert : <x-a-completer :valeur="$editeur['transfert_apdp']" />.
-            </p>
+            @if ($editeur['transfert_apdp'])
+                <p>Formalité auprès de l'APDP pour ce transfert : {{ $editeur['transfert_apdp'] }}.</p>
+            @endif
 
             <h2>6. Vos droits</h2>
             <p>Vous disposez des droits suivants, gratuitement (art. 421) :</p>
@@ -106,7 +106,7 @@
                 <li>retirer votre consentement à tout moment, aussi simplement que vous l'avez donné (art. 390).</li>
             </ul>
             <p>
-                Écrivez à <a href="mailto:{{ $emails['dpo'] }}">{{ $emails['dpo'] }}</a>.
+                Écrivez à <a href="mailto:{{ $editeur['email_site'] }}">{{ $editeur['email_site'] }}</a>.
                 Nous ne vous demanderons une pièce d'identité qu'en cas de doute raisonnable sur votre identité (art. 422).
             </p>
 
@@ -118,10 +118,11 @@
 
             <h2 id="cookies">8. Cookies</h2>
             <p>Le site n'utilise que des cookies nécessaires à son fonctionnement :</p>
-            <ul class="liste">
+                       <ul class="liste">
                 <li><b>Cookie de session</b> : garde votre session ouverte pendant votre visite ({{ $dureeSession }} minutes d'inactivité au plus).</li>
-                <li><b>Jeton de sécurité XSRF-TOKEN</b> : protège les formulaires contre les envois frauduleux.</li>
-                <li><b>Préférences d'affichage de Sitael</b> : mémorisent le thème clair ou sombre choisi.</li>
+                <li><b>Jeton de sécurité XSRF-TOKEN</b> : protège les formulaires contre les envois frauduleux, pour la même durée.</li>
+                <li><b>Cookie « Se souvenir de moi »</b> : déposé seulement si vous cochez cette case à la connexion.</li>
+                <li><b>Préférences d'affichage de Sitael</b> (<code>appearance</code>, <code>sidebar_state</code>) : mémorisent le thème choisi et l'état du menu.</li>
             </ul>
             <p>
                 Aucun cookie publicitaire ni de mesure d'audience n'est déposé. Ces cookies étant strictement nécessaires,
@@ -136,11 +137,16 @@
                 figure en haut de la page, et les clients de Sitael sont informés par e-mail des changements importants.
             </p>
 
-            <h2>10. Contact et réclamations</h2>
+                       <h2>10. Contact et réclamations</h2>
             <p>
-                Pour toute question : <a href="mailto:{{ $emails['dpo'] }}">{{ $emails['dpo'] }}</a>.
-                Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation
-                à l'Autorité de protection des données personnelles (APDP), art. 448.
+                <x-a-completer :valeur="$editeur['raison_sociale']" />, <x-a-completer :valeur="$editeur['siege']" />.
+                Pour toute question : <a href="mailto:{{ $editeur['email_site'] }}">{{ $editeur['email_site'] }}</a>
+                ou <x-a-completer :valeur="$editeur['telephone']" />.
+            </p>
+            <p>
+                Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à l'Autorité
+                de protection des données personnelles (APDP), art. 448 :
+                <a href="mailto:{{ $editeur['apdp_email'] }}">{{ $editeur['apdp_email'] }}</a>.
             </p>
         </div>
     </section>

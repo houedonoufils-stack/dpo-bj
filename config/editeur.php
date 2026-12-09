@@ -5,9 +5,8 @@
 | Informations légales de l'éditeur de dpo.bj
 |--------------------------------------------------------------------------
 | Société éditrice : HOUEDONOU & FILS SARL, qui édite aussi sedjro.africa.
-| Source : mentions légales de sedjro.africa (mises à jour le 16/11/2026).
-| Une valeur null s'affiche « à compléter » : on n'invente jamais une
-| information légale.
+| Décision du boss (09/12/2026) : mêmes informations que les mentions légales
+| de sedjro.africa, sans ce qui est propre à Sedjro (santé, hébergeur NUBEVIA).
 */
 
 return [
@@ -20,28 +19,37 @@ return [
     'telephone' => env('EDITEUR_TELEPHONE', '+229 01 6161 4747'),
     'directeur_publication' => env('EDITEUR_DIRECTEUR_PUBLICATION', 'M. GBENOU Habib Isaac, Directeur Général'),
 
-    // Hébergeur : Hostinger, hors du Bénin (depuis le 29/11/2026).
-    // L'entité exacte et son adresse figurent sur la facture Hostinger (hPanel → Facturation).
-    // Le pays des serveurs figure dans hPanel → Hébergement → Détails.
+    // Les adresses qui fonctionnent aujourd'hui. Quand contact@dpo.bj et dpo@dpo.bj
+    // seront créées, on changera seulement ces 2 lignes (ou le .env).
+    'email_site' => env('EDITEUR_EMAIL', 'dpo@houedonou.com'),
+    'email_directeur' => env('EDITEUR_EMAIL_DIRECTEUR', 'houedonou.fils@gmail.com'),
+
+    // Hébergeur : Hostinger. Pour le Bénin, l'entité contractante est Hostinger International Ltd
+    // (conditions générales de Hostinger). À vérifier sur la facture : hPanel → Facturation.
     'hebergeur' => [
-        'nom' => env('HEBERGEUR_NOM', 'Hostinger'),
-        'adresse' => env('HEBERGEUR_ADRESSE'),
+        'nom' => env('HEBERGEUR_NOM', 'Hostinger International Ltd'),
+        'adresse' => env('HEBERGEUR_ADRESSE', '61 Lordou Vironos Street, 6023 Larnaca, Chypre'),
         'site' => env('HEBERGEUR_SITE', 'https://www.hostinger.com'),
-        'pays_serveurs' => env('HEBERGEUR_PAYS_SERVEURS'),
+        // Le serveur s'appelle « fr-int-… » : à vérifier dans hPanel → Hébergement → Détails.
+        'pays_serveurs' => env('HEBERGEUR_PAYS_SERVEURS', 'France'),
     ],
 
     // Formalités de dpo.bj auprès de l'APDP pour ses propres traitements
     'recepisse_apdp' => env('EDITEUR_RECEPISSE_APDP', 'N°2025-002/APDP/PT/AP/CFRI/SA'),
 
-    // Formalité APDP pour le transfert vers l'hébergeur (art. 391) : à renseigner une fois faite
+    // Formalité APDP pour le transfert vers l'hébergeur (art. 391) : la phrase ne s'affiche
+    // que lorsque la référence est renseignée (on n'écrit pas une formalité qui n'existe pas).
     'transfert_apdp' => env('EDITEUR_TRANSFERT_APDP'),
 
-    // Ville des tribunaux compétents : à confirmer par le boss
-    'tribunal' => env('EDITEUR_TRIBUNAL'),
+    // Tribunaux compétents : Cotonou, comme sedjro.africa (décision du boss)
+    'tribunal' => env('EDITEUR_TRIBUNAL', 'Cotonou'),
 
-    // Conservation des données des formations (inscriptions, présences) : à décider par le boss
-    'conservation_formation' => env('EDITEUR_CONSERVATION_FORMATION'),
+    // Conservation des données des formations : PROPOSITION à faire valider par le boss
+    'conservation_formation' => env('EDITEUR_CONSERVATION_FORMATION', '3 ans après la fin de la formation, puis suppression'),
 
-    'politique_mise_a_jour' => '01/12/2026',
+    // L'adresse de l'APDP pour les réclamations (reprise des mentions de sedjro.africa)
+    'apdp_email' => 'contact@apdp.bj',
+
+    'politique_mise_a_jour' => '09/12/2026',
 
 ];

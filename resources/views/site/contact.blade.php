@@ -72,7 +72,7 @@
                 <div class="mentions small mut">
                     <p><b>Vos données</b></p>
                     <p>
-                        <b>Responsable du traitement :</b> dpo.bj.
+                        <b>Responsable du traitement :</b> {{ config('editeur.raison_sociale') }}, éditeur de dpo.bj.
                         <b>Finalité :</b> répondre à votre demande et, si vous l'acceptez, vous envoyer des informations commerciales.
                         <b>Base légale :</b> votre demande pour la réponse ; votre consentement pour la prospection.
                         <b>Destinataires :</b> l'équipe de dpo.bj uniquement.
@@ -80,8 +80,8 @@
                     </p>
                     <p>
                         Vous pouvez exercer vos droits d'accès, de rectification, d'opposition et d'effacement, et retirer
-                        votre consentement à tout moment, en écrivant à <a href="mailto:dpo@dpo.bj">dpo@dpo.bj</a>.
-                        Vous pouvez aussi adresser une réclamation à l'APDP (art. 448).
+                        votre consentement à tout moment, en écrivant à <a href="mailto:{{ config('dpo.emails.dpo') }}">{{ config('dpo.emails.dpo') }}</a>.
+                        Vous pouvez aussi adresser une réclamation à l'APDP (art. 448) : <a href="mailto:{{ config('editeur.apdp_email') }}">{{ config('editeur.apdp_email') }}</a>.
                         <a href="{{ route('site.confidentialite') }}">Politique de confidentialité</a>.
                     </p>
                 </div>
@@ -90,7 +90,7 @@
             <aside class="card sticky">
                 <h3>Nous joindre</h3>
                 <p>
-                    <b>E-mail</b><br><a href="mailto:contact@dpo.bj">contact@dpo.bj</a><br><br>
+                    <b>E-mail</b><br><a href="mailto:{{ config('dpo.emails.contact') }}">{{ config('dpo.emails.contact') }}</a><br><br>
                     <b>Téléphone et WhatsApp</b><br><x-a-completer :valeur="config('editeur.telephone')" /><br><br>
                     <b>Adresse</b><br><x-a-completer :valeur="config('editeur.siege')" />
                 </p>
