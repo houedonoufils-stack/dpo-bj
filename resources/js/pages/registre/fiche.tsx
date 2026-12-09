@@ -5,6 +5,8 @@ import EngagementsFiche, { type Engagement } from '@/components/engagements-fich
 import InputError from '@/components/input-error';
 import { dashboard } from '@/routes';
 
+import AipdFiche, { type AnalyseImpactFiche } from '@/components/aipd-fiche';
+
 import FormaliteFiche, { type EtatFormalite } from '@/components/formalite-fiche';
 
 
@@ -47,6 +49,7 @@ type Props = {
     circuit: Circuit;
     engagements: Engagement[];
     formalite: EtatFormalite;
+    analyseImpact: AnalyseImpactFiche;
 };
 
 const champ =
@@ -103,6 +106,7 @@ export default function RegistreFiche({
     circuit,
     engagements,
     formalite,
+    analyseImpact,
 }: Props) {
     // Pendant la validation, ou une fois validée, la fiche est figée.
     const figee = fiche.etape === 'a_valider' || fiche.etape === 'validee';
@@ -309,6 +313,8 @@ export default function RegistreFiche({
                     
                     <aside className="flex flex-[1_1_300px] flex-col gap-4">
                         <FormaliteFiche formalite={formalite} />
+                        <AipdFiche analyse={analyseImpact} /> 
+                        
                         <CircuitFiche
                             slug={team.slug}
                             ficheId={fiche.id}

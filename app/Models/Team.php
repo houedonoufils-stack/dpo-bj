@@ -221,6 +221,17 @@ class Team extends Model
     {
         return $this->hasMany(Violation::class);
     }
+
+        /**
+     * Les analyses d'impact de l'organisation (cahier §3.8).
+     *
+     * @return HasMany<Aipd, $this>
+     */
+    public function aipds(): HasMany
+    {
+        return $this->hasMany(Aipd::class);
+    }
+    
     /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
         /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
     public function maxFormulaires(): ?int

@@ -77,6 +77,27 @@ class TableauOrganisation
             }
         }
 
+                // Les analyses d'impact (cahier §3.8 et §3.12 « AIPD manquantes ») : offre Pro, DPO et responsable
+        if (AnalysesImpact::moduleActif($team) && AnalysesImpact::peutGerer($user, $team)) {
+            $manquantes = $fiches->filter(fn (Traitement $f) => AnalysesImpact::manquantePour($f))->count();
+            $aReexaminer = $team->aipds()->with('traitement')->where('statut', 'terminee')->get()
+                ->filter(fn ($a) => AnalysesImpact::aReexaminer($a))->count();
+
+            if ($manquantes > 0 || $aReexaminer > 0) {
+                $actions[] = [
+                    'titre' => $manquantes > 0
+                        ? ($manquantes === 1 ? '1 analyse d\'impact manquante' : "{$manquantes} analyses d'impact manquantes")
+                        : ($aReexaminer === 1 ? '1 analyse d\'impact à réexaminer' : "{$aReexaminer} analyses d'impact à réexaminer"),
+                    'texte' => $manquantes > 0 && $aReexaminer > 0
+                        ? "Et {$aReexaminer} à réexaminer. Données sensibles ou vidéosurveillance sans AIPD terminée."
+                        : ($manquantes > 0
+                            ? 'Des fiches avec données sensibles ou vidéosurveillance, sans AIPD terminée (art. 428).'
+                            : 'La fiche a changé ou la date de réexamen est passée (§3.8).'),
+                    'lien' => "/{$team->slug}/analyses-impact",
+                ];
+            }
+        }
+
         $gereLeCompte = $user->hasTeamPermission($team, TeamPermission::UpdateTeam);
         $actif = $gereLeCompte ? $team->abonnementActif() : null;
 

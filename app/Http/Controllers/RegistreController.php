@@ -6,19 +6,20 @@ use App\Enums\BaseLegale;
 use App\Enums\EtapeFiche;
 use App\Enums\PermissionConformite;
 use App\Enums\RoleConformite;
+use App\Models\EngagementConformite;
+use App\Models\Tache;
 use App\Models\Team;
 use App\Models\Traitement;
+use App\Support\AnalysesImpact;
+use App\Support\CircuitValidation;
+use App\Support\ExportRegistre;
+use App\Support\Formalites;
 use App\Support\Registre;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-
-use App\Models\EngagementConformite;
-use App\Models\Tache;
-use App\Support\CircuitValidation;
-use App\Support\Formalites;
 
 /**
  * Registre des traitements (cahier des charges, section 3.1).
@@ -53,7 +54,7 @@ class RegistreController extends Controller
             'team' => ['name' => $team->name, 'slug' => $team->slug],
             'filtre' => $filtre,
             'peutCreer' => Registre::peutCreer($user, $team),
-            'peutExporter' => \App\Support\ExportRegistre::peutExporter($request->user(), $current_team),
+            'peutExporter' => ExportRegistre::peutExporter($user, $team),
             'compteurs' => [
                 'total' => $toutes->count(),
                 'validees' => $toutes->where('etape', EtapeFiche::Validee)->count(),
@@ -100,7 +101,7 @@ class RegistreController extends Controller
     }
 
     /** Une fiche. */
-        public function show(Request $request, Team $current_team, Traitement $traitement): Response
+    public function show(Request $request, Team $current_team, Traitement $traitement): Response
     {
         $team = $this->organisation($request, $current_team);
         $fiche = $this->ficheDe($team, $traitement);
@@ -187,6 +188,9 @@ class RegistreController extends Controller
                     'lien' => "/{$team->slug}/formalites/{$dossier->id}",
                 ] : null,
             ],
+
+            // L'analyse d'impact de la fiche (cahier §3.8), si l'offre comprend le module
+            'analyseImpact' => $this->analyseImpact($team, $fiche),
         ]);
     }
 
@@ -197,11 +201,9 @@ class RegistreController extends Controller
         $fiche = $this->ficheDe($team, $traitement);
         $user = $request->user();
 
-        
-
         abort_unless(Registre::peutModifier($user, $fiche), 403);
         abort_if(
-            in_array($traitement->etape, [\App\Enums\EtapeFiche::AValider, \App\Enums\EtapeFiche::Validee], true),
+            in_array($fiche->etape, [EtapeFiche::AValider, EtapeFiche::Validee], true),
             422,
             'Cette fiche est en validation ou déjà validée. Utilisez « Modifier (nouvelle version) » ou demandez qu\'elle vous soit renvoyée.'
         );
@@ -245,6 +247,28 @@ class RegistreController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Fiche enregistrée.']);
 
         return to_route('registre.fiche', ['current_team' => $team->slug, 'traitement' => $fiche->id]);
+    }
+
+    /**
+     * L'état de l'analyse d'impact d'une fiche (cahier §3.8 et §3.1 « AIPD requise mais absente »).
+     * Null si l'offre ne comprend pas le module « Audit et analyse d'impact ».
+     *
+     * @return array{manquante: bool, statut: ?string, aReexaminer: bool, lien: string}|null
+     */
+    private function analyseImpact(Team $team, Traitement $fiche): ?array
+    {
+        if (! AnalysesImpact::moduleActif($team)) {
+            return null;
+        }
+
+        $derniere = $fiche->aipds()->first();
+
+        return [
+            'manquante' => AnalysesImpact::manquantePour($fiche),
+            'statut' => $derniere?->statut,
+            'aReexaminer' => $derniere ? AnalysesImpact::aReexaminer($derniere->setRelation('traitement', $fiche)) : false,
+            'lien' => $derniere ? "/{$team->slug}/analyses-impact/{$derniere->id}" : "/{$team->slug}/analyses-impact",
+        ];
     }
 
     /** Une vraie organisation, et un membre qui a le droit de consulter. */

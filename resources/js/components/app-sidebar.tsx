@@ -14,7 +14,8 @@ import {
     ShieldCheck,
     ListTodo,
     FileCheck2,
-    ShieldAlert
+    ShieldAlert,
+    FileSearch
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -46,6 +47,7 @@ const icones: Record<string, LucideIcon> = {
     remplir: PenLine,
     formalites: Send,
     abonnement: CreditCard,
+    aipd: FileSearch,
 };
 
 /** Étiquette « bientôt » pour les entrées pas encore disponibles. */

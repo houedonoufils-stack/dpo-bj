@@ -47,6 +47,10 @@ class EspaceOrganisation
             if (Violations::moduleActif($team)) {
                 $liens[] = self::lien('violations', 'Violations', "/{$team->slug}/violations");
             }
+                        // L'audit et l'analyse d'impact (cahier §3.8) : seulement si l'offre les comprend (Pro)
+            if (AnalysesImpact::moduleActif($team)) {
+                $liens[] = self::lien('aipd', "Analyses d'impact", "/{$team->slug}/analyses-impact");
+            }
         }
 
         // Le responsable du traitement : le registre filtré sur les fiches à valider

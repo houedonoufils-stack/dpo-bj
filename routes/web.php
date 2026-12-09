@@ -26,6 +26,8 @@ use App\Http\Controllers\RegistreController;
 use App\Http\Controllers\FormaliteController;
 use App\Http\Controllers\ViolationController;
 
+use App\Http\Controllers\AipdController;
+
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -102,6 +104,15 @@ Route::prefix('{current_team}')
             ->whereNumber('violation')->name('violations.show');
         Route::post('violations/{violation}/action', [ViolationController::class, 'action'])
             ->whereNumber('violation')->name('violations.action');
+        
+
+                // Audit et analyse d'impact (cahier §3.8, offre Pro)
+        Route::get('analyses-impact', [AipdController::class, 'index'])->name('aipd.index');
+        Route::post('analyses-impact', [AipdController::class, 'store'])->name('aipd.store');
+        Route::get('analyses-impact/{aipd}', [AipdController::class, 'show'])
+            ->whereNumber('aipd')->name('aipd.show');
+        Route::post('analyses-impact/{aipd}/action', [AipdController::class, 'action'])
+            ->whereNumber('aipd')->name('aipd.action');
 
         Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])

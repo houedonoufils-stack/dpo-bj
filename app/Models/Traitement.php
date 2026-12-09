@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 /**
  * Une fiche du registre des traitements (art. 409 et 435).
  *
@@ -105,7 +107,12 @@ class Traitement extends Model
     {
         return $this->belongsToMany(Violation::class, 'traitement_violation');
     }
-
+    
+        /** Les analyses d'impact de cette fiche, la plus récente en premier. */
+    public function aipds(): HasMany
+    {
+        return $this->hasMany(Aipd::class)->latest();
+    }
 
     /** @return array<string, string> */
     protected function casts(): array
