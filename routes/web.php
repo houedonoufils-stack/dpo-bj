@@ -28,6 +28,7 @@ use App\Http\Controllers\ViolationController;
 
 use App\Http\Controllers\AipdController;
 
+use App\Http\Controllers\ProcedureApdpController;
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -113,11 +114,22 @@ Route::prefix('{current_team}')
             ->whereNumber('aipd')->name('aipd.show');
         Route::post('analyses-impact/{aipd}/action', [AipdController::class, 'action'])
             ->whereNumber('aipd')->name('aipd.action');
+        
+        Route::get('controles-apdp', [ProcedureApdpController::class, 'index'])->name('procedures-apdp.index');
+        Route::post('controles-apdp', [ProcedureApdpController::class, 'store'])->name('procedures-apdp.store');
+        Route::post('controles-apdp/accueil', [ProcedureApdpController::class, 'accueil'])->name('procedures-apdp.accueil');
+        Route::get('controles-apdp/{procedure}', [ProcedureApdpController::class, 'show'])
+            ->whereNumber('procedure')->name('procedures-apdp.show');
+        Route::post('controles-apdp/{procedure}/action', [ProcedureApdpController::class, 'action'])
+            ->whereNumber('procedure')->name('procedures-apdp.action');
 
         Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])
             ->whereNumber('tache')
             ->name('taches.terminer');
+        
+                // Contrôles et injonctions de l'APDP (cahier §3.12, offres Avancé et Pro)
+        
     });
 
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)

@@ -36,10 +36,12 @@ class AipdController extends Controller
                 'creeeLe' => $a->created_at->format('d/m/Y'),
             ]);
 
-        $fiches = ! $actif ? collect() : $current_team->traitements()->get()->map(fn ($f) => [
+        $fiches = ! $actif ? collect() : $current_team->traitements()->with('aipds')->get()->map(fn ($f) => [
             'id' => $f->id,
             'nom' => $f->nom,
             'manquante' => AnalysesImpact::manquantePour($f),
+            // L'AIPD déjà en cours pour cette fiche, s'il y en a une : on la continue au lieu d'en ouvrir une autre
+            'aipdEnCours' => $f->aipds->firstWhere('statut', 'en_cours')?->id,
         ]);
 
         return Inertia::render('aipd/index', [

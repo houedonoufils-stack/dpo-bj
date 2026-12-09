@@ -1,9 +1,10 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { AlertTriangle, FileSearch } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
+
 
 type Analyse = {
     id: number;
@@ -18,7 +19,7 @@ type Props = {
     slug: string;
     moduleActif: boolean;
     aipds: Analyse[];
-    fiches: { id: number; nom: string; manquante: boolean }[];
+    fiches: { id: number; nom: string; manquante: boolean; aipdEnCours: number | null }[];
     peutGerer: boolean;
 };
 
@@ -86,6 +87,7 @@ export default function AipdIndex({ slug, moduleActif, aipds, fiches, peutGerer 
     const terminees = aipds.filter((a) => a.statut === 'terminee');
 
     const ouvrir = (id: number) => router.post(`/${slug}/analyses-impact`, { traitement_id: id });
+    const erreurs = usePage().props.errors as Record<string, string>;
 
     return (
         <>
@@ -115,6 +117,10 @@ export default function AipdIndex({ slug, moduleActif, aipds, fiches, peutGerer 
                     </div>
                 )}
 
+                {erreurs.traitement_id && (
+                    <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">{erreurs.traitement_id}</p>
+                )}
+
                 {/* Les fiches qui semblent demander une AIPD (§3.12 « AIPD manquantes ») */}
                 {moduleActif && manquantes.length > 0 && (
                     <section className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -130,10 +136,16 @@ export default function AipdIndex({ slug, moduleActif, aipds, fiches, peutGerer 
                             {manquantes.map((f) => (
                                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                     <span>{f.nom}</span>
-                                    {peutGerer && (
-                                        <Button size="sm" variant="outline" onClick={() => ouvrir(f.id)}>
-                                            Ouvrir l'AIPD
+                                                                        {f.aipdEnCours ? (
+                                        <Button size="sm" variant="outline" asChild>
+                                            <Link href={`/${slug}/analyses-impact/${f.aipdEnCours}`}>Continuer l'AIPD</Link>
                                         </Button>
+                                    ) : (
+                                        peutGerer && (
+                                            <Button size="sm" variant="outline" onClick={() => ouvrir(f.id)}>
+                                                Ouvrir l'AIPD
+                                            </Button>
+                                        )
                                     )}
                                 </li>
                             ))}

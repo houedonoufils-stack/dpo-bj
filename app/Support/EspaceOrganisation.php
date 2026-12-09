@@ -51,6 +51,11 @@ class EspaceOrganisation
             if (AnalysesImpact::moduleActif($team)) {
                 $liens[] = self::lien('aipd', "Analyses d'impact", "/{$team->slug}/analyses-impact");
             }
+
+                        // Les contrôles et injonctions de l'APDP (cahier §3.12) : offres Avancé et Pro
+            if (ProceduresApdp::moduleActif($team)) {
+                $liens[] = self::lien('controles', 'Contrôles APDP', "/{$team->slug}/controles-apdp");
+            }
         }
 
         // Le responsable du traitement : le registre filtré sur les fiches à valider

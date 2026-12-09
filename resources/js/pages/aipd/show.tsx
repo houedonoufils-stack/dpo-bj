@@ -108,7 +108,8 @@ function FormContenu({ base, p }: { base: string; p: Props }) {
         f.setData(champListe, liste.includes(valeur) ? liste.filter((x) => x !== valeur) : [...liste, valeur]);
     };
 
-    const Cases = ({ nom, options }: { nom: 'declencheurs' | 'conception'; options: Option[] }) => (
+    // Des fonctions (pas des composants) : React ne recrée pas les champs à chaque frappe
+    const cases = (nom: 'declencheurs' | 'conception', options: Option[]) => (
         <ul className="flex flex-col gap-2">
             {options.map((o) => (
                 <li key={o.value}>
@@ -127,8 +128,8 @@ function FormContenu({ base, p }: { base: string; p: Props }) {
         </ul>
     );
 
-    const Texte = ({ nom, label, aide }: { nom: string; label: string; aide?: string }) => (
-        <div className="grid gap-1">
+    const texte = (nom: string, label: string, aide?: string) => (
+        <div key={nom} className="grid gap-1">
             <Label htmlFor={nom}>{label}</Label>
             {aide && <p className="text-muted-foreground text-xs">{aide}</p>}
             <textarea id={nom} rows={3} className={champ} readOnly={!p.peutGerer} value={f.data[nom] as string} onChange={(e) => f.setData(nom, e.target.value)} />
@@ -139,17 +140,17 @@ function FormContenu({ base, p }: { base: string; p: Props }) {
         <form onSubmit={f.envoyer} className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
                 <p className="text-sm font-medium">Pourquoi une AIPD ? Déclencheurs (art. 428)</p>
-                <Cases nom="declencheurs" options={p.listes.declencheurs} />
+                {cases('declencheurs', p.listes.declencheurs)}
             </div>
 
             <div className="flex flex-col gap-2">
                 <p className="text-sm font-medium">Protection dès la conception et par défaut (art. 424)</p>
-                <Cases nom="conception" options={p.listes.conception} />
+                {cases('conception', p.listes.conception)}
             </div>
 
-            <Texte nom="description" label="Description du traitement" aide="Finalité, données, personnes, durée, outils." />
-            <Texte nom="necessite" label="Nécessité et proportionnalité" aide="Pourquoi ces données sont nécessaires, et pas plus." />
-            <Texte nom="consultation_personnes" label="Consultation des personnes concernées (facultatif)" />
+            {texte('description', 'Description du traitement', 'Finalité, données, personnes, durée, outils.')}
+            {texte('necessite', 'Nécessité et proportionnalité', 'Pourquoi ces données sont nécessaires, et pas plus.')}
+            {texte('consultation_personnes', 'Consultation des personnes concernées (facultatif)')}
 
             {p.peutGerer && (
                 <Button type="submit" disabled={f.processing} className="self-start">
@@ -172,8 +173,9 @@ function FormRisque({ base, echelle }: { base: string; echelle: Option[] }) {
         vraisemblance_residuelle: '',
     });
 
-    const Niveau = ({ nom, label }: { nom: string; label: string }) => (
-        <div className="grid gap-1">
+    // Une fonction (pas un composant) : la liste garde sa valeur et le curseur
+    const niveau = (nom: string, label: string) => (
+        <div key={nom} className="grid gap-1">
             <Label htmlFor={nom} className="text-xs">
                 {label}
             </Label>
@@ -201,13 +203,13 @@ function FormRisque({ base, echelle }: { base: string; echelle: Option[] }) {
             <Input placeholder="Exemple : accès illégitime aux dossiers des patients" value={f.data.libelle as string} onChange={(e) => f.setData('libelle', e.target.value)} />
             <InputError message={f.errors.libelle} />
             <div className="grid gap-3 sm:grid-cols-2">
-                <Niveau nom="gravite" label="Gravité" />
-                <Niveau nom="vraisemblance" label="Vraisemblance" />
+                {niveau('gravite', 'Gravité')}
+                {niveau('vraisemblance', 'Vraisemblance')}
             </div>
             <textarea rows={2} className={champ} placeholder="Mesures qui réduisent ce risque" value={f.data.mesures as string} onChange={(e) => f.setData('mesures', e.target.value)} />
             <div className="grid gap-3 sm:grid-cols-2">
-                <Niveau nom="gravite_residuelle" label="Gravité après les mesures" />
-                <Niveau nom="vraisemblance_residuelle" label="Vraisemblance après les mesures" />
+                {niveau('gravite_residuelle', 'Gravité après les mesures')}
+                {niveau('vraisemblance_residuelle', 'Vraisemblance après les mesures')}
             </div>
             <Button type="submit" variant="outline" disabled={f.processing} className="self-start">
                 Ajouter le risque
@@ -393,7 +395,9 @@ function Consultation({ base, p }: { base: string; p: Props }) {
                     <Label htmlFor="date_depot">Consultation déposée le</Label>
                     <Input id="date_depot" type="date" max={p.aujourdhui} value={deposer.data.date as string} onChange={(e) => deposer.setData('date', e.target.value)} />
                     <InputError message={deposer.errors.date} />
-                    <Button type="submit" disabled={deposer.processing}>Enregistrer le dépôt</Button>
+                    <Button type="submit" disabled={deposer.processing}>
+                        Enregistrer le dépôt
+                    </Button>
                 </form>
             )}
 
@@ -409,7 +413,9 @@ function Consultation({ base, p }: { base: string; p: Props }) {
                         <Input id="date_reponse" type="date" max={p.aujourdhui} value={repondre.data.date as string} onChange={(e) => repondre.setData('date', e.target.value)} />
                         <textarea rows={3} className={champ} placeholder="Résumé de la réponse de l'APDP" value={repondre.data.consultation_reponse as string} onChange={(e) => repondre.setData('consultation_reponse', e.target.value)} />
                         <InputError message={repondre.errors.date ?? repondre.errors.consultation_reponse} />
-                        <Button type="submit" disabled={repondre.processing}>Enregistrer la réponse</Button>
+                        <Button type="submit" disabled={repondre.processing}>
+                            Enregistrer la réponse
+                        </Button>
                     </form>
                 </>
             )}

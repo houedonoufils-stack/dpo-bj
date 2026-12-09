@@ -55,6 +55,26 @@ class TableauOrganisation
             ];
         }
 
+                // Les procédures de l'APDP en attente de réponse (cahier §3.12) : délais légaux courts (8 ou 15 jours).
+        // Offres Avancé et Pro, pour le DPO et le responsable.
+        if (ProceduresApdp::moduleActif($team) && ProceduresApdp::peutGerer($user, $team)) {
+            $enAttente = $team->proceduresApdp()->where('statut', 'en_cours')->whereNotNull('echeance')->orderBy('echeance')->get();
+
+            if ($enAttente->isNotEmpty()) {
+                $premiere = $enAttente->first();
+                $c = ProceduresApdp::compteARebours($premiere);
+                $nombre = $enAttente->count();
+
+                array_unshift($actions, [
+                    'titre' => $nombre === 1 ? "1 demande de l'APDP en attente de réponse" : "{$nombre} demandes de l'APDP en attente de réponse",
+                    'texte' => $c && $c['etat'] === 'depasse'
+                        ? "{$premiere->libelle()} : échéance du {$c['echeance']} dépassée. Répondez sans attendre."
+                        : "{$premiere->libelle()} : répondre avant le {$premiere->echeance->format('d/m/Y')}.",
+                    'lien' => "/{$team->slug}/controles-apdp/{$premiere->id}",
+                ]);
+            }
+        }
+
                 // Les violations en cours (cahier §3.9 et §3.12) : en tête, c'est le plus urgent.
         // Seulement si l'offre comprend le module (Pro), pour le DPO et le responsable.
         if (Violations::moduleActif($team) && Violations::peutGerer($user, $team)) {

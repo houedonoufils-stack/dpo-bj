@@ -39,11 +39,13 @@ use App\Support\Tarifs;
  * @property-read Collection<int, Abonnement> $abonnements
  * @property-read Collection<int, Traitement> $traitements
  * @property-read Collection<int, Formalite> $formalites
+ * @property string|null $procedure_accueil_controle
  */
 #[Fillable([
     'name', 'slug', 'is_personal', 'essai_jusqu_au',
     'secteur', 'taille', 'statut', 'implantation', 'dpo_designe', // NOUVEAU
-    'traitements_types', 'onboarding_termine_le',                 // NOUVEAU
+    'traitements_types', 'onboarding_termine_le',  
+    'procedure_accueil_controle',               // NOUVEAU
 ])]
 class Team extends Model
 {
@@ -231,7 +233,17 @@ class Team extends Model
     {
         return $this->hasMany(Aipd::class);
     }
-    
+
+        /**
+     * Les procédures de l'APDP envers l'organisation (cahier §3.12).
+     *
+     * @return HasMany<ProcedureApdp, $this>
+     */
+    public function proceduresApdp(): HasMany
+    {
+        return $this->hasMany(ProcedureApdp::class);
+    }
+
     /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
         /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
     public function maxFormulaires(): ?int
