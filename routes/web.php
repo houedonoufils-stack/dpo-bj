@@ -155,6 +155,11 @@ Route::prefix('{current_team}')
 // Lien reçu par e-mail : ouvert à tous, connecté ou non (il envoie chacun au bon endroit)
 Route::get('invitations/{invitation}', [LienInvitationController::class, 'afficher'])->name('invitations.afficher');
 
+// FedaPay prévient le serveur d'un paiement : sans connexion, protégé par la signature
+Route::post('webhooks/fedapay', \App\Http\Controllers\WebhookFedapayController::class)
+    ->middleware('throttle:60,1')
+    ->name('webhooks.fedapay');
+
 // « Me déconnecter et continuer », quand un autre compte est connecté
 Route::post('invitations/{invitation}/changer-de-compte', [LienInvitationController::class, 'changerDeCompte'])
     ->middleware('auth')

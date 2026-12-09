@@ -51,6 +51,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('organisations/{team}/abonnement', [AbonnementController::class, 'show'])->name('abonnement.show');
         Route::post('organisations/{team}/abonnement', [AbonnementController::class, 'choisir'])->name('abonnement.choisir');
         Route::get('organisations/{team}/abonnement/paiement', [AbonnementController::class, 'paiement'])->name('abonnement.paiement');
+
+        Route::post('organisations/{team}/abonnement/payer', [AbonnementController::class, 'payer'])
+            ->middleware('throttle:10,1')
+            ->name('abonnement.payer');
+        Route::get('organisations/{team}/abonnement/retour', [AbonnementController::class, 'retour'])
+            ->name('abonnement.retour');
+        Route::get('organisations/{team}/abonnement/recus/{paiement}', [AbonnementController::class, 'recu'])
+            ->whereNumber('paiement')
+            ->name('abonnement.recu');
     });
 
     

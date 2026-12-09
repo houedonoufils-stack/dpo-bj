@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
+        $this->app->bind(\App\Support\Fedapay\Passerelle::class, \App\Support\Fedapay\PasserelleSdk::class);
     }
 
     /**

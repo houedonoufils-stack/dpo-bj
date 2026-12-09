@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+
+        'fedapay' => [
+        // sandbox (test) ou live (réel) : on reste en sandbox jusqu'à l'accord du boss
+        'environnement' => env('FEDAPAY_ENVIRONNEMENT', 'sandbox'),
+        'cle_secrete' => env('FEDAPAY_CLE_SECRETE'),
+        'secret_webhook' => env('FEDAPAY_SECRET_WEBHOOK'),
+    ],
+
 ];

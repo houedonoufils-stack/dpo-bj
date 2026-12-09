@@ -122,7 +122,7 @@ class Team extends Model
      */
     public function abonnements(): HasMany
     {
-        return $this->hasMany(Abonnement::class)->latest();
+        return $this->hasMany(Abonnement::class)->orderByDesc('fin_le')->orderByDesc('id');
     }
 
     /** Abonnement payé et en cours, s'il y en a un. */
@@ -140,6 +140,12 @@ class Team extends Model
         return $this->abonnements()
             ->where('statut', StatutAbonnement::EnAttente->value)
             ->first();
+    }
+
+        /** @return HasMany<Paiement, $this> */
+    public function paiements(): HasMany
+    {
+        return $this->hasMany(Paiement::class);
     }
 
         /**

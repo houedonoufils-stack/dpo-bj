@@ -14,6 +14,12 @@ class ProtegerRecette
 {
     public function handle(Request $request, Closure $next): Response
     {
+
+        // FedaPay ne connaît pas le mot de passe de recette : le webhook est protégé par sa signature
+        if ($request->is('webhooks/fedapay')) {
+            return $next($request);
+        }
+
         if (! config('recette.active')) {
             return $next($request);   // sur ton PC : rien ne change
         }

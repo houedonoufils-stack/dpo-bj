@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->prepend(\App\Http\Middleware\ProtegerRecette::class);
         $middleware->prepend(\App\Http\Middleware\ForcerHttps::class);
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/fedapay',
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,
