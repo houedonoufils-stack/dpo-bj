@@ -26,5 +26,12 @@ interface Passerelle
      * Vérifie la signature d'un webhook. Renvoie le numéro de la transaction concernée,
      * ou null si la signature est fausse ou si l'événement ne concerne pas une transaction.
      */
-    public function transactionDuWebhook(string $contenu, string $signature): ?int;
+        /**
+     * Vérifie un webhook.
+     * valide : la signature est-elle bonne ?
+     * transaction : le numéro de la transaction concernée, ou null si l'événement ne concerne pas une transaction.
+     *
+     * @return array{valide: bool, transaction: int|null}
+     */
+    public function verifierWebhook(string $contenu, string $signature): array;
 }

@@ -44,13 +44,16 @@ class FaussePasserelleFedapay implements Passerelle
         return ['id' => $id] + $this->transactions[$id];
     }
 
-    public function transactionDuWebhook(string $contenu, string $signature): ?int
+        public function verifierWebhook(string $contenu, string $signature): array
     {
         if ($signature !== 'signature-valide') {
-            return null;
+            return ['valide' => false, 'transaction' => null];
         }
 
-        return json_decode($contenu, true)['entity']['id'] ?? null;
+        $evenement = json_decode($contenu, true);
+        $id = str_starts_with($evenement['name'] ?? '', 'transaction.') ? ($evenement['entity']['id'] ?? null) : null;
+
+        return ['valide' => true, 'transaction' => $id];
     }
 
     /** Le client « paie » chez FedaPay. */
@@ -284,6 +287,17 @@ test('un webhook à la signature fausse est refusé et ne change rien', function
     )->assertStatus(400);
 
     expect($paiement->fresh()->statut)->toBe(StatutPaiement::EnAttente);
+});
+
+test('un webhook signé qui ne concerne pas un paiement est accepté sans rien changer', function () {
+    pfPasserelle();
+
+    $this->postJson('/webhooks/fedapay',
+        ['name' => 'customer.created', 'entity' => ['id' => 147422]],
+        ['X-FEDAPAY-SIGNATURE' => 'signature-valide'],
+    )->assertOk();
+
+    expect(Paiement::count())->toBe(0);
 });
 
 test('un webhook signé active l’abonnement, même si le client a fermé son navigateur', function () {

@@ -46,31 +46,29 @@ class PasserelleSdk implements Passerelle
         ];
     }
 
-        public function transactionDuWebhook(string $contenu, string $signature): ?int
+        public function verifierWebhook(string $contenu, string $signature): array
     {
+        $refuse = ['valide' => false, 'transaction' => null];
         $secret = config('services.fedapay.secret_webhook');
 
         if (blank($secret) || $signature === '') {
-            return null;
+            return $refuse;
         }
 
         // 1. La signature : si elle est fausse, la bibliothèque lève une exception
         try {
             Webhook::constructEvent($contenu, $signature, $secret);
         } catch (Throwable) {
-            return null;
+            return $refuse;
         }
 
         // 2. La signature est bonne : on lit nous-mêmes le message (JSON)
         $evenement = json_decode($contenu, true);
+        $id = is_array($evenement) && str_starts_with((string) ($evenement['name'] ?? ''), 'transaction.')
+            ? ($evenement['entity']['id'] ?? null)
+            : null;
 
-        if (! is_array($evenement) || ! str_starts_with((string) ($evenement['name'] ?? ''), 'transaction.')) {
-            return null;
-        }
-
-        $id = $evenement['entity']['id'] ?? null;
-
-        return is_numeric($id) ? (int) $id : null;
+        return ['valide' => true, 'transaction' => is_numeric($id) ? (int) $id : null];
     }
  
     private function configurer(): void

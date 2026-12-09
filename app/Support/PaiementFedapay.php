@@ -80,19 +80,37 @@ class PaiementFedapay
     /**
      * Webhook FedaPay : signature vérifiée par la passerelle, puis même vérification que le retour.
      */
+        /**
+     * Webhook FedaPay : signature vérifiée par la passerelle, puis même vérification que le retour.
+     * Renvoie false seulement si la signature est fausse.
+     */
     public function webhook(string $contenu, string $signature): bool
     {
-        $fedapayId = $this->passerelle->transactionDuWebhook($contenu, $signature);
+        $verification = $this->passerelle->verifierWebhook($contenu, $signature);
+
+        if (! $verification['valide']) {
+            Log::warning('Webhook FedaPay refusé : signature invalide.');
+
+            return false;
+        }
+
+        $fedapayId = $verification['transaction'];
 
         if ($fedapayId === null) {
-            return false;
+            return true; // événement sans rapport avec un paiement : rien à faire
         }
 
         $paiement = Paiement::query()->where('fedapay_id', $fedapayId)->first();
 
-        if ($paiement !== null) {
-            $this->synchroniser($paiement);
+        if ($paiement === null) {
+            Log::info("Webhook FedaPay reçu : transaction {$fedapayId}, aucun paiement Sitael correspondant.");
+
+            return true;
         }
+
+        $paiement = $this->synchroniser($paiement);
+
+        Log::info("Webhook FedaPay reçu : transaction {$fedapayId}, paiement {$paiement->id} : {$paiement->statut->value}.");
 
         return true;
     }
