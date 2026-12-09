@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teams;
 
 use App\Actions\Teams\CreateTeam;
 use App\Enums\FonctionMembre;
+use App\Enums\PermissionConformite;
 use App\Enums\RoleConformite;
 use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
@@ -12,13 +13,13 @@ use App\Http\Requests\Teams\SaveTeamRequest;
 use App\Models\Membership;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Tarifs;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Enums\PermissionConformite;
 
 class TeamController extends Controller
 {
@@ -43,7 +44,7 @@ class TeamController extends Controller
 
         $team = $createTeam->handle($request->user(), $request->validated('name'));
 
-            Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
 
         // Nouvelle organisation : on enchaîne sur l'onboarding (les 5 questions)
         return to_route('onboarding.questions', ['current_team' => $team->slug]);
@@ -58,6 +59,10 @@ class TeamController extends Controller
 
         $user = $request->user();
 
+        // La situation réelle de l'abonnement (et non la seule date de l'essai)
+        $actif = $team->is_personal ? null : $team->abonnementActif();
+        $enAttente = $team->is_personal ? null : $team->abonnementEnAttente();
+
         return Inertia::render('teams/edit', [
             'team' => [
                 'id' => $team->id,
@@ -65,8 +70,9 @@ class TeamController extends Controller
                 'slug' => $team->slug,
                 'isPersonal' => $team->is_personal,
                 'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
-                'enEssai' => $team->estEnEssai(),
-                 'onboardingTermine' => $team->onboardingTermine(),
+                // En essai seulement si aucune offre n'est payée
+                'enEssai' => $team->estEnEssai() && $actif === null,
+                'onboardingTermine' => $team->onboardingTermine(),
                 'peutPresenter' => $user->aPermissionConformite($team, PermissionConformite::PresenterOrganisation),
                 // Limite d'utilisateurs de l'offre ou de l'essai (le DPO n'est pas compté)
                 'utilisateurs' => $team->is_personal ? null : [
@@ -107,6 +113,16 @@ class TeamController extends Controller
             'availableRoles' => TeamRole::assignable(),
             'rolesConformite' => RoleConformite::options(),
             'fonctions' => FonctionMembre::options(),
+            'abonnement' => $team->is_personal ? null : [
+                'actif' => $actif ? [
+                    'nom' => $actif->nomOffre(),
+                    'finLe' => $actif->fin_le->format('d/m/Y'),
+                ] : null,
+                'enAttente' => $enAttente ? [
+                    'nom' => $enAttente->nomOffre(),
+                    'prixTtc' => Tarifs::format($enAttente->prix_ttc),
+                ] : null,
+            ],
         ]);
     }
 
