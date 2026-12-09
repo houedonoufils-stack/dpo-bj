@@ -29,6 +29,8 @@ use App\Http\Controllers\ViolationController;
 use App\Http\Controllers\AipdController;
 
 use App\Http\Controllers\ProcedureApdpController;
+
+use App\Http\Controllers\RapportAnnuelController;
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -122,6 +124,19 @@ Route::prefix('{current_team}')
             ->whereNumber('procedure')->name('procedures-apdp.show');
         Route::post('controles-apdp/{procedure}/action', [ProcedureApdpController::class, 'action'])
             ->whereNumber('procedure')->name('procedures-apdp.action');
+
+        
+                // Rapport annuel à l'APDP (cahier §3.10, offres Avancé et Pro)
+        Route::get('rapports-annuels', [RapportAnnuelController::class, 'index'])->name('rapports-annuels.index');
+        Route::post('rapports-annuels', [RapportAnnuelController::class, 'store'])->name('rapports-annuels.store');
+        Route::get('rapports-annuels/{rapport}', [RapportAnnuelController::class, 'show'])
+            ->whereNumber('rapport')->name('rapports-annuels.show');
+        Route::post('rapports-annuels/{rapport}/action', [RapportAnnuelController::class, 'action'])
+            ->whereNumber('rapport')->name('rapports-annuels.action');
+
+        Route::get('rapports-annuels/{rapport}/pdf', [RapportAnnuelController::class, 'pdf'])
+            ->whereNumber('rapport')->name('rapports-annuels.pdf');
+
 
         Route::get('taches', [\App\Http\Controllers\TacheController::class, 'index'])->name('taches.index');
         Route::patch('taches/{tache}/terminer', [\App\Http\Controllers\TacheController::class, 'terminer'])

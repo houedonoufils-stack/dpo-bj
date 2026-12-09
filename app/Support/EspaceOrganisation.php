@@ -52,6 +52,11 @@ class EspaceOrganisation
                 $liens[] = self::lien('aipd', "Analyses d'impact", "/{$team->slug}/analyses-impact");
             }
 
+                        // Le rapport annuel à l'APDP (cahier §3.10) : offres Avancé et Pro
+            if (RapportsAnnuels::moduleActif($team)) {
+                $liens[] = self::lien('rapport', 'Rapport annuel', "/{$team->slug}/rapports-annuels");
+            }
+
                         // Les contrôles et injonctions de l'APDP (cahier §3.12) : offres Avancé et Pro
             if (ProceduresApdp::moduleActif($team)) {
                 $liens[] = self::lien('controles', 'Contrôles APDP', "/{$team->slug}/controles-apdp");

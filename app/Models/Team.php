@@ -244,6 +244,16 @@ class Team extends Model
         return $this->hasMany(ProcedureApdp::class);
     }
 
+        /**
+     * Les rapports annuels à l'APDP (cahier §3.10).
+     *
+     * @return HasMany<RapportAnnuel, $this>
+     */
+    public function rapportsAnnuels(): HasMany
+    {
+        return $this->hasMany(RapportAnnuel::class)->orderByDesc('annee');
+    }
+
     /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
         /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
     public function maxFormulaires(): ?int

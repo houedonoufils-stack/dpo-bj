@@ -16,7 +16,8 @@ import {
     FileCheck2,
     ShieldAlert,
     FileSearch,
-    Gavel
+    Gavel,
+    FileText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavUser } from '@/components/nav-user';
@@ -50,6 +51,7 @@ const icones: Record<string, LucideIcon> = {
     abonnement: CreditCard,
     aipd: FileSearch,
     controles: Gavel,
+    rapport: FileText,
 };
 
 /** Étiquette « bientôt » pour les entrées pas encore disponibles. */

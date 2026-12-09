@@ -118,6 +118,19 @@ class TableauOrganisation
             }
         }
 
+                // Le rapport annuel de l'année passée à préparer (cahier §3.10) : offres Avancé et Pro
+        if (RapportsAnnuels::moduleActif($team) && RapportsAnnuels::peutGerer($user, $team)) {
+            $rapport = RapportsAnnuels::aPreparer($team);
+
+            if ($rapport !== null) {
+                $actions[] = [
+                    'titre' => "Rapport annuel {$rapport['annee']} à l'APDP",
+                    'texte' => ($rapport['existe'] ? 'À finaliser' : 'À préparer')." et transmettre avant le {$rapport['echeance']}.",
+                    'lien' => "/{$team->slug}/rapports-annuels",
+                ];
+            }
+        }
+
         $gereLeCompte = $user->hasTeamPermission($team, TeamPermission::UpdateTeam);
         $actif = $gereLeCompte ? $team->abonnementActif() : null;
 
