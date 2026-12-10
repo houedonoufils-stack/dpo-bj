@@ -5,18 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
@@ -29,18 +19,12 @@ function GridScanIcon() {
             <div className="relative overflow-hidden rounded-full border border-border bg-muted p-2.5">
                 <div className="absolute inset-0 grid grid-cols-5 opacity-50">
                     {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`col-${i + 1}`}
-                            className="border-r border-border last:border-r-0"
-                        />
+                        <div key={`col-${i + 1}`} className="border-r border-border last:border-r-0" />
                     ))}
                 </div>
                 <div className="absolute inset-0 grid grid-rows-5 opacity-50">
                     {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`row-${i + 1}`}
-                            className="border-b border-border last:border-b-0"
-                        />
+                        <div key={`row-${i + 1}`} className="border-b border-border last:border-b-0" />
                     ))}
                 </div>
                 <ScanLine className="relative z-20 size-6 text-foreground" />
@@ -82,10 +66,7 @@ function TwoFactorSetupStep({
                                             __html: qrCodeSvg,
                                         }}
                                         style={{
-                                            filter:
-                                                resolvedAppearance === 'dark'
-                                                    ? 'invert(1) brightness(1.5)'
-                                                    : undefined,
+                                            filter: resolvedAppearance === 'dark' ? 'invert(1) brightness(1.5)' : undefined,
                                         }}
                                     />
                                 ) : (
@@ -103,9 +84,7 @@ function TwoFactorSetupStep({
 
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
-                        <span className="relative bg-card px-2 py-1">
-                            or, enter the code manually
-                        </span>
+                        <span className="relative bg-card px-2 py-1">ou saisissez la clé à la main</span>
                     </div>
 
                     <div className="flex w-full space-x-2">
@@ -120,10 +99,13 @@ function TwoFactorSetupStep({
                                         type="text"
                                         readOnly
                                         value={manualSetupKey}
+                                        aria-label="Clé de configuration"
                                         className="h-full w-full bg-background p-3 text-foreground outline-none"
                                     />
                                     <button
+                                        type="button"
                                         onClick={() => copy(manualSetupKey)}
+                                        aria-label="Copier la clé"
                                         className="border-l border-border px-3 hover:bg-muted"
                                     >
                                         <IconComponent className="w-4" />
@@ -138,13 +120,7 @@ function TwoFactorSetupStep({
     );
 }
 
-function TwoFactorVerificationStep({
-    onClose,
-    onBack,
-}: {
-    onClose: () => void;
-    onBack: () => void;
-}) {
+function TwoFactorVerificationStep({ onClose, onBack }: { onClose: () => void; onBack: () => void }) {
     const [code, setCode] = useState<string>('');
     const pinInputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -155,12 +131,7 @@ function TwoFactorVerificationStep({
     }, []);
 
     return (
-        <Form
-            {...confirm.form()}
-            onSuccess={() => onClose()}
-            resetOnError
-            resetOnSuccess
-        >
+        <Form {...confirm.form()} onSuccess={() => onClose()} resetOnError resetOnSuccess>
             {({
                 processing,
                 errors,
@@ -169,10 +140,7 @@ function TwoFactorVerificationStep({
                 errors?: { confirmTwoFactorAuthentication?: { code?: string } };
             }) => (
                 <>
-                    <div
-                        ref={pinInputContainerRef}
-                        className="relative w-full space-y-3"
-                    >
+                    <div ref={pinInputContainerRef} className="relative w-full space-y-3">
                         <div className="flex w-full flex-col items-center space-y-3 py-2">
                             <InputOTP
                                 id="otp"
@@ -184,42 +152,20 @@ function TwoFactorVerificationStep({
                                 autoFocus
                             >
                                 <InputOTPGroup>
-                                    {Array.from(
-                                        { length: OTP_MAX_LENGTH },
-                                        (_, index) => (
-                                            <InputOTPSlot
-                                                key={index}
-                                                index={index}
-                                            />
-                                        ),
-                                    )}
+                                    {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
+                                        <InputOTPSlot key={index} index={index} />
+                                    ))}
                                 </InputOTPGroup>
                             </InputOTP>
-                            <InputError
-                                message={
-                                    errors?.confirmTwoFactorAuthentication?.code
-                                }
-                            />
+                            <InputError message={errors?.confirmTwoFactorAuthentication?.code} />
                         </div>
 
                         <div className="flex w-full space-x-5">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="flex-1"
-                                onClick={onBack}
-                                disabled={processing}
-                            >
-                                Back
+                            <Button type="button" variant="outline" className="flex-1" onClick={onBack} disabled={processing}>
+                                Retour
                             </Button>
-                            <Button
-                                type="submit"
-                                className="flex-1"
-                                disabled={
-                                    processing || code.length < OTP_MAX_LENGTH
-                                }
-                            >
-                                Confirm
+                            <Button type="submit" className="flex-1" disabled={processing || code.length < OTP_MAX_LENGTH}>
+                                Confirmer
                             </Button>
                         </div>
                     </div>
@@ -252,8 +198,7 @@ export default function TwoFactorSetupModal({
     fetchSetupData,
     errors,
 }: Props) {
-    const [showVerificationStep, setShowVerificationStep] =
-        useState<boolean>(false);
+    const [showVerificationStep, setShowVerificationStep] = useState<boolean>(false);
 
     const modalConfig = useMemo<{
         title: string;
@@ -262,27 +207,26 @@ export default function TwoFactorSetupModal({
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
+                title: 'Double authentification activée',
                 description:
-                    'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                    "La double authentification est maintenant activée. Scannez le QR code ou saisissez la clé dans votre application d'authentification.",
+                buttonText: 'Fermer',
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
-                description:
-                    'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                title: 'Vérifier le code',
+                description: "Saisissez le code à 6 chiffres affiché dans votre application d'authentification",
+                buttonText: 'Continuer',
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
+            title: 'Activer la double authentification',
             description:
-                'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+                "Pour terminer, scannez le QR code avec votre application d'authentification, ou saisissez la clé à la main",
+            buttonText: 'Continuer',
         };
     }, [twoFactorEnabled, showVerificationStep]);
 
@@ -328,17 +272,12 @@ export default function TwoFactorSetupModal({
                 <DialogHeader className="flex items-center justify-center">
                     <GridScanIcon />
                     <DialogTitle>{modalConfig.title}</DialogTitle>
-                    <DialogDescription className="text-center">
-                        {modalConfig.description}
-                    </DialogDescription>
+                    <DialogDescription className="text-center">{modalConfig.description}</DialogDescription>
                 </DialogHeader>
 
                 <div className="flex flex-col items-center space-y-5">
                     {showVerificationStep ? (
-                        <TwoFactorVerificationStep
-                            onClose={handleClose}
-                            onBack={() => setShowVerificationStep(false)}
-                        />
+                        <TwoFactorVerificationStep onClose={handleClose} onBack={() => setShowVerificationStep(false)} />
                     ) : (
                         <TwoFactorSetupStep
                             qrCodeSvg={qrCodeSvg}
