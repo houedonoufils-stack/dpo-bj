@@ -41,6 +41,8 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Slate,
             ])
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
+            ->collapsibleNavigationGroups(false)
                         // Style « technique bleu clair » du site, sans compilation
             ->darkMode(false)
             ->font('Plus Jakarta Sans', url: asset('css/polices-admin.css'), provider: LocalFontProvider::class)

@@ -1,10 +1,63 @@
 /* ===== dpo.bj · style du back-office (Filament) ===== */
 /* Même style « technique bleu clair » que le site public. Validé sur la maquette du 30/11. */
 
-/* --- Retouches de Filament --- */
-.fi-body { background: #f4f9fe; }
-.fi-sidebar { background: #ffffff; border-right: 1px solid #d6eaf8; }
-.fi-topbar nav, .fi-topbar { background: #ffffff; }
+/* --- Retouches de Filament : même habillage que l'espace Sitael (resources/css/app.css) --- */
+.fi-body { background: #f4f9fe; color: #0c2a43; }
+
+/* Le menu de gauche : bleu clair quadrillé, comme Sitael */
+.fi-sidebar {
+  background-color: #ddf0fc !important;
+  background-image:
+    linear-gradient(rgba(3, 105, 161, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(3, 105, 161, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-right: 1px solid #bae6fd;
+}
+.fi-sidebar-nav { background: transparent; }
+
+/* Les liens du menu */
+.fi-sidebar-item-btn, .fi-sidebar-item-button { color: #0c4a6e; border-radius: 12px; }
+.fi-sidebar-item-btn:hover, .fi-sidebar-item-button:hover { background: rgba(255, 255, 255, .6); }
+.fi-sidebar-group-label { color: #0369a1; font-weight: 600; }
+
+/* Le lien actif : une pastille blanche, texte bleu Sitael */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item-active .fi-sidebar-item-button {
+  background: #ffffff !important;
+  color: #0369a1 !important;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(3, 105, 161, .12);
+}
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon,
+.fi-sidebar-item-active .fi-sidebar-item-label,
+.fi-sidebar-item-active .fi-sidebar-item-icon { color: #0369a1 !important; }
+
+/* La barre du haut : même fond que la page, fine bordure bleu ciel */
+.fi-topbar nav, .fi-topbar { background: #ddf0fc; box-shadow: none !important; border-bottom: 0; }
+
+/* Les cartes du tableau de bord et les tableaux : blanc, bordure bleu ciel, coins arrondis */
+.fi-wi-stats-overview-stat,
+/* Les cartes du tableau de bord et les tableaux : blanc, bordure bleu ciel, coins arrondis */
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+.fi-ta-ctn {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+.fi-ta-header-cell { background: #f0f9ff; }
+
+/* Les titres en bleu nuit et en gras, comme dans Sitael */
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-wi-stats-overview-header-heading { color: #0c2a43; font-weight: 800; }
 
 /* --- Nos blocs --- */
 .dpo {
@@ -159,3 +212,44 @@
     display: block;
     width: 100%;
 }
+
+/* Comme Sitael : un cadre bleu clair (haut + menu), et le contenu dans un panneau arrondi */
+.fi-body { background-color: #ddf0fc; }
+.fi-main-ctn { padding: 0 12px 12px 0; }
+.fi-main {
+  background: #f4f9fe;
+  border: 1px solid #d6eaf8;
+  border-radius: 18px;
+  padding-top: 8px;
+}
+
+/* L'en-tête de la page : grand titre, et la date en police technique bleue */
+.fi-header-heading { font-size: 32px; letter-spacing: -0.02em; }
+.fi-header-subheading { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #0284c7; font-size: 14px; }
+
+/* Les titres des groupes (« Objectifs à 12 mois », « Activité ») comme « Mes actions » dans Sitael */
+.fi-wi-stats-overview-header-heading { font-size: 20px; }
+
+/* Le menu, serré comme dans Sitael */
+.fi-sidebar-nav { padding: 14px 12px !important; }
+.fi-sidebar-nav-groups { gap: 14px !important; }
+.fi-sidebar-group-items { gap: 2px !important; }
+.fi-sidebar-item-btn, .fi-sidebar-item-button {
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  font-size: 14px;
+}
+
+/* Les titres de rubrique comme « CONFORMITÉ · CLINIQUE TEST » */
+.fi-sidebar-group-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #0369a1 !important;
+}
+
+/* La date au-dessus du titre, comme dans Sitael */
+div:has(> .fi-header-heading) { display: flex; flex-direction: column; }
+.fi-header-subheading { order: -1; margin-bottom: 4px; }
