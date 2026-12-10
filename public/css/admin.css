@@ -153,3 +153,9 @@
     font-size: 12px;
     color: #64748b;
 }
+
+/* Tableau de bord : la description d'une carte prend toute la largeur (barres de progression alignées) */
+.fi-wi-stats-overview-stat-description {
+    display: block;
+    width: 100%;
+}

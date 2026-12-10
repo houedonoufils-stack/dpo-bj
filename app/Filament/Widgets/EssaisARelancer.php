@@ -42,7 +42,6 @@ class EssaisARelancer extends TableWidget
                     ->color(fn (string $state) => $state === 'Offre choisie, non payée' ? 'warning' : 'gray'),
             ])
             ->paginated(false)
-            ->emptyStateHeading('Aucun essai ne finit dans les 3 prochains jours')
-            ->emptyStateIcon('heroicon-o-check-circle');
+            ->emptyState(new \Illuminate\Support\HtmlString('<div style="padding:18px 24px;color:#475569;font-size:14px">✓ Aucun essai ne finit dans les 3 prochains jours.</div>'));
     }
 }

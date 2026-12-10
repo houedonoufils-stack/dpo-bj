@@ -53,7 +53,6 @@ class DerniersPaiements extends TableWidget
                 TextColumn::make('numero')->label('Reçu')->placeholder('—'),
             ])
             ->paginated(false)
-            ->emptyStateHeading('Aucun paiement pour le moment')
-            ->emptyStateIcon('heroicon-o-banknotes');
+            ->emptyState(new \Illuminate\Support\HtmlString('<div style="padding:18px 24px;color:#475569;font-size:14px">Aucun paiement pour le moment.</div>'));
     }
 }

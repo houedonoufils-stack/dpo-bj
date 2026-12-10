@@ -53,7 +53,6 @@ class AbonnementsQuiExpirent extends TableWidget
                 TextColumn::make('fin_abonnement')->label('Fin')->date('d/m/Y'),
             ])
             ->paginated(false)
-            ->emptyStateHeading('Aucun abonnement n\'expire dans les 30 prochains jours')
-            ->emptyStateIcon('heroicon-o-check-circle');
+            ->emptyState(new \Illuminate\Support\HtmlString('<div style="padding:18px 24px;color:#475569;font-size:14px">✓ Aucun abonnement n\'expire dans les 30 prochains jours.</div>'));
     }
 }
