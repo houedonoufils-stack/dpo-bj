@@ -7,7 +7,7 @@ use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\HtmlString;
 /**
  * Tableau de bord du back-office.
  * - Formateur : 3 colonnes (le tableau des présences prend 2 colonnes, notifications et sessions la 3e).
@@ -21,20 +21,21 @@ class Dashboard extends BaseDashboard
     }
 
     /** « Bonjour, Dero », comme dans Sitael. */
+       /** La date en petit et en bleu, puis « Bonjour, Dero », comme dans Sitael. */
     public function getHeading(): string|Htmlable
     {
         $prenom = Str::of((string) Auth::user()?->name)->before(' ')->toString();
-
-        return $prenom !== '' ? "Bonjour, {$prenom}" : 'Bonjour';
-    }
-
-    /** « Jeudi 10 décembre 2026 · Vue globale de Sitael et de l'Académie ». */
-    public function getSubheading(): string|Htmlable|null
-    {
         $date = now()->translatedFormat('l j F Y');
 
-        return User::connecteEstFormateur()
-            ? $date
-            : $date.' · Vue globale de Sitael et de l\'Académie';
+        return new HtmlString(
+            '<span style="display:block;font-family:\'IBM Plex Mono\',ui-monospace,monospace;font-size:14px;font-weight:500;letter-spacing:0;color:#0284c7;margin-bottom:6px">'
+            .e($date).'</span>'
+            .e($prenom !== '' ? "Bonjour, {$prenom}" : 'Bonjour')
+        );
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        return User::connecteEstFormateur() ? null : 'Vue globale de Sitael et de l\'Académie';
     }
 }

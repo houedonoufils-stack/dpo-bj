@@ -114,6 +114,47 @@ class IndicateursPlateforme
             ->whereDate('fin_le', '>=', $date->toDateString());
     }
 
+        /**
+     * La situation d'une organisation, pour le back-office.
+     *
+     * @return array{libelle: string, couleur: string, jusquau: CarbonInterface|null}
+     */
+    public static function situation(Team $team, ?CarbonInterface $maintenant = null): array
+    {
+        $maintenant ??= Date::now();
+
+        // Un abonnement payé encore valable (le plus lointain, renouvellement compris)
+        if ($actif = $team->abonnementActif()) {
+            $bientot = $actif->fin_le->lte($maintenant->copy()->addDays(30));
+
+            return [
+                'libelle' => $bientot ? 'Expire bientôt' : 'Actif',
+                'couleur' => $bientot ? 'warning' : 'success',
+                'jusquau' => $actif->fin_le,
+            ];
+        }
+
+        // En essai, avec ou sans offre choisie
+        if ($team->essai_jusqu_au !== null && $team->essai_jusqu_au->gte($maintenant)) {
+            $aPayer = $team->abonnementEnAttente() !== null;
+
+            return [
+                'libelle' => $aPayer ? 'Essai · à payer' : 'Essai',
+                'couleur' => 'info',
+                'jusquau' => $team->essai_jusqu_au,
+            ];
+        }
+
+        // A déjà payé, mais l'abonnement est fini
+        $derniereFin = $team->abonnements()->where('statut', StatutAbonnement::Actif->value)->max('fin_le');
+
+        if ($derniereFin !== null) {
+            return ['libelle' => 'Expiré', 'couleur' => 'danger', 'jusquau' => Date::parse($derniereFin)];
+        }
+
+        return ['libelle' => 'Essai terminé', 'couleur' => 'gray', 'jusquau' => $team->essai_jusqu_au];
+    }
+
     private static function organisationsActives(CarbonInterface $maintenant): int
     {
         return self::actifs(Abonnement::query(), $maintenant)

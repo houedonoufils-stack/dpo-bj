@@ -225,7 +225,7 @@
 
 /* L'en-tête de la page : grand titre, et la date en police technique bleue */
 .fi-header-heading { font-size: 32px; letter-spacing: -0.02em; }
-.fi-header-subheading { font-family: "IBM Plex Mono", ui-monospace, monospace; color: #0284c7; font-size: 14px; }
+.fi-header-subheading { color: #3b5470; font-size: 14px; }
 
 /* Les titres des groupes (« Objectifs à 12 mois », « Activité ») comme « Mes actions » dans Sitael */
 .fi-wi-stats-overview-header-heading { font-size: 20px; }
@@ -250,6 +250,3 @@
   color: #0369a1 !important;
 }
 
-/* La date au-dessus du titre, comme dans Sitael */
-div:has(> .fi-header-heading) { display: flex; flex-direction: column; }
-.fi-header-subheading { order: -1; margin-bottom: 4px; }
