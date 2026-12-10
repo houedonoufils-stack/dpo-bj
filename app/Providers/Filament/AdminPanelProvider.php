@@ -48,7 +48,7 @@ class AdminPanelProvider extends PanelProvider
             // La cloche des notifications, en haut à droite
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.sidebar-utilisateur')->render())
             ->databaseNotifications()
-            ->navigationGroups(['Académie'])
+            ->navigationGroups(['Clients Sitael', 'Académie', 'Support'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

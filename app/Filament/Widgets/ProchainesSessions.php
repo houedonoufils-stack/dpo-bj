@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ProchainesSessions extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 21;
 
     protected static bool $isLazy = false;
 

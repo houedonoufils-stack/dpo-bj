@@ -13,10 +13,12 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsAcademie extends StatsOverviewWidget
 {
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 20;
 
     // Affiché tout de suite, sans chargement différé
     protected static bool $isLazy = false;
+    
+    protected ?string $heading = 'Académie';
 
     // Chiffres de l'entreprise (dont les demandes de contact) : réservés à l'admin
     public static function canView(): bool
