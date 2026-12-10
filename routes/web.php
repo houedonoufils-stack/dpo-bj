@@ -33,6 +33,8 @@ use App\Http\Controllers\ProcedureApdpController;
 use App\Http\Controllers\RapportAnnuelController;
 
 use App\Http\Controllers\SensibilisationController;
+
+use App\Http\Controllers\BackOffice\RecuPaiementController;
 /*
 |--------------------------------------------------------------------------
 | Site public dpo.bj (Blade, section 4.1 du cahier des charges)
@@ -176,6 +178,13 @@ Route::middleware(['auth'])->group(function () {
         ->middleware(['verified', 'throttle:10,1'])
         ->name('presence.valider');
     
+});
+
+// Back-office : reçu d'un paiement pour l'admin (hors de /admin, réservé à l'admin).
+Route::middleware('auth')->group(function () {
+    Route::get('back-office/recus/{paiement}', RecuPaiementController::class)
+        ->whereNumber('paiement')
+        ->name('backoffice.recu');
 });
 
 require __DIR__.'/settings.php';

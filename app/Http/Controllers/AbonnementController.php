@@ -7,8 +7,7 @@ use App\Models\Paiement;
 use App\Models\Team;
 use App\Support\PaiementFedapay;
 use App\Support\Tarifs;
-use Dompdf\Dompdf;
-use Dompdf\Options;
+
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +16,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use App\Support\RecuPaiement;
 
 
 /**
@@ -183,6 +183,7 @@ class AbonnementController extends Controller
 
     /** Le reçu PDF d'un paiement réussi de cette organisation. */
        /** Le reçu PDF d'un paiement réussi de cette organisation. */
+       /** Le reçu PDF d'un paiement réussi de cette organisation. */
     public function recu(Team $team, Paiement $paiement): HttpResponse
     {
         $this->autoriser($team);
@@ -190,28 +191,7 @@ class AbonnementController extends Controller
         // Le paiement d'une autre organisation, ou un paiement non réussi : introuvable
         abort_unless($paiement->team_id === $team->id && $paiement->estPaye(), 404);
 
-        $paiement->load('abonnement');
-
-        $html = view('exports.recu-paiement', [
-            'paiement' => $paiement,
-            'team' => $team,
-            'editeur' => config('editeur'),
-            'tauxTva' => round((float) config('tarifs.tva') * 100).' %',
-        ])->render();
-
-        $options = new Options;
-        $options->set('isRemoteEnabled', false);   // aucune image ni police chargée depuis Internet
-        $options->set('defaultFont', 'DejaVu Sans'); // gère les accents et le « → »
-
-        $pdf = new Dompdf($options);
-        $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('A4');
-        $pdf->render();
-
-        return response($pdf->output(), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="recu-'.$paiement->numero.'.pdf"',
-        ]);
+        return RecuPaiement::telecharger($paiement);
     }
 
     /** Organisation (pas l'espace personnel) dont l'utilisateur gère le compte. */
