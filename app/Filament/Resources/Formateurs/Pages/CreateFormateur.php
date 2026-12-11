@@ -6,7 +6,7 @@ use App\Filament\Resources\Formateurs\FormateurResource;
 use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
-use App\Actions\Teams\CreateTeam;
+
 use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Str;
@@ -32,8 +32,7 @@ class CreateFormateur extends CreateRecord
                 'email_verified_at' => now(),    // l'adresse est confirmée par l'admin
             ])->save();
 
-            // Comme à l'inscription : un espace personnel, pour pouvoir entrer dans Sitael
-            app(CreateTeam::class)->handle($formateur, 'Espace de '.$formateur->name, isPersonal: true);
+          
 
             return $formateur;
         });

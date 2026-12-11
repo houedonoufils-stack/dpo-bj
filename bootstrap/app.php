@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BloquerBackOfficeDansSitael;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTeamUrlDefaults;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SetTeamUrlDefaults::class,
+            // Une adresse = un seul compte : un compte du back-office est renvoyé vers /admin
+            BloquerBackOfficeDansSitael::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

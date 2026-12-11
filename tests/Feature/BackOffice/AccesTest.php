@@ -13,6 +13,13 @@ test("un visiteur non connecté est renvoyé vers la connexion du back-office", 
     $this->get('/admin')->assertRedirect('/admin/login');
 });
 
+test("le back-office a sa page « Mon compte », dans le back-office", function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role_plateforme' => 'admin'])->save();
+
+    $this->actingAs($admin)->get('/admin/profile')->assertOk();
+});
+
 test("un client de Sitael ou un apprenant n'entre pas dans le back-office", function () {
     $client = User::factory()->create(['role_plateforme' => null]);
 

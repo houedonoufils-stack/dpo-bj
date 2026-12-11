@@ -155,7 +155,7 @@ test('un admin crée un formateur, qui reçoit un lien pour choisir son mot de p
 
         expect($formateur->role_plateforme)->toBe('formateur')
             ->and($formateur->hasVerifiedEmail())->toBeTrue()
-            ->and($formateur->currentTeam)->not->toBeNull();
+            ->and($formateur->currentTeam)->toBeNull(); // un compte formateur n'a pas d'espace Sitael
 
         Illuminate\Support\Facades\Notification::assertSentTo($formateur, App\Notifications\InvitationFormateur::class);
 });

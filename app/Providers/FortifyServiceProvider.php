@@ -24,6 +24,8 @@ use Laravel\Fortify\Fortify;
 use App\Models\User;
 use Laravel\Fortify\Contracts\LogoutResponse;
 use Laravel\Fortify\Contracts\PasswordResetResponse;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -65,11 +67,37 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+        public function boot(): void
     {
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->configureConnexion();
+    }
+
+
+
+        /**
+     * Une adresse = un seul compte. Les comptes du back-office (admin, formateurs)
+     * se connectent sur /admin, jamais sur Sitael.
+     */
+    private function configureConnexion(): void
+    {
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where(Fortify::username(), $request->input(Fortify::username()))->first();
+
+            if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null; // message habituel « identifiants incorrects »
+            }
+
+            if (in_array($user->role_plateforme, User::ROLES_BACK_OFFICE, true)) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => 'Ce compte est un compte du back-office dpo.bj. Connectez-vous sur la page du back-office.',
+                ]);
+            }
+
+            return $user;
+        });
     }
 
     /**
