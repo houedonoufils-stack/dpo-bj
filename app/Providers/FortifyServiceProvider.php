@@ -96,6 +96,12 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
             }
 
+            if ($user->estDesactive()) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => 'Ce compte est désactivé. Contactez dpo.bj pour en savoir plus.',
+                ]);
+            }
+
             return $user;
         });
     }

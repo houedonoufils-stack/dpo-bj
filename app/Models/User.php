@@ -26,6 +26,10 @@ use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecover
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
 /**
  * @property int $id
  * @property string $name
@@ -68,14 +72,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'derniere_connexion_le' => 'datetime',
+            'desactive_le' => 'datetime',
         ];
     }
 
     /** Seule l'équipe dpo.bj, avec un e-mail vérifié, entre dans le back-office (/admin). */
+        /** Seule l'équipe dpo.bj, avec un e-mail vérifié et un compte actif, entre dans le back-office. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return in_array($this->role_plateforme, self::ROLES_BACK_OFFICE, true)
-            && $this->hasVerifiedEmail();
+        return $this->estDuBackOffice()
+            && $this->hasVerifiedEmail()
+            && ! $this->estDesactive();
     }
 
     /** L'utilisateur est-il administrateur de dpo.bj ? */
@@ -104,6 +112,82 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
     public function sessionsAnimees(): HasMany
     {
         return $this->hasMany(FormationSession::class, 'formateur_id');
+    }
+
+        /** Compte de l'équipe dpo.bj (admin ou formateur) : back-office seulement, jamais Sitael. */
+    public function estDuBackOffice(): bool
+    {
+        return in_array($this->role_plateforme, self::ROLES_BACK_OFFICE, true);
+    }
+
+    /** « Client », « Formateur » ou « Administrateur », pour l'affichage. */
+    public function typeCompte(): string
+    {
+        return match ($this->role_plateforme) {
+            'admin' => 'Administrateur',
+            'formateur' => 'Formateur',
+            default => 'Client',
+        };
+    }
+
+    public function estDesactive(): bool
+    {
+        return $this->desactive_le !== null;
+    }
+
+    /** L'admin qui a désactivé ce compte. */
+    public function desactivePar(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'desactive_par');
+    }
+
+    /**
+     * Désactive le compte : plus de connexion possible, sessions ouvertes fermées.
+     * Rien n'est effacé. Champs remplis par le code uniquement (jamais par un formulaire).
+     */
+    public function desactiver(User $par, string $motif): void
+    {
+        $this->forceFill([
+            'desactive_le' => now(),
+            'desactive_motif' => $motif,
+            'desactive_par' => $par->id,
+            'remember_token' => Str::random(60), // « Se souvenir de moi » ne marche plus
+        ])->save();
+
+        // Ferme les sessions déjà ouvertes (les sessions sont en base de données)
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $this->id)->delete();
+        }
+    }
+
+    public function reactiver(): void
+    {
+        $this->forceFill([
+            'desactive_le' => null,
+            'desactive_motif' => null,
+            'desactive_par' => null,
+        ])->save();
+    }
+
+    /**
+     * Pourquoi ce compte ne peut pas être supprimé. null = il peut l'être.
+     * On ne supprime jamais un compte qui porte des données d'un client ou des reçus.
+     */
+    public function raisonNonSupprimable(): ?string
+    {
+        if ($this->estDuBackOffice()) {
+            return "Un compte de l'équipe dpo.bj ne se supprime pas : désactivez-le.";
+        }
+
+        if ($this->teams()->where('teams.is_personal', false)->exists()) {
+            return "Ce compte fait partie d'une organisation : le supprimer effacerait des données du client. Désactivez-le.";
+        }
+
+        if (Paiement::query()->where('initie_par', $this->id)->exists()) {
+            return 'Ce compte a lancé un paiement : les reçus doivent être conservés. Désactivez-le.';
+        }
+
+        return null;
     }
         /**
      * Crée le jeton secret d'un lien « choisir son mot de passe »
