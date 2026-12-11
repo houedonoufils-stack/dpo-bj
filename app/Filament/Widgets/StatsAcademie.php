@@ -2,6 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\StatutDemande;
+use App\Filament\Resources\DemandesContact\DemandeContactResource;
 use App\Models\DemandeContact;
 use App\Models\Formation;
 use App\Models\FormationSession;
@@ -17,7 +19,7 @@ class StatsAcademie extends StatsOverviewWidget
 
     // Affiché tout de suite, sans chargement différé
     protected static bool $isLazy = false;
-    
+
     protected ?string $heading = 'Académie';
 
     // Chiffres de l'entreprise (dont les demandes de contact) : réservés à l'admin
@@ -38,6 +40,9 @@ class StatsAcademie extends StatsOverviewWidget
             ->whereHas('session', fn ($q) => $q->where('statut', 'planifiee')->where('fin', '>=', now()))
             ->count();
 
+        $demandes = DemandeContact::where('created_at', '>=', now()->subDays(30))->count();
+        $nouvelles = DemandeContact::where('statut', StatutDemande::Nouvelle->value)->count();
+
         return [
             Stat::make('Formations proposées', Formation::where('active', true)->count())
                 ->description('Au catalogue de l\'Académie')
@@ -54,10 +59,13 @@ class StatsAcademie extends StatsOverviewWidget
                 ->descriptionIcon(Heroicon::OutlinedUserGroup)
                 ->color('success'),
 
-            Stat::make('Demandes de contact', DemandeContact::where('created_at', '>=', now()->subDays(30))->count())
-                ->description('Ces 30 derniers jours')
+            Stat::make('Demandes de contact', $demandes)
+                ->description($nouvelles > 0
+                    ? 'Ces 30 derniers jours · '.$nouvelles.' à traiter'
+                    : 'Ces 30 derniers jours · tout est traité')
                 ->descriptionIcon(Heroicon::OutlinedEnvelope)
-                ->color('warning'),
+                ->color($nouvelles > 0 ? 'warning' : 'gray')
+                ->url(DemandeContactResource::getUrl('index')),
         ];
     }
 }

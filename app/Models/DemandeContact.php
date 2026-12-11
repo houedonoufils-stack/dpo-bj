@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\StatutDemande;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\CarbonInterface;
 
 /**
  * Demande reçue par le formulaire de contact du site dpo.bj.
@@ -30,9 +33,18 @@ class DemandeContact extends Model
     /** Durée de conservation, en années. */
     public const CONSERVATION_ANNEES = 3;
 
+    /** Délai de réponse promis sur le formulaire (« sous 48 h »), en jours. */
+    public const DELAI_REPONSE_JOURS = 2;
+
+    /** Remplissables par le formulaire du site. Le suivi (statut, traitee_…) ne l'est jamais. */
     protected $fillable = [
         'nom', 'organisation', 'email', 'telephone', 'objet', 'message',
         'consentement_prospection', 'consentement_texte', 'consentement_le',
+    ];
+
+    /** Une demande qui arrive est toujours « nouvelle ». */
+    protected $attributes = [
+        'statut' => 'nouvelle',
     ];
 
     protected function casts(): array
@@ -40,7 +52,46 @@ class DemandeContact extends Model
         return [
             'consentement_prospection' => 'boolean',
             'consentement_le' => 'datetime',
+            'statut' => StatutDemande::class,
+            'traitee_le' => 'datetime',
+            'prospection_retiree_le' => 'datetime',
         ];
+    }
+
+    /** L'admin qui a changé le statut en dernier. */
+    public function traiteePar(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'traitee_par');
+    }
+
+    /** Back-office : change seulement le suivi, jamais ce que la personne a écrit. */
+    public function changerStatut(StatutDemande $statut, User $par): void
+    {
+        $this->forceFill([
+            'statut' => $statut,
+            'traitee_par' => $par->id,
+            'traitee_le' => $statut->estClose() ? now() : null,
+        ])->save();
+    }
+
+    /** La personne retire son accord à la prospection (art. 390). La preuve de l'accord reste. */
+    public function retirerProspection(): void
+    {
+        if (! $this->consentement_prospection) {
+            return;
+        }
+
+        $this->forceFill([
+            'consentement_prospection' => false,
+            'prospection_retiree_le' => now(),
+        ])->save();
+    }
+
+    /** Date de la suppression automatique. */
+       /** Date de la suppression automatique. */
+    public function supprimeeLe(): CarbonInterface
+    {
+        return $this->created_at->addYears(self::CONSERVATION_ANNEES);
     }
 
     /** Les demandes à supprimer automatiquement (art. 383 : durée limitée). */
