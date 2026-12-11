@@ -34,7 +34,7 @@ class DemandeContact extends Model
     public const CONSERVATION_ANNEES = 3;
 
     /** Délai de réponse promis sur le formulaire (« sous 48 h »), en jours. */
-    public const DELAI_REPONSE_JOURS = 2;
+   
 
     /** Remplissables par le formulaire du site. Le suivi (statut, traitee_…) ne l'est jamais. */
     protected $fillable = [

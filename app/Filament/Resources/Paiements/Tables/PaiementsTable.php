@@ -17,6 +17,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use App\Support\Reglages;
 
 /**
  * Le tableau des paiements FedaPay. Lecture seule : on télécharge un reçu, on redemande
@@ -87,7 +88,7 @@ class PaiementsTable
                     ->formatStateUsing(fn (StatutPaiement $state) => $state->label())
                     ->color(fn (StatutPaiement $state) => self::couleur($state))
                     // Un paiement resté « en cours » plus d'une heure est à vérifier
-                    ->description(fn (Paiement $record) => $record->estEnAttente() && $record->created_at->lt(now()->subHour())
+                    ->description(fn (Paiement $record) => $record->estEnAttente() && $record->created_at->lt(now()->subHours(Reglages::get('alertes.paiement_bloque_heures')))
                         ? 'depuis '.$record->created_at->diffForHumans(null, true)
                         : null),
 

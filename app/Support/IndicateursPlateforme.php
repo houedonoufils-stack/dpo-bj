@@ -27,7 +27,7 @@ class IndicateursPlateforme
     public static function objectifs(?CarbonInterface $maintenant = null): array
     {
         $maintenant ??= Date::now();
-        $cibles = config('objectifs');
+        $cibles = Reglages::objectifs();
 
         $actives = self::organisationsActives($maintenant);
         $conversion = self::conversionEssai($maintenant);
@@ -91,7 +91,7 @@ class IndicateursPlateforme
             'mois' => self::encaisse($maintenant->copy()->startOfMonth(), $maintenant),
             'annee' => self::encaisse($maintenant->copy()->startOfYear(), $maintenant),
             'essais_en_cours' => (clone $essais)->count(),
-            'essais_bientot_finis' => (clone $essais)->where('essai_jusqu_au', '<=', $maintenant->copy()->addDays(3))->count(),
+            'essais_bientot_finis' => (clone $essais)->where('essai_jusqu_au', '<=', $maintenant->copy()->addDays(Reglages::get('alertes.essai_relance_jours')))->count(),
             // Nombre seulement, pour la ligne prioritaire du support (cahier 4.4)
             'violations_en_cours' => Violation::query()->whereNull('cloturee_le')->count(),
         ];

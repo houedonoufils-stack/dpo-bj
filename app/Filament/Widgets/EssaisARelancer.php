@@ -6,11 +6,13 @@ use App\Enums\StatutAbonnement;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\IndicateursPlateforme;
+use App\Support\Reglages;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Support\HtmlString;
 
-/** Tableau de bord de l'admin : les essais qui finissent dans les 3 jours, à relancer. */
+/** Tableau de bord de l'admin : les essais qui finissent bientôt, à relancer (seuil dans les Réglages). */
 class EssaisARelancer extends TableWidget
 {
     protected static ?int $sort = 12;
@@ -26,10 +28,12 @@ class EssaisARelancer extends TableWidget
 
     public function table(Table $table): Table
     {
+        $jours = (int) Reglages::get('alertes.essai_relance_jours');
+
         return $table
-            ->heading('À relancer : essais qui finissent dans 3 jours ou moins')
+            ->heading('À relancer : essais qui finissent dans '.$jours.' jour(s) ou moins')
             ->query(fn () => IndicateursPlateforme::essaisEnCours(now())
-                ->where('essai_jusqu_au', '<=', now()->addDays(3))
+                ->where('essai_jusqu_au', '<=', now()->addDays($jours))
                 ->withExists(['abonnements as offre_choisie' => fn ($q) => $q->where('statut', StatutAbonnement::EnAttente->value)])
                 ->orderBy('essai_jusqu_au'))
             ->columns([
@@ -42,6 +46,6 @@ class EssaisARelancer extends TableWidget
                     ->color(fn (string $state) => $state === 'Offre choisie, non payée' ? 'warning' : 'gray'),
             ])
             ->paginated(false)
-            ->emptyState(new \Illuminate\Support\HtmlString('<div style="padding:18px 24px;color:#475569;font-size:14px">✓ Aucun essai ne finit dans les 3 prochains jours.</div>'));
+            ->emptyState(new HtmlString('<div style="padding:18px 24px;color:#475569;font-size:14px">✓ Aucun essai ne finit dans les '.$jours.' prochains jours.</div>'));
     }
 }

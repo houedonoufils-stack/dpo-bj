@@ -9,6 +9,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use App\Support\Reglages;
 
 /** La liste des demandes de contact. Par défaut : seulement celles à traiter. */
 class DemandesContactTable
@@ -17,7 +18,7 @@ class DemandesContactTable
     public static function enRetard(DemandeContact $demande): bool
     {
         return $demande->statut === StatutDemande::Nouvelle
-            && $demande->created_at->lt(now()->subDays(DemandeContact::DELAI_REPONSE_JOURS));
+            && $demande->created_at->lt(now()->subDays(Reglages::get('alertes.demande_contact_jours')));
     }
 
     public static function configure(Table $table): Table

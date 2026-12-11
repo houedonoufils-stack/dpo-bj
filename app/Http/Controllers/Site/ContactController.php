@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use App\Notifications\NouvelleDemandeContact;
 use Illuminate\Support\Facades\Notification;
+use App\Support\Reglages;
 
 class ContactController extends Controller
 {
@@ -70,7 +71,7 @@ class ContactController extends Controller
         ]);
 
             // Prévenir l'équipe dpo.bj (envoi en file d'attente, contenu neutre)
-        Notification::route('mail', config('dpo.emails.contact'))
+        Notification::route('mail', Reglages::get('emails.contact'))
             ->notify(new NouvelleDemandeContact(
                 numero: $demande->id,
                 objet: DemandeContact::OBJETS[$demande->objet],
