@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Pages\Widgets\HistoriqueReglages;
 use App\Models\Reglage;
 use App\Models\User;
@@ -30,7 +31,7 @@ class ReglagesPlateforme extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Paramètres';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'Réglages';
 
@@ -50,7 +51,7 @@ class ReglagesPlateforme extends Page
 
     public static function canAccess(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Reglages);
     }
 
     public function getSubheading(): ?string

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Models\User;
 use App\Support\IndicateursPlateforme;
 use Filament\Support\Icons\Heroicon;
@@ -24,7 +25,7 @@ class ActivitePlateforme extends StatsOverviewWidget
 
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::TableauDeBord);
     }
 
     protected function getColumns(): int

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Paiements;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Paiements\Pages\ListPaiements;
 use App\Filament\Resources\Paiements\Pages\ViewPaiement;
 use App\Filament\Resources\Paiements\Schemas\PaiementInfolist;
@@ -69,7 +70,7 @@ class PaiementResource extends Resource
     
     public static function canAccess(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Paiements);
     }
 
     public static function canCreate(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FormationSessions;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\FormationSessions\Pages\CreateFormationSession;
 use App\Filament\Resources\FormationSessions\Pages\EditFormationSession;
 use App\Filament\Resources\FormationSessions\Pages\ListFormationSessions;
@@ -27,7 +28,7 @@ class FormationSessionResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     /**
-     * L'admin voit toutes les sessions ; un formateur ne voit que les siennes.
+     * L'admin qui a l'accès Académie voit toutes les sessions ; un formateur ne voit que les siennes.
      * Filament passe par cette requête pour la liste ET pour ouvrir une session :
      * la session d'un collègue renvoie donc « introuvable » (404).
      */
@@ -35,30 +36,36 @@ class FormationSessionResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        return User::connecteEstAdmin()
+        return User::connecteA(AccesAdmin::Academie)
             ? $query
             : $query->where('formateur_id', Auth::id());
     }
 
-    // Seul l'admin crée, modifie ou supprime des sessions ; le formateur consulte.
+    /** La liste : l'admin qui a l'accès Académie, et les formateurs (leurs sessions seulement). */
+    public static function canViewAny(): bool
+    {
+        return User::connecteA(AccesAdmin::Academie) || User::connecteEstFormateur();
+    }
+
+    // Seul l'admin (accès Académie) crée, modifie ou supprime des sessions ; le formateur consulte.
     public static function canCreate(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function canEdit(Model $record): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function canDelete(Model $record): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function canDeleteAny(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function form(Schema $schema): Schema

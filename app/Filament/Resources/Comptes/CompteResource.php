@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Comptes;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Comptes\Pages\ListComptes;
 use App\Filament\Resources\Comptes\Pages\ViewCompte;
 use App\Filament\Resources\Comptes\Schemas\CompteInfolist;
@@ -43,7 +44,7 @@ class CompteResource extends Resource
 
     public static function canAccess(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::ComptesVoir);
     }
 
     /** La création d'un administrateur passe par le bouton de la liste (fichier 4). */

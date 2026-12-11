@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DemandesContact;
 
+use App\Enums\AccesAdmin;
 use App\Enums\StatutDemande;
 use App\Filament\Resources\DemandesContact\Pages\ListDemandesContact;
 use App\Filament\Resources\DemandesContact\Pages\ViewDemandeContact;
@@ -45,7 +46,7 @@ class DemandeContactResource extends Resource
 
     public static function canAccess(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Demandes);
     }
 
     public static function canCreate(): bool

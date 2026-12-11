@@ -19,7 +19,7 @@ use Livewire\Livewire;
 function rgCompte(?string $role = null): User
 {
     $user = User::factory()->create();
-    $user->forceFill(['role_plateforme' => $role])->save();
+    $user->forceFill(['role_plateforme' => $role, 'admin_principal' => $role === 'admin'])->save();
 
     return $user->fresh();
 }

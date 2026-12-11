@@ -8,7 +8,7 @@ use Illuminate\Database\QueryException;
 function creerAdmin(): User
 {
     $admin = User::factory()->create();
-    $admin->forceFill(['role_plateforme' => 'admin'])->save();
+    $admin->forceFill(['role_plateforme' => 'admin', 'admin_principal' => true])->save();
 
     return $admin;
 }

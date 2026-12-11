@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Organisations;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Organisations\Pages\ListOrganisations;
 use App\Filament\Resources\Organisations\Pages\ViewOrganisation;
 use App\Filament\Resources\Organisations\Schemas\OrganisationInfolist;
@@ -79,17 +80,17 @@ class OrganisationResource extends Resource
 
     public static function canAccess(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Organisations);
     }
 
     public static function canViewAny(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Organisations);
     }
 
     public static function canView(Model $record): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Organisations);
     }
 
     public static function canCreate(): bool

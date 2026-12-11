@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Enums\StatutDemande;
 use App\Filament\Resources\DemandesContact\DemandeContactResource;
 use App\Models\DemandeContact;
@@ -25,7 +26,7 @@ class StatsAcademie extends StatsOverviewWidget
     // Chiffres de l'entreprise (dont les demandes de contact) : réservés à l'admin
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     protected function getStats(): array
@@ -65,7 +66,7 @@ class StatsAcademie extends StatsOverviewWidget
                     : 'Ces 30 derniers jours · tout est traité')
                 ->descriptionIcon(Heroicon::OutlinedEnvelope)
                 ->color($nouvelles > 0 ? 'warning' : 'gray')
-                ->url(DemandeContactResource::getUrl('index')),
+                ->url(User::connecteA(AccesAdmin::Demandes) ? DemandeContactResource::getUrl('index') : null),
         ];
     }
 }

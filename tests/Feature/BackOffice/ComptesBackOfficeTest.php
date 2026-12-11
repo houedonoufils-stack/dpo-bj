@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
 function cpCompte(?string $role = null): User
 {
     $user = User::factory()->create();
-    $user->forceFill(['role_plateforme' => $role])->save();
+    $user->forceFill(['role_plateforme' => $role, 'admin_principal' => $role === 'admin'])->save();
 
     return $user->fresh();
 }
@@ -129,11 +129,21 @@ test("on ne peut ni désactiver ni supprimer son propre compte", function () {
         ->assertActionDisabled('supprimer');
 });
 
-test("le dernier administrateur actif est protégé", function () {
-    $seulAdmin = cpCompte('admin');
-    $this->actingAs(cpCompte()); // quelqu'un d'autre est connecté
+test("l'administrateur principal est protégé, et un co-admin sans l'accès ne peut rien faire", function () {
+    $principal = cpCompte('admin');
 
-    expect(ViewCompte::raisonProtege($seulAdmin))->toBe("C'est le dernier administrateur actif.");
+    $coAdmin = cpCompte('admin');
+    $coAdmin->forceFill(['admin_principal' => false, 'acces_admin' => ['comptes_voir', 'comptes_gerer']])->save();
+
+    $this->actingAs($coAdmin->fresh());
+    expect(ViewCompte::raisonProtege($principal))->toBe("C'est l'administrateur principal : il doit d'abord transmettre ce rôle.")
+        ->and(ViewCompte::raisonProtege(cpCompte()))->toBeNull();
+
+    $sansAcces = cpCompte('admin');
+    $sansAcces->forceFill(['admin_principal' => false, 'acces_admin' => ['comptes_voir']])->save();
+
+    $this->actingAs($sansAcces->fresh());
+    expect(ViewCompte::raisonProtege(cpCompte()))->toContain("Vous n'avez pas l'accès");
 });
 
 // ---------- Supprimer ----------

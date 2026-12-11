@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Paiements\Pages;
 
+use App\Models\User;
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Paiements\PaiementResource;
 use App\Filament\Resources\Paiements\Widgets\StatsPaiements;
 use App\Support\ExportPaiements;
@@ -35,6 +37,7 @@ class ListPaiements extends ListRecords
                 ->label('Exporter pour le comptable')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
+                ->visible(fn () => User::connecteA(AccesAdmin::ExportComptable))
                 ->modalHeading('Exporter les paiements (Excel)')
                 ->modalSubmitActionLabel('Télécharger')
                 ->schema([

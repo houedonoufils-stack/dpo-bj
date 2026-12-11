@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Formations;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Formations\Pages\CreateFormation;
 use App\Filament\Resources\Formations\Pages\EditFormation;
 use App\Filament\Resources\Formations\Pages\ListFormations;
@@ -30,20 +31,32 @@ class FormationResource extends Resource
         return FormationForm::configure($schema);
     }
 
-        // Seul l'admin crée ou modifie les formations ; le formateur consulte.
+    /** La liste : l'admin qui a l'accès Académie, et les formateurs (en lecture). */
+    public static function canViewAny(): bool
+    {
+        return User::connecteA(AccesAdmin::Academie) || User::connecteEstFormateur();
+    }
+
+    /** Une fiche de formation : mêmes personnes que la liste. */
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    // Seul l'admin (accès Académie) crée ou modifie les formations ; le formateur consulte.
     public static function canCreate(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function canEdit(Model $record): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function canDelete(Model $record): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public static function infolist(Schema $schema): Schema

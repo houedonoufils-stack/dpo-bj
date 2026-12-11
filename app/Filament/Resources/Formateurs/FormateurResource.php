@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Formateurs;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Formateurs\Pages\CreateFormateur;
 use App\Filament\Resources\Formateurs\Pages\EditFormateur;
 use App\Filament\Resources\Formateurs\Pages\ListFormateurs;
@@ -35,12 +36,12 @@ class FormateurResource extends Resource
         return parent::getEloquentQuery()->where('role_plateforme', 'formateur');
     }
 
-    // Seul l'admin gère les formateurs
+    // Seul l'admin qui a l'accès Académie gère les formateurs
     public static function canViewAny(): bool
     {
         $utilisateur = Auth::user();
 
-        return $utilisateur instanceof User && $utilisateur->estAdmin();
+        return $utilisateur instanceof User && $utilisateur->aAcces(AccesAdmin::Academie);
     }
     public static function canCreate(): bool
     {

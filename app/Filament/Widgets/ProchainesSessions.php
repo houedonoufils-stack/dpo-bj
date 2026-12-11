@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\FormationSessions\FormationSessionResource;
 use App\Models\FormationSession;
 use App\Models\User;
@@ -25,7 +26,7 @@ class ProchainesSessions extends TableWidget
     // Le formateur a son propre bloc « Mes prochaines sessions » (ColonneDroite)
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Academie);
     }
 
     public function table(Table $table): Table
@@ -38,7 +39,7 @@ class ProchainesSessions extends TableWidget
                 ->where('statut', 'planifiee')
                 ->where('fin', '>=', now())
                 // Un formateur ne voit que ses propres sessions
-                ->when(! User::connecteEstAdmin(), fn (Builder $q) => $q->where('formateur_id', Auth::id()))
+                ->when(! User::connecteA(AccesAdmin::Academie), fn (Builder $q) => $q->where('formateur_id', Auth::id()))
                 ->orderBy('debut')
                 ->limit(5))
             ->paginated(false)

@@ -15,7 +15,7 @@ test("un visiteur non connecté est renvoyé vers la connexion du back-office", 
 
 test("le back-office a sa page « Mon compte », dans le back-office", function () {
     $admin = User::factory()->create();
-    $admin->forceFill(['role_plateforme' => 'admin'])->save();
+    $admin->forceFill(['role_plateforme' => 'admin', 'admin_principal' => true])->save();
 
     $this->actingAs($admin)->get('/admin/profile')->assertOk();
 });

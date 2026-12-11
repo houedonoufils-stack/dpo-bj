@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Models\ReglageHistorique;
 use App\Models\User;
 use App\Support\Reglages;
@@ -18,7 +19,7 @@ class HistoriqueReglages extends TableWidget
 
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::Reglages);
     }
 
     public function table(Table $table): Table

@@ -29,6 +29,7 @@ use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Enums\AccesAdmin;
 
 /**
  * @property int $id
@@ -74,6 +75,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             'two_factor_confirmed_at' => 'datetime',
             'derniere_connexion_le' => 'datetime',
             'desactive_le' => 'datetime',
+            'admin_principal' => 'boolean',
+            'acces_admin' => 'array',
         ];
     }
 
@@ -90,6 +93,55 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
     public function estAdmin(): bool
     {
         return $this->role_plateforme === 'admin';
+    }
+
+        /** L'administrateur principal : un seul, il a tous les accès, toujours. */
+    public function estAdminPrincipal(): bool
+    {
+        return $this->estAdmin() && (bool) $this->admin_principal;
+    }
+
+    /**
+     * Les accès de ce compte au back-office.
+     *
+     * @return list<AccesAdmin>
+     */
+    public function accesAdmin(): array
+    {
+        if (! $this->estAdmin() || $this->estDesactive()) {
+            return [];
+        }
+
+        if ($this->estAdminPrincipal()) {
+            return AccesAdmin::cases();
+        }
+
+        return collect($this->acces_admin ?? [])
+            ->map(fn ($valeur) => AccesAdmin::tryFrom((string) $valeur))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    public function aAcces(AccesAdmin $acces): bool
+    {
+        return in_array($acces, $this->accesAdmin(), true);
+    }
+
+    /** La personne connectée a-t-elle cet accès au back-office ? */
+    public static function connecteA(AccesAdmin $acces): bool
+    {
+        $utilisateur = Auth::user();
+
+        return $utilisateur instanceof self && $utilisateur->aAcces($acces);
+    }
+
+    /** La personne connectée est-elle l'administrateur principal ? */
+    public static function connecteEstAdminPrincipal(): bool
+    {
+        $utilisateur = Auth::user();
+
+        return $utilisateur instanceof self && $utilisateur->estAdminPrincipal();
     }
 
         /** La personne actuellement connectée est-elle admin du back-office ? */

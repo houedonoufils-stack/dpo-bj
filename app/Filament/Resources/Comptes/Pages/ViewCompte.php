@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Comptes\Pages;
 
+use App\Enums\AccesAdmin;
 use App\Filament\Resources\Comptes\CompteResource;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -23,11 +24,23 @@ class ViewCompte extends ViewRecord
         return 'Compte n° '.$this->getRecord()->getKey();
     }
 
-    /** Ce qu'on ne fait jamais : agir sur son propre compte, ou sur le dernier administrateur actif. */
+    /**
+     * Pourquoi la personne connectée ne peut pas agir sur ce compte (null = elle peut).
+     * Il faut l'accès « Comptes (désactiver…) » ; jamais sur son propre compte,
+     * ni sur l'administrateur principal, ni sur le dernier administrateur actif.
+     */
     public static function raisonProtege(User $compte): ?string
     {
+        if (! User::connecteA(AccesAdmin::ComptesGerer)) {
+            return "Vous n'avez pas l'accès « Comptes (désactiver, réactiver, supprimer) ».";
+        }
+
         if ($compte->is(Auth::user())) {
             return 'Vous ne pouvez pas agir sur votre propre compte.';
+        }
+
+        if ($compte->estAdminPrincipal()) {
+            return "C'est l'administrateur principal : il doit d'abord transmettre ce rôle.";
         }
 
         if ($compte->estAdmin() && ! $compte->estDesactive()) {
@@ -82,10 +95,18 @@ class ViewCompte extends ViewRecord
                 ->color('success')
                 ->icon('heroicon-o-check-circle')
                 ->visible(fn (User $record) => $record->estDesactive())
+                ->disabled(fn (User $record) => self::raisonProtege($record) !== null)
+                ->tooltip(fn (User $record) => self::raisonProtege($record))
                 ->requiresConfirmation()
                 ->modalHeading('Réactiver ce compte ?')
                 ->modalDescription('Il pourra de nouveau se connecter.')
                 ->action(function (User $record): void {
+                    if ($raison = self::raisonProtege($record)) {
+                        Notification::make()->title($raison)->danger()->send();
+
+                        return;
+                    }
+
                     $record->reactiver();
 
                     Notification::make()->title('Compte réactivé')->success()->send();

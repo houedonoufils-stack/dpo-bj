@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Enums\StatutAbonnement;
 use App\Models\Team;
 use App\Models\User;
@@ -23,7 +24,7 @@ class EssaisARelancer extends TableWidget
 
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::TableauDeBord);
     }
 
     public function table(Table $table): Table

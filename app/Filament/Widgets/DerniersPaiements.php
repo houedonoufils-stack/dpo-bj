@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AccesAdmin;
 use App\Enums\StatutPaiement;
 use App\Models\Paiement;
 use App\Models\User;
@@ -21,7 +22,7 @@ class DerniersPaiements extends TableWidget
 
     public static function canView(): bool
     {
-        return User::connecteEstAdmin();
+        return User::connecteA(AccesAdmin::TableauDeBord);
     }
 
     public function table(Table $table): Table
