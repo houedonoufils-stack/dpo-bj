@@ -121,7 +121,6 @@
                        <ul class="liste">
                 <li><b>Cookie de session</b> : garde votre session ouverte pendant votre visite ({{ $dureeSession }} minutes d'inactivité au plus).</li>
                 <li><b>Jeton de sécurité XSRF-TOKEN</b> : protège les formulaires contre les envois frauduleux, pour la même durée.</li>
-                <li><b>Cookie « Se souvenir de moi »</b> : déposé seulement si vous cochez cette case à la connexion.</li>
                 <li><b>Préférences d'affichage de Sitael</b> (<code>appearance</code>, <code>sidebar_state</code>) : mémorisent le thème choisi et l'état du menu.</li>
             </ul>
             <p>

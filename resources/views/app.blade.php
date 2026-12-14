@@ -44,5 +44,11 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+        {{-- Sitael : après 15 minutes sans clic ni frappe, la page part vers la connexion --}}
+        @include('partials.deconnexion-inactivite', [
+            'minutes' => \App\Http\Middleware\DeconnecterApresInactivite::MINUTES_SITAEL,
+            'adresse' => route('login'),
+            'connecte' => auth()->check(),
+        ])
     </body>
 </html>

@@ -22,7 +22,9 @@ class TeamFactory extends Factory
 
         return [
             'name' => $name,
-            'slug' => Str::slug($name),
+            // Suffixe au hasard : deux noms différents (« Sauvage SAS », « Sauvage S.A.S. ») donnaient parfois
+            // la même adresse et faisaient échouer un test au hasard.
+            'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
             'is_personal' => false,
         ];
     }

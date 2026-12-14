@@ -3,7 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\AvatarInitiales;
-use App\Http\Middleware\DeconnecterBackOfficeInactif;
+use App\Http\Middleware\DeconnecterApresInactivite;
 use Illuminate\Support\Facades\Auth;
 use App\Filament\Pages\Dashboard;
 use Filament\Actions\Action;
@@ -59,7 +59,11 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.filemtime(public_path('css/admin.css')).'">')
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): string => view('filament.sidebar-utilisateur')->render())
             // Après 10 minutes sans clic ni frappe, la page part d'elle-même vers la connexion
-            ->renderHook('panels::body.end', fn (): string => Auth::check() ? view('filament.deconnexion-inactivite')->render() : '')
+            ->renderHook('panels::body.end', fn (): string => Auth::check() ? view('partials.deconnexion-inactivite', [
+                'minutes' => DeconnecterApresInactivite::MINUTES_BACK_OFFICE,
+                'adresse' => url('/admin/login'),
+                'connecte' => true,
+            ])->render() : '')
             // La cloche des notifications, en haut à droite
             ->databaseNotifications()
             // Le menu du rond en haut à droite : « Mon compte » ouvre la page du back-office, pas Sitael
@@ -80,7 +84,7 @@ class AdminPanelProvider extends PanelProvider
                 StartSession::class,
                 AuthenticateSession::class,
                 // Déconnexion après 10 minutes sans activité (les pages passent par ici)
-                DeconnecterBackOfficeInactif::class,
+                DeconnecterApresInactivite::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,

@@ -101,6 +101,9 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
             }
 
+            // « Se souvenir de moi » est retiré (décision du 14/12/2026) : jamais de cookie de reconnexion
+            $request->merge(['remember' => false]);
+
             if ($user->estDesactive()) {
                 throw ValidationException::withMessages([
                     Fortify::username() => 'Ce compte est désactivé. Contactez dpo.bj pour en savoir plus.',
