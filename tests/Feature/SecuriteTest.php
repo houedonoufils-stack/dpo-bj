@@ -185,3 +185,27 @@ test("la pastille de profil du back-office est dessinée sur place, sans envoyer
         ->assertOk()
         ->assertDontSee('ui-avatars.com');
 });
+
+// ---------- Les consignes s'appliquent aussi aux pages de refus et aux pages connectées ----------
+
+test("la page « mot de passe du site de test » porte aussi les consignes, sans la version de PHP", function () {
+    config(['recette.active' => true, 'recette.utilisateur' => 'boss', 'recette.mot_de_passe' => 'secret-de-test']);
+
+    $this->get('/tarifs')
+        ->assertStatus(401)
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertHeaderMissing('X-Powered-By');
+});
+
+test("une page vue par une personne connectée n'est jamais gardée en cache", function () {
+    $user = User::factory()->create();
+
+    $reponse = $this->actingAs($user)->get(route('profile.edit'));
+
+    expect($reponse->headers->get('Cache-Control'))->toContain('no-store');
+});
+
+test("une page publique peut rester en cache normal (pas de no-store)", function () {
+    expect($this->get('/tarifs')->headers->get('Cache-Control'))->not->toContain('no-store');
+});

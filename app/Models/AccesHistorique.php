@@ -29,4 +29,4 @@ class AccesHistorique extends Model
     {
         return $this->belongsTo(User::class, 'modifie_par');
     }
-}
+} 

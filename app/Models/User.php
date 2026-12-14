@@ -135,7 +135,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
 
         return $utilisateur instanceof self && $utilisateur->aAcces($acces);
     }
-
+ 
     /** La personne connectée est-elle l'administrateur principal ? */
     public static function connecteEstAdminPrincipal(): bool
     {

@@ -82,4 +82,4 @@ class DemandesContactTable
             ->emptyStateHeading('Aucune demande à afficher')
             ->emptyStateDescription('Avec le filtre par défaut, seules les demandes nouvelles ou en cours sont affichées.');
     }
-}
+} 

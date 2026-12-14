@@ -91,7 +91,7 @@ class PaiementsTable
                     ->description(fn (Paiement $record) => $record->estEnAttente() && $record->created_at->lt(now()->subHours(Reglages::get('alertes.paiement_bloque_heures')))
                         ? 'depuis '.$record->created_at->diffForHumans(null, true)
                         : null),
-
+ 
                 TextColumn::make('fedapay_id')
                     ->label('Référence FedaPay')
                     ->searchable()

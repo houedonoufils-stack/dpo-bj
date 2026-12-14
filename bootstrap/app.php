@@ -24,12 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->prepend(\App\Http\Middleware\ProtegerRecette::class);
         $middleware->prepend(\App\Http\Middleware\ForcerHttps::class);
+        // Consignes de sécurité au navigateur, sur TOUTES les réponses, y compris la page
+        // « mot de passe du site de test » (401) et la redirection vers https : placé en premier
+        $middleware->prepend(EnTetesSecurite::class);
         $middleware->validateCsrfTokens(except: [
             'webhooks/fedapay',
         ]);
 
-        // Consignes de sécurité au navigateur, sur toutes les pages (site, Sitael, back-office)
-        $middleware->append(EnTetesSecurite::class);
         // Journal de sécurité : les pages refusées (403, 419, 429), sur toute la plateforme
         $middleware->append(NoterRefus::class);
 

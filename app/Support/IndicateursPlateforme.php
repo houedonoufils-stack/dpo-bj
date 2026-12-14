@@ -94,7 +94,7 @@ class IndicateursPlateforme
             'essais_bientot_finis' => (clone $essais)->where('essai_jusqu_au', '<=', $maintenant->copy()->addDays(Reglages::get('alertes.essai_relance_jours')))->count(),
             // Nombre seulement, pour la ligne prioritaire du support (cahier 4.4)
             'violations_en_cours' => Violation::query()->whereNull('cloturee_le')->count(),
-        ];
+        ]; 
     }
 
     /** Les organisations en essai (pas l'espace personnel), sans abonnement payé en cours. */

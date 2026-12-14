@@ -44,6 +44,12 @@ class EnTetesSecurite
             $entetes->set('Content-Security-Policy', $this->politique());
         }
 
+        // Page d'une personne connectée (Sitael, back-office) : aucun cache (CDN, navigateur partagé)
+        // ne doit en garder une copie
+        if ($request->user() !== null) {
+            $entetes->set('Cache-Control', 'no-store, private');
+        }
+
         // HTTPS obligatoire pendant 1 an, seulement en production et si la page est déjà en https
         if (app()->environment('production') && $request->secure()) {
             $entetes->set('Strict-Transport-Security', 'max-age=31536000');

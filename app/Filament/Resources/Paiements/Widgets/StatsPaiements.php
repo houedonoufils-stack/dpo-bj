@@ -50,5 +50,5 @@ class StatsPaiements extends StatsOverviewWidget
                 ->description($bloques > 0 ? 'Cliquez sur « Vérifier » dans le tableau' : 'Aucun paiement bloqué')
                 ->color($bloques > 0 ? 'warning' : 'gray'),
         ];
-    }
+    } 
 }

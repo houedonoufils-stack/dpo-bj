@@ -16,4 +16,4 @@ class ReglageHistorique extends Model
     {
         return $this->belongsTo(User::class, 'modifie_par');
     }
-}
+} 

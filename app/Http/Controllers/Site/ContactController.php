@@ -81,4 +81,4 @@ class ContactController extends Controller
         // Après un envoi réussi, on redirige : un rafraîchissement de la page ne renverra pas le formulaire
         return redirect()->route('site.contact')->with('succes', $merci);
     }
-}
+} 

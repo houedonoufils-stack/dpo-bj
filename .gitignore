@@ -51,3 +51,12 @@ yarn-error.log
 /public/fonts/filament
 /public/js/filament
 /public/css/filament
+
+# Sécurité : aucune copie du .env (sauvegardes de nano, copies…) ne doit partir sur GitHub
+.env*
+!.env.example
+*.save
+*.save.*
+*.sql
+*.sql.gz
+*.zip

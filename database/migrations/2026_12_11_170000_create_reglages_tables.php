@@ -15,7 +15,7 @@ return new class extends Migration
             $table->text('valeur')->nullable();
             $table->foreignId('modifie_par')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-        });
+        }); 
 
         // L'historique : qui a changé quoi, quand, avant → après. Jamais modifié.
         Schema::create('reglages_historique', function (Blueprint $table) {

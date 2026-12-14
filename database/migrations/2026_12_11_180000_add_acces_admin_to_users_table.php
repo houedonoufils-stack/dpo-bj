@@ -50,4 +50,4 @@ return new class extends Migration
             $table->dropColumn(['admin_principal', 'acces_admin']);
         });
     }
-};
+}; 
