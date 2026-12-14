@@ -34,7 +34,7 @@ class EnTetesSecurite
         $entetes->set('X-Content-Type-Options', 'nosniff');
         $entetes->set('X-Frame-Options', 'DENY');
         $entetes->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $entetes->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=(), interest-cohort=()');
+        $entetes->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=()');
         $entetes->set('Cross-Origin-Opener-Policy', 'same-origin');
         $entetes->remove('X-Powered-By');
         header_remove('X-Powered-By');
