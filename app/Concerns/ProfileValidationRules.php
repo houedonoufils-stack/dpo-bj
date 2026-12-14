@@ -42,7 +42,7 @@ trait ProfileValidationRules
         return [
             'required',
             'string',
-            'email',
+            'email:rfc,filter', // refuse « a@b » et « cossi@@@gmail.com »
             'max:255',
             $userId === null
                 ? Rule::unique(User::class)

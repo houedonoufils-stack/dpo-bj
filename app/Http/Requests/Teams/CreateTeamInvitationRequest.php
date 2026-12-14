@@ -24,7 +24,7 @@ class CreateTeamInvitationRequest extends FormRequest
         abort_if(! $team instanceof Team, 404);
 
         return [
-            'email' => ['required', 'string', 'email', 'max:255', new UniqueTeamInvitation($team)],
+            'email' => ['required', 'string', 'email:rfc,filter', 'max:255', new UniqueTeamInvitation($team)],
             'role' => ['required', 'string', Rule::enum(TeamRole::class)],
             'role_conformite' => ['nullable', 'string', Rule::enum(RoleConformite::class)],
         ];

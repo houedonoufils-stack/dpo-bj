@@ -43,7 +43,7 @@ class ContactController extends Controller
         $valides = $request->validate([
             'nom' => ['required', 'string', 'max:150'],
             'organisation' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:190'],
+            'email' => ['required', 'email:rfc,filter', 'max:190'],
             // Numéro béninois : 10 chiffres commençant par 01, avec ou sans +229 (section 5)
             'telephone' => ['nullable', 'regex:/^(\+229)?01\d{8}$/'],
             'objet' => ['required', Rule::in(array_keys(DemandeContact::OBJETS))],
@@ -81,4 +81,4 @@ class ContactController extends Controller
         // Après un envoi réussi, on redirige : un rafraîchissement de la page ne renverra pas le formulaire
         return redirect()->route('site.contact')->with('succes', $merci);
     }
-} 
+}

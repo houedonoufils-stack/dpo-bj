@@ -38,6 +38,12 @@ export default function Register({ passwordRules, teamInvitation, offre }: Props
                         {/* Code de l'invitation, envoyé avec le formulaire (CreateNewUser) */}
                         {teamInvitation && <input type="hidden" name="invitation" value={teamInvitation.code} />}
 
+                        {/* Champ piège contre les robots : invisible, une personne ne le remplit jamais (CreateNewUser) */}
+                        <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                            <label htmlFor="site_web">Ne pas remplir ce champ</label>
+                            <input id="site_web" name="site_web" type="text" tabIndex={-1} autoComplete="off" />
+                        </div>
+
                         {teamInvitation && (
                             <TeamInvitationAlert
                                 invitation={teamInvitation}

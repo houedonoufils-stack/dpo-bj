@@ -13,6 +13,8 @@ enum EvenementSecurite: string
 
     // Protections déclenchées
     case LimiteAtteinte = 'limite_atteinte';
+    case RobotBloque = 'robot_bloque';
+    case InscriptionAdresseExistante = 'inscription_adresse_existante';
     case AccesRefuse = 'acces_refuse';
     case FormulaireExpire = 'formulaire_expire';
 
@@ -45,6 +47,8 @@ enum EvenementSecurite: string
             self::DeuxFacteursEchec => 'Code de double authentification faux',
             self::CodeSecoursUtilise => 'Code de secours utilisé',
             self::LimiteAtteinte => 'Trop de tentatives (bloqué)',
+            self::RobotBloque => 'Robot bloqué (champ piège rempli)',
+            self::InscriptionAdresseExistante => 'Inscription tentée avec une adresse déjà inscrite',
             self::AccesRefuse => 'Accès refusé (403)',
             self::FormulaireExpire => 'Formulaire expiré ou falsifié (419)',
             self::MotDePasseModifie => 'Mot de passe modifié',
@@ -73,7 +77,7 @@ enum EvenementSecurite: string
             self::ExportRegistre => 'info',
 
             self::ConnexionEchouee, self::DeuxFacteursEchec, self::CodeSecoursUtilise,
-            self::AccesRefuse, self::MotDePasseModifie, self::EmailModifie,
+            self::AccesRefuse, self::MotDePasseModifie, self::RobotBloque, self::InscriptionAdresseExistante, self::EmailModifie,
             self::CompteDesactive, self::CompteReactive, self::ReglagesModifies,
             self::ExportComptable => 'attention',
 
