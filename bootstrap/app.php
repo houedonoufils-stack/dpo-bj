@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\DeconnecterCompteDesactive;
 use App\Http\Middleware\EnTetesSecurite;
 use App\Http\Middleware\LimiterFormulairesSensibles;
+use App\Http\Middleware\DeconnecterBackOfficeInactif;
 use App\Http\Middleware\NoterRefus;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -45,6 +46,8 @@ return Application::configure(basePath: dirname(__DIR__))
             BloquerBackOfficeDansSitael::class,
             // Limite les essais : inscription, mot de passe oublié, nouveau mot de passe
             LimiterFormulairesSensibles::class,
+            // Back-office : déconnexion après 10 min sans activité (les clics passent par ici)
+            DeconnecterBackOfficeInactif::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

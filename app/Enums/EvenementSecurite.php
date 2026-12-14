@@ -19,6 +19,7 @@ enum EvenementSecurite: string
     // Le compte
     case MotDePasseModifie = 'mot_de_passe_modifie';
     case EmailModifie = 'email_modifie';
+    case DeconnexionInactivite = 'deconnexion_inactivite';
     case DeuxFacteursActivee = 'deux_facteurs_activee';
     case DeuxFacteursDesactivee = 'deux_facteurs_desactivee';
     case CompteDesactive = 'compte_desactive';
@@ -48,6 +49,7 @@ enum EvenementSecurite: string
             self::FormulaireExpire => 'Formulaire expiré ou falsifié (419)',
             self::MotDePasseModifie => 'Mot de passe modifié',
             self::EmailModifie => 'Adresse e-mail modifiée',
+            self::DeconnexionInactivite => 'Déconnecté après inactivité',
             self::DeuxFacteursActivee => 'Double authentification activée',
             self::DeuxFacteursDesactivee => 'Double authentification désactivée',
             self::CompteDesactive => 'Compte désactivé',
@@ -67,7 +69,7 @@ enum EvenementSecurite: string
     public function niveau(): string
     {
         return match ($this) {
-            self::ConnexionReussie, self::FormulaireExpire, self::DeuxFacteursActivee,
+            self::ConnexionReussie, self::FormulaireExpire, self::DeuxFacteursActivee, self::DeconnexionInactivite,
             self::ExportRegistre => 'info',
 
             self::ConnexionEchouee, self::DeuxFacteursEchec, self::CodeSecoursUtilise,
