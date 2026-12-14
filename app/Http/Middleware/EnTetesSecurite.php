@@ -39,8 +39,10 @@ class EnTetesSecurite
         $entetes->remove('X-Powered-By');
         header_remove('X-Powered-By');
 
-        // Pendant « npm run dev », les fichiers viennent du serveur Vite (localhost:5173) : pas de CSP.
-        if (! Vite::isRunningHot()) {
+        // Pendant « npm run dev » sur le PC, les fichiers viennent du serveur Vite (localhost:5173) : pas de CSP.
+        // Seulement en local : dans les tests et en ligne, la CSP s'applique toujours, même si un fichier
+        // public/hot traîne par erreur.
+        if (! (app()->environment('local') && Vite::isRunningHot())) {
             $entetes->set('Content-Security-Policy', $this->politique());
         }
 
