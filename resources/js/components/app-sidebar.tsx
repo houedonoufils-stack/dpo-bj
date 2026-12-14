@@ -1,5 +1,6 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
+import { useEffect } from 'react';
 import {
     Award,
     BookOpen,
@@ -33,6 +34,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 
@@ -67,6 +69,11 @@ function Bientot() {
 
 export function AppSidebar() {
     const page = usePage();
+    const { setOpenMobile } = useSidebar();
+
+    // Sur téléphone, le menu s'ouvre par-dessus la page : on le referme à chaque changement de page
+    // (Inertia change la page sans la recharger, donc le menu restait ouvert).
+    useEffect(() => router.on('navigate', () => setOpenMobile(false)), [setOpenMobile]);
     const equipe = page.props.currentTeam;
     const menu = (page.props as { menuOrganisation?: LienMenu[] }).menuOrganisation ?? [];
 
