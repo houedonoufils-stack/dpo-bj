@@ -10,6 +10,8 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Models\User;
+use App\Observers\ObservateurSecuriteCompte;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Journal de sécurité : chaque changement sensible d'un compte est noté (mot de passe, 2FA, accès…)
+        User::observe(ObservateurSecuriteCompte::class);
+
                 // En production, tous les liens générés par Laravel (pages, e-mails) commencent par https://
             if ($this->app->environment('production'))  {
             URL::forceScheme('https');

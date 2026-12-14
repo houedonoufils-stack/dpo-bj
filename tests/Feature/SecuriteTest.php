@@ -170,3 +170,18 @@ test('une injection SQL dans le formulaire de contact est enregistrée comme du 
     $this->assertDatabaseHas('demande_contacts', ['nom' => $texte]);
     expect(\Illuminate\Support\Facades\Schema::hasTable('users'))->toBeTrue();
 });
+
+// ---------- Aucune donnée envoyée à un site extérieur ----------
+
+test("la pastille de profil du back-office est dessinée sur place, sans envoyer le nom ailleurs", function () {
+    $admin = User::factory()->create(['name' => 'Awa Test']);
+    $admin->forceFill(['role_plateforme' => 'admin', 'admin_principal' => true])->save();
+
+    $image = (new \App\Filament\AvatarInitiales)->get($admin);
+    expect($image)->toStartWith('data:image/svg+xml;base64,')
+        ->and(base64_decode(substr($image, strlen('data:image/svg+xml;base64,'))))->toContain('>AT<');
+
+    $this->actingAs($admin->fresh())->get('/admin')
+        ->assertOk()
+        ->assertDontSee('ui-avatars.com');
+});

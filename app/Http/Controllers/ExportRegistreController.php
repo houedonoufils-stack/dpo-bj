@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EvenementSecurite;
+use App\Support\JournalSecurite;
 use App\Models\Team;
 use App\Support\ExportRegistre;
 use Dompdf\Dompdf;
@@ -24,6 +26,8 @@ class ExportRegistreController extends Controller
     public function pdf(Request $request, Team $current_team): Response
     {
         $this->autoriser($request, $current_team);
+
+        JournalSecurite::noter(EvenementSecurite::ExportRegistre, details: ['organisation' => $current_team->id, 'format' => 'pdf']);
 
         $lignes = ExportRegistre::lignes($current_team);
 
@@ -57,6 +61,8 @@ class ExportRegistreController extends Controller
     public function excel(Request $request, Team $current_team): StreamedResponse
     {
         $this->autoriser($request, $current_team);
+
+        JournalSecurite::noter(EvenementSecurite::ExportRegistre, details: ['organisation' => $current_team->id, 'format' => 'excel']);
 
         $lignes = ExportRegistre::lignes($current_team);
         $colonnes = ExportRegistre::COLONNES;

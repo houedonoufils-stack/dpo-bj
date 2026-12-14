@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\EvenementSecurite;
+use App\Support\JournalSecurite;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -44,6 +46,8 @@ class LimiterFormulairesSensibles
 
             if (RateLimiter::tooManyAttempts($cle, $essais)) {
                 $minutesRestantes = max(1, (int) ceil(RateLimiter::availableIn($cle) / 60));
+
+                JournalSecurite::noter(EvenementSecurite::LimiteAtteinte, details: ['route' => $route, 'par' => $par]);
 
                 throw ValidationException::withMessages([
                     $champ => "Trop de tentatives. Réessayez dans {$minutesRestantes} minute".($minutesRestantes > 1 ? 's' : '').'.',

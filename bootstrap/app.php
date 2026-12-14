@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Http\Middleware\DeconnecterCompteDesactive;
 use App\Http\Middleware\EnTetesSecurite;
 use App\Http\Middleware\LimiterFormulairesSensibles;
+use App\Http\Middleware\NoterRefus;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -29,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Consignes de sécurité au navigateur, sur toutes les pages (site, Sitael, back-office)
         $middleware->append(EnTetesSecurite::class);
+        // Journal de sécurité : les pages refusées (403, 419, 429), sur toute la plateforme
+        $middleware->append(NoterRefus::class);
 
         $middleware->web(append: [
             HandleAppearance::class,

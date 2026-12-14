@@ -14,6 +14,7 @@ enum AccesAdmin: string
     case ComptesVoir = 'comptes_voir';
     case ComptesGerer = 'comptes_gerer';
     case Reglages = 'reglages';
+    case JournalSecurite = 'journal_securite';
 
     public function label(): string
     {
@@ -27,6 +28,7 @@ enum AccesAdmin: string
             self::ComptesVoir => 'Comptes (voir)',
             self::ComptesGerer => 'Comptes (désactiver, réactiver, supprimer)',
             self::Reglages => 'Réglages',
+            self::JournalSecurite => 'Journal de sécurité',
         };
     }
 
@@ -43,6 +45,7 @@ enum AccesAdmin: string
             self::ComptesVoir => 'Comptes (voir)',
             self::ComptesGerer => 'Comptes (gérer)',
             self::Reglages => 'Réglages',
+            self::JournalSecurite => 'Sécurité',
         };
     }
 
@@ -58,6 +61,7 @@ enum AccesAdmin: string
             self::ComptesVoir => 'Liste et fiches des comptes',
             self::ComptesGerer => 'Exige aussi « Comptes (voir) »',
             self::Reglages => 'Objectifs, seuils, adresse des demandes',
+            self::JournalSecurite => 'Connexions, blocages, actions sensibles (lecture seule)',
         };
     }
 

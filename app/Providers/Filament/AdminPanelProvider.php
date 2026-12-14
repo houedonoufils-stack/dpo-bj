@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarInitiales;
 use App\Filament\Pages\Dashboard;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -41,6 +42,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo-dpo.png'))
             ->brandLogoHeight('2.75rem')
             ->favicon(asset('images/logo-dpo.png'))
+            // Pastille de profil dessinée sur place : le nom n'est jamais envoyé à un site extérieur
+            ->defaultAvatarProvider(AvatarInitiales::class)
             ->colors([
                 'primary' => Color::Sky,
                 'gray' => Color::Slate,

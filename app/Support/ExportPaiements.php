@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\EvenementSecurite;
 use App\Enums\StatutPaiement;
 use App\Filament\Resources\Paiements\Tables\PaiementsTable;
 use App\Models\Paiement;
@@ -28,6 +29,12 @@ class ExportPaiements
     /** Télécharge le fichier, puis l'efface du serveur. */
     public static function telecharger(CarbonInterface $du, CarbonInterface $au, bool $payesSeulement = true): BinaryFileResponse
     {
+        JournalSecurite::noter(EvenementSecurite::ExportComptable, details: [
+            'du' => $du->format('Y-m-d'),
+            'au' => $au->format('Y-m-d'),
+            'payes_seulement' => $payesSeulement,
+        ]);
+
         $chemin = tempnam(sys_get_temp_dir(), 'paiements_');
         self::ecrire($chemin, self::lignes($du, $au, $payesSeulement));
 

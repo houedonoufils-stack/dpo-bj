@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\EvenementSecurite;
 use App\Models\Reglage;
 use App\Models\ReglageHistorique;
 use App\Models\User;
@@ -148,6 +149,13 @@ class Reglages
 
         Cache::forget(self::CACHE);
 
+        if ($changements > 0) {
+            // Le nom des réglages seulement, jamais leurs valeurs
+            JournalSecurite::noter(EvenementSecurite::ReglagesModifies, details: [
+                'reglages' => array_keys($valeurs),
+            ], auteurId: $par->id);
+        }
+
         return $changements;
     }
 
@@ -171,6 +179,10 @@ class Reglages
         });
 
         Cache::forget(self::CACHE);
+
+        if ($changements > 0) {
+            JournalSecurite::noter(EvenementSecurite::ReglagesModifies, details: ['remis_par_defaut' => $changements], auteurId: $par->id);
+        }
 
         return $changements;
     }
