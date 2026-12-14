@@ -10,6 +10,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use App\Http\Middleware\DeconnecterCompteDesactive;
+use App\Http\Middleware\EnTetesSecurite;
+use App\Http\Middleware\LimiterFormulairesSensibles;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,19 +27,21 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/fedapay',
         ]);
 
+        // Consignes de sécurité au navigateur, sur toutes les pages (site, Sitael, back-office)
+        $middleware->append(EnTetesSecurite::class);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SetTeamUrlDefaults::class,
-            
-                       SetTeamUrlDefaults::class,
             // Un compte désactivé est déconnecté à sa prochaine page
             DeconnecterCompteDesactive::class,
             // Une adresse = un seul compte : un compte du back-office est renvoyé vers /admin
             BloquerBackOfficeDansSitael::class,
+            // Limite les essais : inscription, mot de passe oublié, nouveau mot de passe
+            LimiterFormulairesSensibles::class,
         ]);
-        
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,6 +1,6 @@
-# dpo.bj / Sitael : mise à jour du 11/12/2026
+# dpo.bj / Sitael : mise à jour du 11/12/2026 (soir)
 
-> À ajouter à la suite de `PROJET-DPO-BJ.md`. Remplace la mise à jour du 09/12/2026.
+> À ajouter à la suite de `PROJET-DPO-BJ.md`. Remplace les mises à jour précédentes (09/12 et 11/12 matin).
 > Rien de ce fichier ne contient de mot de passe, de clé ou d'adresse IP. Ne jamais en ajouter.
 
 ---
@@ -9,8 +9,9 @@
 
 - **Les 6 fonctionnalités de la page Tarifs sont terminées, testées et déployées.**
 - **Le paiement des abonnements avec FedaPay est terminé** (en sandbox, mode test), webhook vérifié en ligne.
-- **Le back-office de l'admin** a son tableau de bord global, et les pages Organisations, Paiements et Demandes de contact.
-- **491 tests passent** (`php artisan test`).
+- **Le back-office de l'admin** a son tableau de bord global, et les pages Organisations, Paiements, Demandes de contact, Comptes, Réglages et Accès des administrateurs.
+- **Une adresse = un seul compte** : les comptes du back-office (admin, formateurs) sont séparés de Sitael, avec leur propre connexion et leur double authentification.
+- **549 tests passent** (`php artisan test`).
 - Le **site de test** reste en mode recette (mot de passe d'accès) jusqu'au feu vert du boss.
 - FedaPay reste en **sandbox** jusqu'à l'accord du boss.
 
@@ -174,6 +175,40 @@ Couleurs et disposition : les mêmes que Sitael (bleu ciel, cartes blanches arro
 - Le suivi (`statut`, `traitee_le`, `traitee_par`, `prospection_retiree_le`) **n'est pas remplissable** par le formulaire public.
 - Pas de bouton « Supprimer » : la suppression est automatique après 3 ans.
 
+**Paramètres › Comptes** (tous les comptes de la plateforme)
+- 4 chiffres : comptes clients (dont e-mails non confirmés), équipe dpo.bj (admins et formateurs), connectés ces 30 jours, comptes désactivés.
+- Liste : personne et e-mail, type (Client, Formateur, Administrateur), nombre d'organisations, inscription, **dernière connexion** (date seulement, ni IP ni appareil), état (Actif, Désactivé, E-mail non confirmé, « · 2FA » si la double authentification est active). Filtres type et état.
+- Fiche : informations du compte, désactivation éventuelle (quand, par qui, motif), organisations (**noms et rôles seulement**).
+- **Désactiver** (motif obligatoire) : plus de connexion, sessions ouvertes fermées, « se souvenir de moi » annulé. **Rien n'est effacé.** **Réactiver** remet la connexion.
+- **Supprimer** : seulement un compte « vide » (aucune organisation, aucun paiement, pas de l'équipe dpo.bj), en retapant l'e-mail. Sinon le bouton est grisé avec la raison.
+- Jamais sur **son propre compte**, ni sur l'**administrateur principal**, ni sur le dernier administrateur actif.
+- **Ajouter un administrateur** (administrateur principal seulement) : nom et e-mail, la personne reçoit un lien pour choisir son mot de passe.
+
+**Paramètres › Accès des administrateurs** (administrateur principal seulement)
+- **Un seul administrateur principal** (décision du 11/12/2026). Il a **tous les accès, toujours**.
+- Les **co-administrateurs** n'ont que les accès cochés parmi 9 : Tableau de bord, Organisations, Paiements, Export comptable, Académie, Demandes de contact, Comptes (voir), Comptes (gérer), Réglages.
+- Accès de départ d'un nouveau co-administrateur : **Tableau de bord, Organisations, Demandes de contact**.
+- « Comptes (gérer) » ajoute tout seul « Comptes (voir) ».
+- Accès retiré : le lien disparaît du menu et l'adresse directe donne **403**.
+- **Nommer principal** : transmet le rôle à un autre administrateur actif. L'ancien principal devient co-administrateur avec tous les accès.
+- **Historique** de chaque changement (qui, quand, + ajouts, − retraits).
+- Code : `App\Enums\AccesAdmin`, `User::connecteA(AccesAdmin::…)`, `App\Support\AccesAdministrateurs`.
+
+**Paramètres › Réglages** (changer sans toucher au code)
+- **Objectifs du tableau de bord** (6), **seuils d'alerte** (demande de contact sans réponse : 2 jours ; essais à relancer : 3 jours ; paiement bloqué : 1 heure) et **adresse qui reçoit les nouvelles demandes de contact**.
+- Chaque champ affiche sa valeur par défaut et ses limites ; bouton « Remettre les valeurs par défaut » ; **historique** (avant → après, qui, quand).
+- Tant qu'un réglage n'est pas changé, le code utilise la valeur par défaut (`config/objectifs.php`, `.env`).
+- **Jamais dans les Réglages** : clés FedaPay, mode recette, mots de passe (restent dans le `.env`), prix et durée de l'essai (page Tarifs, reçus), durées de conservation et délais de l'APDP (règles légales).
+- Code : `App\Support\Reglages::get('…')`.
+
+### 2.13 Séparation des comptes et double authentification (nouveau)
+- **Une adresse e-mail = un seul compte sur la plateforme.**
+- Les comptes de l'**équipe dpo.bj** (admin, formateurs) se connectent **uniquement** sur `/admin/login`. Sur la connexion de Sitael, ils sont refusés avec le message « compte du back-office » (seulement après un bon mot de passe : on ne révèle rien à un inconnu).
+- Un compte du back-office connecté qui ouvre une page de Sitael est renvoyé vers `/admin`. Le site public reste visible.
+- Les nouveaux formateurs n'ont plus d'espace dans Sitael.
+- **« Mon compte » du back-office** : nom, e-mail, mot de passe et **double authentification par application** (Google Authenticator…), avec codes de secours. À activer sur chaque compte admin.
+- Un compte **désactivé** est refusé partout et déconnecté à sa page suivante.
+
 ---
 
 ## 3. Hébergement et serveur
@@ -216,18 +251,24 @@ Couleurs et disposition : les mêmes que Sitael (bleu ciel, cartes blanches arro
 - Les champs sensibles (`role_plateforme`, `email_verified_at`, le suivi des paiements et des demandes) ne sont **jamais** dans `$fillable` : on utilise `forceFill`.
 
 **Back-office (Filament)**
-- Chaque ressource réservée à l'admin a **`$shouldSkipAuthorization = true`** et `canAccess()` = `User::connecteEstAdmin()`. Sans cela, Filament applique les Policies des clients → 403.
+- Chaque ressource réservée à l'admin a **`$shouldSkipAuthorization = true`** et `canAccess()` = **`User::connecteA(AccesAdmin::…)`** (l'accès de la page). Sans `$shouldSkipAuthorization`, Filament applique les Policies des clients → 403.
+- Une nouvelle page du back-office = **un accès** dans `AccesAdmin` (ou un accès existant), sinon les co-administrateurs ne la verront jamais.
+- Les blocs (widgets) placés dans `app/Filament/Widgets` apparaissent **tous** sur le tableau de bord. Un bloc propre à une page va dans `app/Filament/Pages/Widgets`.
+- Les vues des pages Filament vont dans **`resources/views/filament/pages/`** (pas dans `widgets/`).
 - Pas de **recherche globale** sur les données des personnes (pas de `$recordTitleAttribute`).
 - Le style se fait dans **`public/css/admin.css`** (pas de thème Tailwind à compiler).
 
 **Tests**
-- Chaque fichier de tests a ses **propres fonctions d'aide**, avec un préfixe (`pf…`, `ob…`, `bp…`, `dc…`). Celles d'un autre fichier ne sont pas chargées avec `--filter`.
+- Chaque fichier de tests a ses **propres fonctions d'aide**, avec un préfixe (`pf…`, `ob…`, `bp…`, `dc…`, `cp…`, `rg…`, `aa…`, `ap…`). Celles d'un autre fichier ne sont pas chargées avec `--filter`.
+- Un admin de test se crée avec `forceFill(['role_plateforme' => 'admin', 'admin_principal' => true])`. Sans `admin_principal`, c'est un co-administrateur **sans aucun accès**.
 - **Après une nouvelle migration, lancer `php artisan migrate` aussi en local.** Les tests utilisent leur propre base, ils ne le font pas pour toi.
 
 **Sur le PC (Windows, PowerShell)**
 - `grep` n'existe pas : utiliser **`Select-String -Path fichier -Pattern "texte"`**.
 - Afficher un fichier : `Get-Content fichier` (ou `-TotalCount 80` pour le début).
 - **`php artisan optimize` : jamais sur le PC** (`php artisan optimize:clear` si besoin).
+- Le serveur local s'arrête quand on ferme la fenêtre : le relancer avec `php artisan serve` (laisser la fenêtre ouverte). Si PostgreSQL est arrêté : Services → postgresql → Démarrer.
+- **Envoyer le code en zip** (sans secret ni base) : vérifier `bootstrap\cache\config.php` absent et aucune clé `sk_…` dans le code, puis copier avec `robocopy` en excluant `vendor node_modules storage .git public cache` et `.env* *.sqlite *.pdf *.xlsx *.log`, et zipper la copie **hors du projet**. `database\database.sqlite` ne part **jamais**.
 
 **Sur le serveur**
 - Après chaque déploiement :
@@ -302,10 +343,20 @@ Couleurs et disposition : les mêmes que Sitael (bleu ciel, cartes blanches arro
 35. **Accès du support aux comptes clients** : aujourd'hui l'admin ne voit que des chiffres. Le support a-t-il besoin, un jour, d'entrer dans un compte client (avec l'accord du client) ?
 36. **Demande d'effacement avant 3 ans** : si une personne qui a écrit par le formulaire de contact demande la suppression de sa demande, comment fait-on ? (Aujourd'hui pas de bouton « Supprimer ».)
 37. **Bouton « Retirer la prospection »** dans le back-office (quand la personne retire son accord) : d'accord ?
+38. **Suppression d'un compte client et de ses données** (droit à l'effacement) : qui la fait, et que garde-t-on ? Les reçus de paiement doivent probablement être conservés pour la comptabilité. Aujourd'hui, le back-office ne supprime qu'un compte « vide » ; un client peut supprimer son propre compte dans Sitael.
+
+### Décisions prises (11/12/2026)
+- **Une adresse = un seul compte** : l'équipe dpo.bj (admin et formateurs) n'utilise jamais Sitael avec la même adresse.
+- **Un seul administrateur principal**, qui peut transmettre ce rôle.
+- **Accès de départ d'un co-administrateur** : Tableau de bord, Organisations, Demandes de contact (les règles du prototype sont gardées pour le moment).
+- La page **Réglages** reste telle que dans le prototype.
 
 ---
 
 ## 6. Ce qui reste à faire
+
+**Back-office, Paramètres**
+- ✅ Comptes, ✅ Réglages, ✅ Accès des administrateurs, ✅ séparation des comptes et double authentification.
 
 **Back-office, étape 2 : Support**
 - ✅ Demandes de contact.
@@ -324,4 +375,5 @@ Couleurs et disposition : les mêmes que Sitael (bleu ciel, cartes blanches arro
 - **Tests ensemble dans le navigateur** de chaque fonctionnalité (c'est toi qui saisis les mots de passe).
 - **Matomo** : en attente.
 - **FedaPay live** : en attente du compte Business et de l'accord du boss.
+- **Activer la double authentification** sur chaque compte administrateur, et prévenir les formateurs qu'ils se connectent sur `dpo.bj/admin`.
 - Petit correctif possible : rendre le `slug` de `TeamFactory` unique (un test, `VersionsFicheTest`, échoue très rarement à cause d'un doublon ; aucun effet en production).

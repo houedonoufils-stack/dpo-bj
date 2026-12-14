@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\RegisterResponse;
+use App\Http\Responses\ReponseLienMotDePasse;
 use App\Http\Responses\TwoFactorLoginResponse;
 use App\Http\Responses\VerifyEmailResponse;
 use App\Models\TeamInvitation;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
@@ -38,6 +40,9 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->singleton(RegisterResponseContract::class, RegisterResponse::class);
         $this->app->singleton(TwoFactorLoginResponseContract::class, TwoFactorLoginResponse::class);
         $this->app->singleton(VerifyEmailResponseContract::class, VerifyEmailResponse::class);
+
+        // « Mot de passe oublié » : même message que l'adresse ait un compte ou non (sécurité)
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, ReponseLienMotDePasse::class);
 
         // Après la déconnexion de Sitael, on revient sur le site public (page Blade, hors Inertia).
         // Inertia::location() force un vrai rechargement, au lieu d'afficher le site dans une fenêtre.
@@ -163,7 +168,16 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                // 5 essais par minute pour une même adresse depuis une même IP
+                Limit::perMinute(5)->by($throttleKey),
+                // 20 essais par minute depuis une même IP, toutes adresses confondues
+                // (un robot qui essaie le même mot de passe sur beaucoup d'adresses)
+                Limit::perMinute(20)->by('ip|'.$request->ip()),
+                // 50 essais par heure sur une même adresse, toutes IP confondues
+                // (un robot qui change d'IP pour deviner le mot de passe d'un seul compte)
+                Limit::perHour(50)->by('compte|'.Str::lower((string) $request->input(Fortify::username()))),
+            ];
         });
 
     }
