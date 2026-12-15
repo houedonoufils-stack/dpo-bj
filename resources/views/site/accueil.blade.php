@@ -2,6 +2,13 @@
 
 @section('title', 'Conformité au Livre V du Code du numérique')
 
+@push('head')
+    {{-- La 1re photo du diaporama est chargée tout de suite (meilleure note Performance) --}}
+    <link rel="preload" as="image" fetchpriority="high"
+          imagesrcset="{{ asset('images/accueil/diapo-1-700.webp') }} 700w, {{ asset('images/accueil/diapo-1.webp') }} 1200w"
+          imagesizes="(max-width: 900px) 92vw, 580px">
+@endpush
+
 @section('content')
 
     {{-- 1. Accroche : texte court + diaporama de 5 photos (bleu ciel avec quadrillage) --}}
@@ -34,7 +41,7 @@
                              srcset="{{ asset('images/accueil/'.$photo.'-700.webp') }} 700w, {{ asset('images/accueil/'.$photo.'.webp') }} 1200w"
                              sizes="(max-width: 900px) 92vw, 580px"
                              width="1200" height="960" alt=""
-                             @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                             @if ($loop->first) fetchpriority="high" @else loading="lazy" fetchpriority="low" decoding="async" @endif>
                     @endforeach
                     <div class="points" aria-hidden="true">
                         @foreach ($diaporama as $photo)<i></i>@endforeach

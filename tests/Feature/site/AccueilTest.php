@@ -74,10 +74,11 @@ test("les trois réponses et la vidéosurveillance ont chacune leur photo", func
         ->assertSee('images/accueil/camera.webp', false);
 });
 
-test("le pied de page donne l'adresse du siège et le contact", function () {
+test("le pied de page donne l'adresse du bureau et le contact", function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee(e(config('editeur.siege')), false)
+        ->assertSee(e(config('editeur.bureau')), false)
+        ->assertSee('Lot 47 Akonaboè')
         ->assertSee('Téléphone et WhatsApp')
         ->assertSee('Nous contacter');
 });

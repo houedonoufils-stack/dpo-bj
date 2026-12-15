@@ -4,17 +4,20 @@
 
 @section('content')
 
-    <section class="band hero" style="padding-bottom:clamp(28px,4vw,64px)">
-        <div class="wrap">
-            <h1>Nos services</h1>
-            <p class="lead">
-                Deux façons de vous aider : nous vous accompagnons dans votre mise en conformité,
-                ou nous vous formons à Sitael pour exercer vous-même le métier de DPO.
-            </p>
-            <nav class="chips" aria-label="Aller à un service">
-                <a href="#accompagnement">Accompagnement à la mise en conformité</a>
-                <a href="#formation">Formation à l'outil Sitael </a>
-            </nav>
+    <section class="band hero hero-accueil" style="padding-bottom:clamp(28px,4vw,64px)">
+        <div class="wrap grid g2 entete-grille">
+            <div>
+                <h1>Nos services</h1>
+                <p class="lead">
+                    Deux façons de vous aider : nous vous accompagnons dans votre mise en conformité,
+                    ou nous vous formons à Sitael pour exercer vous-même le métier de DPO.
+                </p>
+                <nav class="chips" aria-label="Aller à un service">
+                    <a href="#accompagnement">Accompagnement à la mise en conformité</a>
+                    <a href="#formation">Formation à l'outil Sitael </a>
+                </nav>
+            </div>
+            @include('partials.photo-entete', ['photo' => 'accompagnement', 'alt' => "Un conseiller montre un écran d'ordinateur à une cliente"])
         </div>
     </section>
 

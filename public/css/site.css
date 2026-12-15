@@ -424,7 +424,20 @@ footer.pied { padding-bottom: 40px; }
 .pied-ecrire { font-weight: 600; color: #7dd3fc !important; }
 .pied-bas { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding-top: 24px; font-size: 13px; }
 
+/* ===== Autres pages : en-tête avec photo (même style que l'accueil) ===== */
+.entete-grille { align-items: center; gap: 48px; }
+.entete-photo { position: relative; padding: 18px; }
+.entete-photo img { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -20px rgba(12, 42, 67, .35); }
+.contact-cote { display: flex; flex-direction: column; gap: 18px; }
+.contact-cote .photo-ombre { aspect-ratio: 5 / 4; }
+
+/* Cartes plus douces sur tout le site */
+.card { border-radius: 20px; }
+.card-lien, .offre { transition: box-shadow .2s, transform .2s, border-color .2s; }
+.offre:hover { box-shadow: 0 16px 36px rgba(3, 105, 161, .12); transform: translateY(-2px); }
+
 @media (max-width: 900px) {
+  .entete-photo { max-width: 560px; }
   .pied-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .badge-registre { left: 6px; bottom: 34px; }
 }

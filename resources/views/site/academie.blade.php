@@ -4,14 +4,17 @@
 
 @section('content')
 
-    <section class="band hero" style="padding-bottom:clamp(28px,4vw,64px)">
-        <div class="wrap">
-            <h1>Formation dpo.bj</h1>
-            <p class="lead">
-                Six formations au droit du numérique, au métier de DPO, à la cybersécurité
-                et à la lutte contre la fraude, avec des travaux pratiques sur Sitael.
-            </p>
-            <a class="btn pri" href="{{ route('site.contact') }}">Être prévenu des prochaines sessions</a>
+    <section class="band hero hero-accueil" style="padding-bottom:clamp(28px,4vw,64px)">
+        <div class="wrap grid g2 entete-grille">
+            <div>
+                <h1>Formation dpo.bj</h1>
+                <p class="lead">
+                    Six formations au droit du numérique, au métier de DPO, à la cybersécurité
+                    et à la lutte contre la fraude, avec des travaux pratiques sur Sitael.
+                </p>
+                <a class="btn pri" href="{{ route('site.contact') }}">Être prévenu des prochaines sessions</a>
+            </div>
+            @include('partials.photo-entete', ['photo' => 'diapo-4', 'alt' => "Une formatrice écrit au tableau devant des participants"])
         </div>
     </section>
 

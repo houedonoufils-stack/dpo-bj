@@ -5,20 +5,23 @@
 @section('content')
     @php($q = config('academie.quiz'))
 
-    <section class="band hero" style="padding-bottom:clamp(28px,4vw,64px)">
-        <div class="wrap">
-            <h1>Le quiz de la formation dpo.bj</h1>
-            <p class="lead">
-                Après chaque formation, un quiz en ligne valide vos acquis. Réussi, il vous donne droit
-                à une attestation de formation, vérifiable par tous.
-            </p>
-            <div class="row">
-                <a class="btn pri" href="{{ route('login') }}">Accéder à mon quiz</a>
+    <section class="band hero hero-accueil" style="padding-bottom:clamp(28px,4vw,64px)">
+        <div class="wrap grid g2 entete-grille">
+            <div>
+                <h1>Le quiz de la formation dpo.bj</h1>
+                <p class="lead">
+                    Après chaque formation, un quiz en ligne valide vos acquis. Réussi, il vous donne droit
+                    à une attestation de formation, vérifiable par tous.
+                </p>
+                <div class="row">
+                    <a class="btn pri" href="{{ route('login') }}">Accéder à mon quiz</a>
                 
+                </div>
+                <p class="small" style="margin-top:12px">
+                    Le quiz est réservé aux participants d'une formation de l'Académie, présents jusqu'à la fin de la session.
+                </p>
             </div>
-            <p class="small" style="margin-top:12px">
-                Le quiz est réservé aux participants d'une formation de l'Académie, présents jusqu'à la fin de la session.
-            </p>
+            @include('partials.photo-entete', ['photo' => 'formation', 'alt' => "Des participants en réunion autour d'une table"])
         </div>
     </section>
 

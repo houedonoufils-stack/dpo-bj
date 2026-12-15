@@ -4,19 +4,22 @@
 
 @section('content')
 
-    <section class="band hero" style="padding-bottom:clamp(28px,4vw,64px)">
-        <div class="wrap">
-            <h1>Solutions par secteur</h1>
-            <p class="lead">
-                Les traitements courants de votre secteur, les formalités qu'ils demandent le plus souvent
-                et les points d'attention du Livre V.
-            </p>
-            {{-- Raccourcis vers chaque secteur --}}
-            <nav class="chips" aria-label="Aller à un secteur">
-                @foreach ($secteurs as $secteur)
-                    <a href="#{{ $secteur['slug'] }}">{{ $secteur['titre'] }}</a>
-                @endforeach
-            </nav>
+    <section class="band hero hero-accueil" style="padding-bottom:clamp(28px,4vw,64px)">
+        <div class="wrap grid g2 entete-grille">
+            <div>
+                <h1>Solutions par secteur</h1>
+                <p class="lead">
+                    Les traitements courants de votre secteur, les formalités qu'ils demandent le plus souvent
+                    et les points d'attention du Livre V.
+                </p>
+                {{-- Raccourcis vers chaque secteur --}}
+                <nav class="chips" aria-label="Aller à un secteur">
+                    @foreach ($secteurs as $secteur)
+                        <a href="#{{ $secteur['slug'] }}">{{ $secteur['titre'] }}</a>
+                    @endforeach
+                </nav>
+            </div>
+            @include('partials.photo-entete', ['photo' => 'diapo-1', 'alt' => "Une équipe travaille sur des ordinateurs dans un bureau"])
         </div>
     </section>
 

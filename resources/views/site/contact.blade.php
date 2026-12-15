@@ -87,16 +87,20 @@
                 </div>
             </div>
 
-            <aside class="card sticky">
+            <aside class="sticky contact-cote">
+                <img class="photo-ombre" src="{{ asset('images/accueil/diapo-3-700.webp') }}"
+                     alt="Une équipe souriante réunie autour d'une table de réunion" width="700" height="560">
+                <div class="card">
                 <h3>Nous joindre</h3>
                 <p>
                     <b>E-mail</b><br><a href="mailto:{{ config('dpo.emails.contact') }}">{{ config('dpo.emails.contact') }}</a><br><br>
                     <b>Téléphone et WhatsApp</b><br><x-a-completer :valeur="config('editeur.telephone')" /><br><br>
-                    <b>Adresse</b><br><x-a-completer :valeur="config('editeur.siege')" />
+                    <b>Notre bureau</b><br><x-a-completer :valeur="config('editeur.bureau')" />
                 </p>
                 <p class="small mut">
                     Une violation de données en cours ? Précisez-le dans l'objet « Autre » : votre demande sera traitée en priorité.
                 </p>
+                </div>
             </aside>
 
         </div>

@@ -14,6 +14,9 @@ return [
     'raison_sociale' => env('EDITEUR_RAISON_SOCIALE', 'HOUEDONOU & FILS'),
     'forme_juridique' => env('EDITEUR_FORME', 'SARL au capital de 1 000 000 FCFA'),
     'siege' => env('EDITEUR_SIEGE', 'Lot 147 Foun-Foun Sodji, Porto-Novo, République du Bénin'),
+
+    // Où nous trouver (pied de page et page Contact) : le bureau, qui peut différer du siège social
+    'bureau' => env('EDITEUR_BUREAU', "Lot 47 Akonaboè, Porto-Novo, entre la place de l'Unité et le commissariat du 5ᵉ arrondissement"),
     'rccm' => env('EDITEUR_RCCM', 'RB/PNO/24 B 5316 du 17/05/2024'),
     'ifu' => env('EDITEUR_IFU', '320 265 9045 743'),
     'telephone' => env('EDITEUR_TELEPHONE', '+229 01 6161 4747'),
