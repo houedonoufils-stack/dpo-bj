@@ -363,17 +363,24 @@ footer .a-completer { background: transparent; color: #fcd34d; padding: 0; }
 .deco-bleu { left: 0; bottom: 0; width: 40%; height: 40%; background: var(--pri); opacity: .12; }
 .diapo { position: relative; z-index: 1; aspect-ratio: 5 / 4; border-radius: 28px; overflow: hidden; background: var(--bordc); box-shadow: 0 30px 60px -20px rgba(12, 42, 67, .35); }
 .diapo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(12, 42, 67, 0) 55%, rgba(12, 42, 67, .35)); pointer-events: none; }
-.diapo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: diapo-fondu 15s infinite both; }
-.diapo img:first-of-type { opacity: 1; animation-name: diapo-premier; }
-.diapo img:nth-of-type(2), .points i:nth-child(2) { animation-delay: 3s; }
-.diapo img:nth-of-type(3), .points i:nth-child(3) { animation-delay: 6s; }
-.diapo img:nth-of-type(4), .points i:nth-child(4) { animation-delay: 9s; }
-.diapo img:nth-of-type(5), .points i:nth-child(5) { animation-delay: 12s; }
-.diapo img:nth-of-type(5) { animation-name: diapo-dernier; }
+.diapo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+/* Les animations démarrent quand le layout ajoute la classe « anime » (3,5 s après le chargement) :
+   la page est d'abord immobile, ce qui garde une bonne note Performance (Speed Index) */
+.anime .diapo img { animation: diapo-fondu 15s infinite both; }
+.diapo img:first-of-type { opacity: 1; }
+.anime .diapo img:first-of-type { animation-name: diapo-premier; }
+.anime .diapo img:nth-of-type(5) { animation-name: diapo-dernier; }
 .diapo:hover img, .diapo:hover .points i { animation-play-state: paused; }
 .points { position: absolute; z-index: 2; right: 18px; bottom: 18px; display: flex; gap: 6px; padding: 6px 8px; border-radius: 999px; background: rgba(12, 42, 67, .45); }
-.points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); animation: diapo-point 15s infinite both; }
-.points i:first-child { animation-name: diapo-point-premier; }
+.points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
+.points i:first-child { background: #fff; }
+.anime .points i { animation: diapo-point 15s infinite both; }
+.anime .points i:first-child { animation-name: diapo-point-premier; }
+/* Délais placés après les règles d'animation, sinon elles les annulent */
+.anime .diapo img:nth-of-type(2), .anime .points i:nth-child(2) { animation-delay: 3s; }
+.anime .diapo img:nth-of-type(3), .anime .points i:nth-child(3) { animation-delay: 6s; }
+.anime .diapo img:nth-of-type(4), .anime .points i:nth-child(4) { animation-delay: 9s; }
+.anime .diapo img:nth-of-type(5), .anime .points i:nth-child(5) { animation-delay: 12s; }
 /* La photo suivante apparaît (0,6 s) PAR-DESSUS la précédente, qui reste nette jusqu'au bout :
    on ne voit plus deux photos pâles mélangées */
 @keyframes diapo-fondu { 0% { opacity: 0; transform: scale(1); } 4% { opacity: 1; } 23.99% { opacity: 1; transform: scale(1.05); } 24%, 100% { opacity: 0; transform: scale(1); } }

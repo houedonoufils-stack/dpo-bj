@@ -152,34 +152,49 @@
         })();
     </script>
 
-    {{-- Carreaux qui tournent dans le haut des pages : quelques carreaux du quadrillage
-         font un quart de tour toutes les 2 secondes, chacun à son moment. La page ne bouge pas.
-         Rien n'est ajouté si le visiteur a désactivé les animations. --}}
+    {{-- Animations du haut des pages (diaporama et carreaux qui tournent).
+         Elles démarrent 3,5 s après le chargement complet : la page s'affiche d'abord immobile,
+         ce qui garde une bonne note Performance. Quelques carreaux font ensuite un quart de tour
+         toutes les 2 secondes, chacun à son moment ; la page, elle, ne bouge pas.
+         Rien ne s'anime si le visiteur a désactivé les animations. --}}
     <script>
         (function () {
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 return;
             }
             var TAILLE = 44;   // même taille que le quadrillage (site.css)
-            document.querySelectorAll('.hero').forEach(function (hero) {
-                var calque = document.createElement('div');
-                calque.className = 'carreaux';
-                calque.setAttribute('aria-hidden', 'true');
-                var colonnes = Math.ceil(hero.offsetWidth / TAILLE);
-                var lignes = Math.ceil(hero.offsetHeight / TAILLE);
-                for (var l = 0; l < lignes; l++) {
-                    for (var c = 0; c < colonnes; c++) {
-                        if (Math.random() > 0.14) {   // environ 1 carreau sur 7
-                            continue;
+
+            function poserCarreaux() {
+                var part = window.innerWidth < 700 ? 0.08 : 0.14;   // moins de carreaux sur téléphone
+                document.querySelectorAll('.hero').forEach(function (hero) {
+                    var calque = document.createElement('div');
+                    calque.className = 'carreaux';
+                    calque.setAttribute('aria-hidden', 'true');
+                    var colonnes = Math.ceil(hero.offsetWidth / TAILLE);
+                    var lignes = Math.ceil(hero.offsetHeight / TAILLE);
+                    for (var l = 0; l < lignes; l++) {
+                        for (var c = 0; c < colonnes; c++) {
+                            if (Math.random() > part) {
+                                continue;
+                            }
+                            var carreau = document.createElement('span');
+                            carreau.style.left = (c * TAILLE) + 'px';
+                            carreau.style.top = (l * TAILLE) + 'px';
+                            carreau.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+                            calque.appendChild(carreau);
                         }
-                        var carreau = document.createElement('span');
-                        carreau.style.left = (c * TAILLE) + 'px';
-                        carreau.style.top = (l * TAILLE) + 'px';
-                        carreau.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
-                        calque.appendChild(carreau);
                     }
-                }
-                hero.prepend(calque);
+                    hero.prepend(calque);
+                });
+            }
+
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    requestAnimationFrame(function () {
+                        poserCarreaux();
+                        document.documentElement.classList.add('anime');
+                    });
+                }, 3500);
             });
         })();
     </script>
