@@ -343,3 +343,97 @@ footer .a-completer { background: transparent; color: #fcd34d; padding: 0; }
 .grid.offres-4 {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
+
+/* ===== Accueil, nouveau style (maquette validée le 15/12) : photos, moins de texte ===== */
+.hero-accueil { overflow: hidden; }
+.atouts { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; font-weight: 600; }
+.atouts li { display: flex; align-items: center; gap: 8px; }
+.atouts li::before { content: ""; width: 20px; height: 20px; flex: none; background: var(--pri2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Diaporama : 5 photos en fondu, avec un léger zoom ; 3 s par photo, cycle de 15 s */
+.diapo-zone { position: relative; padding: 18px; }
+.deco { position: absolute; border-radius: 32px; }
+.deco-or { right: 0; top: 0; width: 62%; height: 62%; background: var(--or); opacity: .9; }
+.deco-bleu { left: 0; bottom: 0; width: 40%; height: 40%; background: var(--pri); opacity: .12; }
+.diapo { position: relative; z-index: 1; aspect-ratio: 5 / 4; border-radius: 28px; overflow: hidden; background: var(--bordc); box-shadow: 0 30px 60px -20px rgba(12, 42, 67, .35); }
+.diapo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(12, 42, 67, 0) 55%, rgba(12, 42, 67, .35)); pointer-events: none; }
+.diapo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: diapo-fondu 15s infinite both; }
+.diapo img:first-of-type { opacity: 1; animation-name: diapo-premier; }
+.diapo img:nth-of-type(2), .points i:nth-child(2) { animation-delay: 3s; }
+.diapo img:nth-of-type(3), .points i:nth-child(3) { animation-delay: 6s; }
+.diapo img:nth-of-type(4), .points i:nth-child(4) { animation-delay: 9s; }
+.diapo img:nth-of-type(5), .points i:nth-child(5) { animation-delay: 12s; }
+.diapo:hover img, .diapo:hover .points i { animation-play-state: paused; }
+.points { position: absolute; z-index: 2; right: 18px; bottom: 18px; display: flex; gap: 6px; padding: 6px 8px; border-radius: 999px; background: rgba(12, 42, 67, .45); }
+.points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); animation: diapo-point 15s infinite both; }
+.points i:first-child { animation-name: diapo-point-premier; }
+@keyframes diapo-fondu { 0% { opacity: 0; transform: scale(1); } 6.67% { opacity: 1; } 20% { opacity: 1; } 26.67% { opacity: 0; transform: scale(1.07); } 100% { opacity: 0; transform: scale(1.07); } }
+@keyframes diapo-premier { 0% { opacity: 1; transform: scale(1); } 20% { opacity: 1; } 26.67% { opacity: 0; transform: scale(1.07); } 93.33% { opacity: 0; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes diapo-point { 0%, 26.67%, 100% { background: rgba(255, 255, 255, .5); } 6.67%, 20% { background: #fff; } }
+@keyframes diapo-point-premier { 0%, 20%, 100% { background: #fff; } 26.67%, 93.33% { background: rgba(255, 255, 255, .5); } }
+
+.badge-registre { position: absolute; z-index: 3; left: -6px; bottom: 46px; display: flex; gap: 12px; align-items: center; max-width: 260px; background: var(--card); border-radius: 18px; padding: 14px 18px; box-shadow: 0 18px 40px rgba(12, 42, 67, .16); line-height: 1.35; }
+.badge-picto { width: 44px; height: 44px; flex: none; border-radius: 12px; background: #dcfce7; color: #166534; display: grid; place-items: center; }
+
+/* Cartes avec photo (Nos trois réponses) */
+.card.carte-photo { padding: 0; overflow: hidden; border-radius: 22px; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); transition: box-shadow .2s, transform .2s, border-color .2s; }
+.carte-photo:hover { border-color: #7dd3fc; box-shadow: 0 16px 36px rgba(3, 105, 161, .14); transform: translateY(-2px); }
+.carte-image { overflow: hidden; aspect-ratio: 16 / 10; background: var(--pril); }
+.carte-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+.carte-image img.haut-gauche { object-position: left top; }
+.carte-photo:hover .carte-image img { transform: scale(1.06); }
+.carte-texte { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.carte-texte p { margin: 0 0 10px; }
+.carte-texte .lien { color: var(--pri); font-weight: 700; margin-top: auto; }
+
+/* Qui est concerné : pictogrammes */
+.concernes > div { text-align: center; padding: 8px; }
+.concernes h3 { font-size: 17px; margin-bottom: 4px; }
+.concernes p { margin: 0; }
+.picto { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px; background: var(--pril); color: var(--pri); display: grid; place-items: center; }
+
+/* Photos avec ombre (vidéosurveillance) */
+.photo-ombre { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; display: block; box-shadow: 0 26px 50px -22px rgba(12, 42, 67, .4); }
+
+/* Sanctions : bande bleu nuit avec quadrillage clair */
+.bande-sanctions { background-color: var(--fonce); background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px); background-size: 44px 44px; color: #fff; }
+.bande-sanctions h2 { color: #fff; font-size: clamp(24px, 2.8vw, 30px); }
+.sanction { border-top: 3px solid var(--or); padding-top: 18px; }
+.sanction .montant { font: 600 clamp(30px, 3.6vw, 40px)/1.1 var(--mono); color: #fcd34d; }
+.sanction p { margin: 10px 0 0; color: #cfe0ee; font-size: 15px; }
+
+/* Tarifs et diagnostic côte à côte */
+.carte-diagnostic { background-color: var(--pri); background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 44px 44px; border: 0; border-radius: 24px; padding: clamp(24px, 4vw, 40px); color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; align-items: flex-start; }
+.carte-diagnostic h2 { color: #fff; margin-top: 0; }
+.carte-diagnostic p { color: #e0f2fe; margin: 0; }
+
+/* ===== Pied de page, nouveau style ===== */
+footer.pied { padding-bottom: 40px; }
+.pied-haut { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; padding-bottom: 40px; border-bottom: 1px solid #1d4263; }
+.pied-marque { flex: 1 1 260px; max-width: 340px; }
+.pied-marque p { margin: 18px 0 20px; line-height: 1.6; }
+.pied-marque .btn { min-height: 44px; padding: 0 18px; font-size: 14px; text-decoration: none; color: #1f1300; }
+.pied-cols { flex: 3 1 600px; display: grid; gap: 32px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pied-cols > div { display: flex; flex-direction: column; gap: 10px; }
+.pied-titre { margin: 0 0 4px; font-size: 15px; }
+.pied a { text-decoration: none; }
+.pied a:hover { text-decoration: underline; }
+.pied-contact > a, .pied-contact > span { display: flex; gap: 10px; align-items: flex-start; }
+.pied-contact svg { flex: none; margin-top: 2px; color: #7dd3fc; }
+.pied-contact > span.pied-dpo { display: block; font-size: 13px; }
+.pied-ecrire { font-weight: 600; color: #7dd3fc !important; }
+.pied-bas { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding-top: 24px; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .pied-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .badge-registre { left: 6px; bottom: 34px; }
+}
+@media (max-width: 600px) {
+  .concernes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diapo-zone { padding: 12px; }
+  .badge-registre { position: relative; left: auto; bottom: auto; margin: -28px auto 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diapo img, .points i { animation: none; }
+  .carte-image img, .carte-photo { transition: none; }
+}

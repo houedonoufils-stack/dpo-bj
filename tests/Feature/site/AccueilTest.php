@@ -43,3 +43,41 @@ test("le détail de Sitael n'est plus sur l'accueil", function () {
         ->assertDontSee('en huit étapes')
         ->assertDontSee('cabinets');
 });
+
+test("le haut de l'accueil fait défiler 5 photos, la première chargée en priorité", function () {
+    $page = $this->get('/')->assertOk()->getContent();
+
+    expect(substr_count($page, 'images/accueil/diapo-'))->toBeGreaterThanOrEqual(5)
+        ->and($page)->toContain('class="diapo"')
+        ->and($page)->toContain('fetchpriority="high"')
+        ->and(substr_count($page, 'loading="lazy"'))->toBeGreaterThanOrEqual(4);
+});
+
+test("toutes les photos de l'accueil existent dans public/images/accueil", function () {
+    $page = $this->get('/')->assertOk()->getContent();
+
+    preg_match_all('#images/accueil/([a-z0-9-]+\.webp)#', $page, $trouvees);
+
+    expect(array_unique($trouvees[1]))->not->toBeEmpty();
+
+    foreach (array_unique($trouvees[1]) as $fichier) {
+        expect(file_exists(public_path('images/accueil/'.$fichier)))->toBeTrue("Photo manquante : {$fichier}");
+    }
+});
+
+test("les trois réponses et la vidéosurveillance ont chacune leur photo", function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('images/accueil/sitael.webp', false)
+        ->assertSee('images/accueil/accompagnement.webp', false)
+        ->assertSee('images/accueil/formation.webp', false)
+        ->assertSee('images/accueil/camera.webp', false);
+});
+
+test("le pied de page donne l'adresse du siège et le contact", function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee(e(config('editeur.siege')), false)
+        ->assertSee('Téléphone et WhatsApp')
+        ->assertSee('Nous contacter');
+});

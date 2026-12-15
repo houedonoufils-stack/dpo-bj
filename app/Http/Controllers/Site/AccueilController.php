@@ -15,33 +15,33 @@ class AccueilController extends Controller
     public function __invoke(): View
     {
         return view('site.accueil', [
+            // Haut de page : 5 photos qui défilent seules (décision du boss, 15/12)
+            'diaporama' => ['diapo-1', 'diapo-2', 'diapo-3', 'diapo-4', 'diapo-5'],
+
+            // Une ligne par public, avec un pictogramme (moins de texte, demande du boss)
             'concernes' => [
-                ['titre' => 'Entreprises', 'texte' => 'Des TPE aux grands groupes : commerces, cliniques, hôtels, banques, microfinance.'],
-                ['titre' => 'Associations', 'texte' => "Fichiers d'adhérents, de donateurs ou de bénéficiaires."],
-                ['titre' => 'Organismes publics', 'texte' => "Ministères, communes, établissements publics : la désignation d'un DPO est obligatoire (art. 430)."],
-                ['titre' => 'Organisations hors du Bénin', 'texte' => 'Dès qu\'elles visent ou suivent des personnes au Bénin (art. 381).'],
+                ['titre' => 'Entreprises', 'picto' => 'entreprise', 'texte' => 'Commerces, cliniques, hôtels, banques'],
+                ['titre' => 'Associations', 'picto' => 'association', 'texte' => 'Adhérents, donateurs, bénéficiaires'],
+                ['titre' => 'Organismes publics', 'picto' => 'public', 'texte' => 'DPO obligatoire (art. 430)'],
+                ['titre' => 'Hors du Bénin', 'picto' => 'monde', 'texte' => "Dès qu'elles visent le Bénin (art. 381)"],
             ],
 
             'reponses' => [
                 ['titre' => "L'outil Sitael", 'route' => 'site.outil', 'lien' => "Découvrir l'outil",
-                 'texte' => 'Registre, formalités APDP, demandes de droits, violations : votre conformité gérée au même endroit, sur ordinateur et sur téléphone.'],
+                 'image' => 'sitael', 'alt' => "Tableau de bord de Sitael pour une organisation de test",
+                 'texte' => 'Registre, formalités, violations : tout au même endroit.'],
                 ['titre' => "L'accompagnement", 'route' => 'site.services', 'lien' => 'Voir les services',
-                 'texte' => "Aide à la mise en conformité : déclarations et autorisations APDP, analyses d'impact, DPO externe."],
+                 'image' => 'accompagnement', 'alt' => "Un conseiller montre un écran d'ordinateur à une cliente",
+                 'texte' => "Déclarations, analyses d'impact, DPO externe."],
                 ['titre' => 'La formation', 'route' => 'site.academie', 'lien' => 'Voir les formations',
-                 'texte' => 'Six formations au droit du numérique, au métier de DPO et à la cybersécurité, avec des exercices pratiques sur Sitael.'],
-            ],
-
-            'lieuxFilmes' => [
-                ['titre' => 'Commerces', 'texte' => 'Vitrine, rayons, caisse.'],
-                ['titre' => 'Entreprises', 'texte' => 'Entrées, entrepôts, parkings.'],
-                ['titre' => 'Administrations', 'texte' => 'Accueil du public, bâtiments.'],
-                ['titre' => 'Hôtels et cliniques', 'texte' => 'Halls, couloirs, accès.'],
+                 'image' => 'formation', 'alt' => "Des collègues en réunion autour d'une table",
+                 'texte' => 'Six formations, avec des exercices sur Sitael.'],
             ],
 
             'sanctions' => [
-                ['montant' => '50 M FCFA', 'texte' => 'Sanction administrative maximale (art. 455).'],
-                ['montant' => '100 M FCFA', 'texte' => "En récidive dans les 5 ans, ou 5 % du chiffre d'affaires HT plafonné à 100 M FCFA (art. 455)."],
-                ['montant' => '6 mois à 10 ans', 'texte' => "Peines pénales, avec 10 à 50 M FCFA d'amende (art. 461)."],
+                ['montant' => '50 M FCFA', 'texte' => 'Sanction administrative maximale (art. 455)'],
+                ['montant' => '100 M FCFA', 'texte' => "En récidive dans les 5 ans, ou 5 % du chiffre d'affaires HT plafonné à 100 M FCFA (art. 455)"],
+                ['montant' => '6 mois à 10 ans', 'texte' => "Peines pénales, avec 10 à 50 M FCFA d'amende (art. 461)"],
             ],
 
             'prixMinimum' => $this->prixMinimumAnnuel(),

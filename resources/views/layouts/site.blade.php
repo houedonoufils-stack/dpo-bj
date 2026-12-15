@@ -52,56 +52,59 @@
         @yield('content')
     </main>
 
-    {{-- Pied de page (section 4.1 du cahier des charges) --}}
-        {{-- Pied de page : Produit · Ressources · Légal · Contact, puis l'éditeur et le copyright --}}
-    <footer class="band">
+    {{-- Pied de page (section 4.1 du cahier des charges) : Produit · Ressources · Légal · Contact,
+         puis l'éditeur et le copyright. Nouveau style validé sur la maquette du 15/12. --}}
+    <footer class="band pied">
         <div class="wrap">
-            <div class="cols">
-                <div>
+            <div class="pied-haut">
+                <div class="pied-marque">
                     <a class="logo-pied" href="{{ route('home') }}" aria-label="dpo.bj, retour à l'accueil">
                         <img src="{{ asset('images/logo-dpo.png') }}" alt="dpo.bj – Data Protection Officer" width="64" height="76">
                     </a>
-                    <p class="small" style="margin-top:10px">
-                        Votre conformité au Livre V du Code du numérique : l'outil Sitael, l'accompagnement et la formation.
-                    </p>
-                    <p class="small">
-                        Service privé, sans lien avec l'APDP. Ni le logo ni la charte graphique de l'APDP ne sont utilisés.
-                    </p>
+                    <p>L'outil Sitael, l'accompagnement et la formation pour votre conformité au Livre V du Code du numérique.</p>
+                    <a class="btn hot" href="{{ route('site.diagnostic') }}">Diagnostic gratuit</a>
                 </div>
-                <div class="small">
-                    <b>Produit</b><br>
-                    <a href="{{ route('site.outil') }}">Sitael, l'outil</a><br>
-                    <a href="{{ route('site.tarifs') }}">Tarifs</a><br>
-                    <a href="{{ route('site.services') }}">Services</a><br>
-                    <a href="{{ route('site.diagnostic') }}">Diagnostic gratuit</a><br>
-                    <a href="{{ route('site.quiz') }}">Quiz</a><br>
-                    <a href="{{ route('site.scanner') }}">Scanner de site</a>
-                </div>
-                <div class="small">
-                    <b>Ressources</b><br>
-                    <a href="{{ route('site.livre-v') }}">Comprendre le Livre V</a><br>
-                    <a href="{{ route('site.formulaires') }}">Formulaires APDP</a><br>
-                    <a href="{{ route('site.ressources') }}">Ressources et blog</a>
-                </div>
-                <div class="small">
-                    <b>Légal</b><br>
-                    <a href="{{ route('site.mentions') }}">Mentions légales</a><br>
-                    <a href="{{ route('site.confidentialite') }}">Politique de confidentialité</a><br>
-                    <a href="{{ route('site.confidentialite') }}#cookies">Cookies</a>
-                </div>
-                <div class="small">
-                    <b>Contact</b><br>
-                    <a href="{{ route('site.contact') }}">Nous contacter</a><br>
-                    <a href="mailto:{{ config('editeur.email_site') }}">{{ config('editeur.email_site') }}</a><br>
-                    Téléphone et WhatsApp : <x-a-completer :valeur="config('editeur.telephone')" /><br>
-                    DPO de l'éditeur : <a href="mailto:{{ config('editeur.email_site') }}">{{ config('editeur.email_site') }}</a>
+
+                <div class="pied-cols">
+                    <div>
+                        <p class="pied-titre"><b>Produit</b></p>
+                        <a href="{{ route('site.outil') }}">Sitael, l'outil</a>
+                        <a href="{{ route('site.tarifs') }}">Tarifs</a>
+                        <a href="{{ route('site.services') }}">Services</a>
+                        <a href="{{ route('site.diagnostic') }}">Diagnostic gratuit</a>
+                        <a href="{{ route('site.quiz') }}">Quiz</a>
+                        <a href="{{ route('site.scanner') }}">Scanner de site</a>
+                    </div>
+                    <div>
+                        <p class="pied-titre"><b>Ressources</b></p>
+                        <a href="{{ route('site.livre-v') }}">Comprendre le Livre V</a>
+                        <a href="{{ route('site.formulaires') }}">Formulaires APDP</a>
+                        <a href="{{ route('site.ressources') }}">Ressources et blog</a>
+                    </div>
+                    <div>
+                        <p class="pied-titre"><b>Légal</b></p>
+                        <a href="{{ route('site.mentions') }}">Mentions légales</a>
+                        <a href="{{ route('site.confidentialite') }}">Politique de confidentialité</a>
+                        <a href="{{ route('site.confidentialite') }}#cookies">Cookies</a>
+                    </div>
+                    <div class="pied-contact">
+                        <p class="pied-titre"><b>Contact</b></p>
+                        <a href="mailto:{{ config('editeur.email_site') }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>{{ config('editeur.email_site') }}</span></a>
+                        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>Téléphone et WhatsApp : <x-a-completer :valeur="config('editeur.telephone')" /></span></span>
+                        <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span><x-a-completer :valeur="config('editeur.siege')" /></span></span>
+                        <span class="pied-dpo">DPO de l'éditeur : <a href="mailto:{{ config('editeur.email_site') }}">{{ config('editeur.email_site') }}</a></span>
+                        <a class="pied-ecrire" href="{{ route('site.contact') }}">Nous contacter →</a>
+                    </div>
                 </div>
             </div>
-            <p class="small bottom">
-                Un service de <x-a-completer :valeur="config('editeur.raison_sociale')" /> ·
-                © {{ date('Y') }} dpo.bj. Tous droits réservés.<br>
-                Conçu selon le Livre V du Code du numérique du Bénin
-            </p>
+
+            <div class="pied-bas">
+                <span>
+                    Un service de <x-a-completer :valeur="config('editeur.raison_sociale')" /> ·
+                    © {{ date('Y') }} dpo.bj. Tous droits réservés.
+                </span>
+                <span>Conçu selon le Livre V du Code du numérique du Bénin · Service privé, sans lien avec l'APDP</span>
+            </div>
         </div>
     </footer>
 
