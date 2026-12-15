@@ -116,7 +116,13 @@ nav.main > a.on { color: var(--pri); background: var(--pril); font-weight: 700; 
 .top.ouvert .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* Haut des pages : bleu ciel avec quadrillage */
-.hero { background-color: var(--ciel); background-image: var(--grille); background-size: 44px 44px; border-bottom: 1px solid var(--line); }
+.hero { position: relative; isolation: isolate; overflow: hidden; background-color: var(--ciel); border-bottom: 1px solid var(--line); }
+/* Quadrillage fixe (calque à part, sous le texte) */
+.hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: var(--grille); background-size: 44px 44px; pointer-events: none; }
+/* Carreaux qui tournent (ajoutés par le petit script du layout) : un quart de tour toutes les 2 s */
+.carreaux { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.carreaux span { position: absolute; width: 44px; height: 44px; background: rgba(3, 105, 161, .07); border: 1px solid rgba(3, 105, 161, .16); border-radius: 4px; animation: carreau-tourne 2s ease-in-out infinite; }
+@keyframes carreau-tourne { 0%, 55% { transform: rotate(0deg) scale(1); } 78% { transform: rotate(45deg) scale(.72); } 100% { transform: rotate(90deg) scale(1); } }
 .hero p.lead { font-size: 19px; max-width: 620px; color: var(--mut); margin-bottom: 28px; }
 .hero:has(.shot) { padding-bottom: 0; }
 .hero .tag { background: var(--card); border: 1px solid var(--bordc); color: var(--pri); }
@@ -363,14 +369,18 @@ footer .a-completer { background: transparent; color: #fcd34d; padding: 0; }
 .diapo img:nth-of-type(3), .points i:nth-child(3) { animation-delay: 6s; }
 .diapo img:nth-of-type(4), .points i:nth-child(4) { animation-delay: 9s; }
 .diapo img:nth-of-type(5), .points i:nth-child(5) { animation-delay: 12s; }
+.diapo img:nth-of-type(5) { animation-name: diapo-dernier; }
 .diapo:hover img, .diapo:hover .points i { animation-play-state: paused; }
 .points { position: absolute; z-index: 2; right: 18px; bottom: 18px; display: flex; gap: 6px; padding: 6px 8px; border-radius: 999px; background: rgba(12, 42, 67, .45); }
 .points i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); animation: diapo-point 15s infinite both; }
 .points i:first-child { animation-name: diapo-point-premier; }
-@keyframes diapo-fondu { 0% { opacity: 0; transform: scale(1); } 6.67% { opacity: 1; } 20% { opacity: 1; } 26.67% { opacity: 0; transform: scale(1.07); } 100% { opacity: 0; transform: scale(1.07); } }
-@keyframes diapo-premier { 0% { opacity: 1; transform: scale(1); } 20% { opacity: 1; } 26.67% { opacity: 0; transform: scale(1.07); } 93.33% { opacity: 0; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes diapo-point { 0%, 26.67%, 100% { background: rgba(255, 255, 255, .5); } 6.67%, 20% { background: #fff; } }
-@keyframes diapo-point-premier { 0%, 20%, 100% { background: #fff; } 26.67%, 93.33% { background: rgba(255, 255, 255, .5); } }
+/* La photo suivante apparaît (0,6 s) PAR-DESSUS la précédente, qui reste nette jusqu'au bout :
+   on ne voit plus deux photos pâles mélangées */
+@keyframes diapo-fondu { 0% { opacity: 0; transform: scale(1); } 4% { opacity: 1; } 23.99% { opacity: 1; transform: scale(1.05); } 24%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes diapo-premier { 0% { opacity: 1; transform: scale(1); } 23.99% { opacity: 1; transform: scale(1.05); } 24%, 98% { opacity: 0; transform: scale(1); } 98.01%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes diapo-dernier { 0% { opacity: 0; transform: scale(1); } 4% { opacity: 1; } 20% { opacity: 1; } 24% { opacity: 0; transform: scale(1.05); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes diapo-point { 0%, 24%, 100% { background: rgba(255, 255, 255, .5); } 4%, 20% { background: #fff; } }
+@keyframes diapo-point-premier { 0%, 20%, 100% { background: #fff; } 24%, 98% { background: rgba(255, 255, 255, .5); } }
 
 .badge-registre { position: absolute; z-index: 3; left: -6px; bottom: 46px; display: flex; gap: 12px; align-items: center; max-width: 260px; background: var(--card); border-radius: 18px; padding: 14px 18px; box-shadow: 0 18px 40px rgba(12, 42, 67, .16); line-height: 1.35; }
 .badge-picto { width: 44px; height: 44px; flex: none; border-radius: 12px; background: #dcfce7; color: #166534; display: grid; place-items: center; }
@@ -447,6 +457,6 @@ footer.pied { padding-bottom: 40px; }
   .badge-registre { position: relative; left: auto; bottom: auto; margin: -28px auto 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .diapo img, .points i { animation: none; }
+  .diapo img, .points i, .carreaux span { animation: none; }
   .carte-image img, .carte-photo { transition: none; }
 }

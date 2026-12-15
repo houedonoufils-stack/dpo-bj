@@ -82,3 +82,14 @@ test("le pied de page donne l'adresse du bureau et le contact", function () {
         ->assertSee('Téléphone et WhatsApp')
         ->assertSee('Nous contacter');
 });
+
+test('les carreaux du haut des pages tournent, sans bouger la page', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee("calque.className = 'carreaux'", false)
+        ->assertSee('prefers-reduced-motion', false);
+
+    expect(file_get_contents(public_path('css/site.css')))
+        ->toContain('@keyframes carreau-tourne')
+        ->not->toContain('grille-defile');
+});

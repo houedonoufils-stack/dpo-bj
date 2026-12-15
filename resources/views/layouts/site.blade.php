@@ -151,5 +151,37 @@
             });
         })();
     </script>
+
+    {{-- Carreaux qui tournent dans le haut des pages : quelques carreaux du quadrillage
+         font un quart de tour toutes les 2 secondes, chacun à son moment. La page ne bouge pas.
+         Rien n'est ajouté si le visiteur a désactivé les animations. --}}
+    <script>
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            var TAILLE = 44;   // même taille que le quadrillage (site.css)
+            document.querySelectorAll('.hero').forEach(function (hero) {
+                var calque = document.createElement('div');
+                calque.className = 'carreaux';
+                calque.setAttribute('aria-hidden', 'true');
+                var colonnes = Math.ceil(hero.offsetWidth / TAILLE);
+                var lignes = Math.ceil(hero.offsetHeight / TAILLE);
+                for (var l = 0; l < lignes; l++) {
+                    for (var c = 0; c < colonnes; c++) {
+                        if (Math.random() > 0.14) {   // environ 1 carreau sur 7
+                            continue;
+                        }
+                        var carreau = document.createElement('span');
+                        carreau.style.left = (c * TAILLE) + 'px';
+                        carreau.style.top = (l * TAILLE) + 'px';
+                        carreau.style.animationDelay = (-Math.random() * 2).toFixed(2) + 's';
+                        calque.appendChild(carreau);
+                    }
+                }
+                hero.prepend(calque);
+            });
+        })();
+    </script>
 </body>
 </html>
