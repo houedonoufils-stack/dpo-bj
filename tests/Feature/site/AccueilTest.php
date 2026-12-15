@@ -96,3 +96,20 @@ test('les carreaux du haut des pages tournent, sans bouger la page', function ()
         ->toContain('.anime .diapo img { animation')
         ->not->toContain('grille-defile');
 });
+
+test('les blocs apparaissent au défilement et les photos bougent doucement, sauf si le visiteur refuse les animations', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('IntersectionObserver', false)
+        ->assertSee("classList.add('revele')", false);
+
+    $css = file_get_contents(public_path('css/site.css'));
+
+    expect($css)
+        ->toContain('.revele.vu')
+        ->toContain('@keyframes photo-respire')
+        ->toContain('@keyframes photo-retourne')
+        ->toContain('photo-retourne 15s')
+        ->toContain('.anime .deco-or')
+        ->toContain('.revele { opacity: 1; transform: none; transition: none; }');
+});

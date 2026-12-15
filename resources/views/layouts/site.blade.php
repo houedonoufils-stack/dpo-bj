@@ -152,7 +152,8 @@
         })();
     </script>
 
-    {{-- Animations du haut des pages (diaporama et carreaux qui tournent).
+    {{-- Animations du site : apparition des blocs au défilement, puis (3,5 s après le chargement)
+         diaporama, carreaux qui tournent, photos et décors qui bougent doucement.
          Elles démarrent 3,5 s après le chargement complet : la page s'affiche d'abord immobile,
          ce qui garde une bonne note Performance. Quelques carreaux font ensuite un quart de tour
          toutes les 2 secondes, chacun à son moment ; la page, elle, ne bouge pas.
@@ -187,6 +188,50 @@
                     hero.prepend(calque);
                 });
             }
+
+            // Apparition au défilement : les blocs sous l'écran apparaissent en glissant quand on descend.
+            // Ce qui est déjà visible à l'ouverture n'est jamais caché (aucun effet sur la note Performance).
+            function preparerApparitions() {
+                if (!('IntersectionObserver' in window)) {
+                    return;
+                }
+                var cibles = [];
+                document.querySelectorAll('main .band:not(.hero) .wrap').forEach(function (wrap) {
+                    Array.prototype.forEach.call(wrap.children, function (bloc) {
+                        if (bloc.classList.contains('grid') || bloc.classList.contains('concernes')) {
+                            Array.prototype.forEach.call(bloc.children, function (enfant, rang) {
+                                cibles.push([enfant, Math.min(rang, 4) * 90]);
+                            });
+                        } else {
+                            cibles.push([bloc, 0]);
+                        }
+                    });
+                });
+                var observateur = new IntersectionObserver(function (entrees) {
+                    entrees.forEach(function (entree) {
+                        if (entree.isIntersecting) {
+                            var bloc = entree.target;
+                            bloc.classList.add('vu');
+                            observateur.unobserve(bloc);
+                            // Animation finie : on retire les classes pour rendre la main aux effets de survol
+                            setTimeout(function () {
+                                bloc.classList.remove('revele', 'vu');
+                                bloc.style.transitionDelay = '';
+                            }, 1400);
+                        }
+                    });
+                }, { rootMargin: '0px 0px -8% 0px' });
+                cibles.forEach(function (cible) {
+                    var bloc = cible[0];
+                    if (bloc.getBoundingClientRect().top < window.innerHeight) {
+                        return;   // déjà visible : on n'y touche pas
+                    }
+                    bloc.classList.add('revele');
+                    bloc.style.transitionDelay = cible[1] + 'ms';
+                    observateur.observe(bloc);
+                });
+            }
+            preparerApparitions();
 
             window.addEventListener('load', function () {
                 setTimeout(function () {
