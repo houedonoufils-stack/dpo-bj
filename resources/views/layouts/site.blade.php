@@ -233,11 +233,24 @@
             }
             preparerApparitions();
 
+                        // Le diaporama ne démarre que quand ses 5 photos sont téléchargées et prêtes :
+            // sinon, une photo pas encore arrivée laisse voir le fond bleu du cadre.
+            function photosPretes() {
+                var photos = Array.prototype.slice.call(document.querySelectorAll('.diapo img'));
+                return Promise.all(photos.map(function (photo) {
+                    photo.loading = 'eager';   // on lève le chargement différé
+                    return photo.decode ? photo.decode().catch(function () {}) : Promise.resolve();
+                }));
+            }
+
             window.addEventListener('load', function () {
+                var pretes = photosPretes();
                 setTimeout(function () {
-                    requestAnimationFrame(function () {
-                        poserCarreaux();
-                        document.documentElement.classList.add('anime');
+                    pretes.then(function () {
+                        requestAnimationFrame(function () {
+                            poserCarreaux();
+                            document.documentElement.classList.add('anime');
+                        });
                     });
                 }, 3500);
             });

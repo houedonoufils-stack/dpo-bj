@@ -468,14 +468,11 @@ footer.pied { padding-bottom: 40px; }
 .revele { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
 .revele.vu { opacity: 1; transform: none; }
 
-/* 2. Photos vivantes, 3,5 s après le chargement. On anime « scale » et « translate »
-   (et pas « transform ») pour ne pas gêner le zoom au survol des cartes. */
-.anime .carte-image img { animation: photo-respire 12s ease-in-out infinite alternate, photo-retourne 15s infinite; }
-.anime .entete-photo img, .anime .photo-ombre { animation: photo-flotte 7s ease-in-out infinite alternate, photo-retourne 15s infinite; }
-/* Sur l'accueil, la caméra tourne en 4e, après les 3 cartes */
-.anime .photo-ombre { animation-delay: 0s, 6.6s; }
-.anime .carte-photo:nth-child(2) .carte-image img { animation-delay: -4s, 2.2s; }
-.anime .carte-photo:nth-child(3) .carte-image img { animation-delay: -8s, 4.4s; }
+/* 2. Photos vivantes, 3,5 s après le chargement. Les 3 photos des cartes restent immobiles
+   (seul le zoom au survol reste). On anime « translate » et « rotate » (pas « transform »). */
+.anime .entete-photo img, .anime .photo-ombre { animation: photo-flotte 7s ease-in-out infinite alternate; }
+/* Seule la caméra de l'accueil se retourne : un tour lent de 2,2 s, puis environ 7 s de pause */
+.anime .grid > .photo-ombre { animation: photo-flotte 7s ease-in-out infinite alternate, photo-retourne 9s infinite; }
 
 /* 3. Décors : blocs orange et bleu, badge « Registre à jour », pictogrammes */
 .anime .deco-or { animation: deco-flotte 8s ease-in-out infinite alternate; }
@@ -484,20 +481,17 @@ footer.pied { padding-bottom: 40px; }
 .picto { transition: transform .35s ease; }
 .concernes > div:hover .picto { transform: translateY(-4px) rotate(-6deg); }
 
-@keyframes photo-respire { from { scale: 1; } to { scale: 1.07; } }
 @keyframes photo-flotte { from { translate: 0 0; } to { translate: 0 -10px; } }
-/* Cycle de 15 s : les 3 cartes puis la caméra se retournent l'une après l'autre (2,2 s chacune,
-   jamais deux à la fois), puis environ 6 s de pause avant de recommencer.
-   On anime « rotate » (pas « transform ») pour garder le zoom au survol des cartes. */
-@keyframes photo-retourne { 0% { rotate: y 0deg; animation-timing-function: ease-in-out; } 14.67%, 100% { rotate: y 360deg; } }
-.carte-image, .entete-photo, .contact-cote, .grid:has(> .photo-ombre) { perspective: 1100px; }
+/* Cycle de 9 s : 2,2 s de retournement (24,4 %), puis la photo reste en place */
+@keyframes photo-retourne { 0% { rotate: y 0deg; animation-timing-function: ease-in-out; } 24.4%, 100% { rotate: y 360deg; } }
+.grid:has(> .photo-ombre) { perspective: 1100px; }
 @keyframes deco-flotte { from { translate: 0 0; } to { translate: 10px -12px; } }
 @keyframes badge-flotte { from { translate: 0 0; } to { translate: 0 -8px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .diapo img, .points i, .carreaux span { animation: none; }
   .carte-image img, .carte-photo { transition: none; }
-  .anime .carte-image img, .anime .entete-photo img, .anime .photo-ombre,
+  .anime .carte-image img, .anime .entete-photo img, .anime .photo-ombre, .anime .grid > .photo-ombre,
   .anime .deco-or, .anime .deco-bleu, .anime .badge-registre { animation: none; }
   .revele { opacity: 1; transform: none; transition: none; }
   .picto { transition: none; }

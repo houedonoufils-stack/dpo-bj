@@ -89,6 +89,8 @@ test('les carreaux du haut des pages tournent, sans bouger la page', function ()
         ->assertSee("calque.className = 'carreaux'", false)
         ->assertSee('prefers-reduced-motion', false)
         ->assertSee("classList.add('anime')", false)
+        ->assertSee("photo.loading = 'eager'", false)
+        ->assertSee('photo.decode()', false)
         ->assertSee('3500', false);
 
     expect(file_get_contents(public_path('css/site.css')))
@@ -107,9 +109,9 @@ test('les blocs apparaissent au défilement et les photos bougent doucement, sau
 
     expect($css)
         ->toContain('.revele.vu')
-        ->toContain('@keyframes photo-respire')
         ->toContain('@keyframes photo-retourne')
-        ->toContain('photo-retourne 15s')
+        ->toContain('.anime .grid > .photo-ombre')
+        ->not->toContain('.anime .carte-image img { animation')
         ->toContain('.anime .deco-or')
         ->toContain('.revele { opacity: 1; transform: none; transition: none; }');
 });
