@@ -43,7 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('dpo.bj · Back-office')
             ->brandLogo(asset('images/logo-dpo.png'))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('images/logo-dpo.png'))
+            ->favicon(asset('favicon.png'))
             // Pastille de profil dessinée sur place : le nom n'est jamais envoyé à un site extérieur
             ->defaultAvatarProvider(AvatarInitiales::class)
             ->colors([

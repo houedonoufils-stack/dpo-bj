@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Conformité au Livre V') · dpo.bj</title>
     <meta name="description" content="@yield('description', 'Déclarez, faites autoriser et prouvez votre conformité au Livre V du Code du numérique du Bénin.')">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     @stack('head')
 </head>
 <body>
 
-    {{-- Bandeau obligatoire (section 4.5 du cahier des charges) --}}
-    <div class="notice">
-        dpo.bj est un service privé, sans lien avec l'Autorité de protection des données personnelles (APDP).
-    </div>
+    {{-- Le bandeau « service privé, sans lien avec l'APDP » du haut a été retiré à la demande du boss.
+         La mention reste dans le pied de page et dans la FAQ de l'accueil. --}}
 
     {{-- En-tête et menu --}}
     <header class="top">
@@ -233,7 +233,7 @@
             }
             preparerApparitions();
 
-                        // Le diaporama ne démarre que quand ses 5 photos sont téléchargées et prêtes :
+            // Le diaporama ne démarre que quand ses 5 photos sont téléchargées et prêtes :
             // sinon, une photo pas encore arrivée laisse voir le fond bleu du cadre.
             function photosPretes() {
                 var photos = Array.prototype.slice.call(document.querySelectorAll('.diapo img'));

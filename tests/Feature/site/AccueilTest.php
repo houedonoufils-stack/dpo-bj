@@ -1,9 +1,12 @@
 <?php
 
 test("l'accueil s'affiche avec l'avertissement APDP et les appels à l'action", function () {
+    // Le bandeau du haut est retiré (décision du boss) : la mention reste dans la FAQ et le pied de page
     $this->get('/')
         ->assertOk()
-        ->assertSee("sans lien avec l'Autorité de protection des données personnelles", false)
+        ->assertDontSee('<div class="notice">', false)
+        ->assertSee("sans lien avec l'Autorité de protection des données personnelles")
+        ->assertSee("Service privé, sans lien avec l'APDP", false)
         ->assertSee('Faire le diagnostic gratuit')
         ->assertSee('Demander une démo');
 });
