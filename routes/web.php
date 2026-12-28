@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
+use App\Http\Middleware\ExigerAccesOrganisation;
+use App\Http\Controllers\AttenteOrganisationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Site\AccueilController;
 use App\Http\Controllers\Site\DiagnosticController;
@@ -65,8 +67,14 @@ Route::name('site.')->group(function () {
     Route::get('/confidentialite', [LegalController::class, 'confidentialite'])->name('confidentialite');
 });
 
-Route::prefix('{current_team}')
+// La page d'attente : organisation pas encore vérifiée, refusée, ou sans offre payée (décision du boss, 22/12)
+Route::get('{current_team}/en-attente', AttenteOrganisationController::class)
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
+    ->name('organisation.attente');
+
+// Travailler dans une organisation : elle doit être acceptée par l'équipe dpo.bj ET avoir une offre payée
+Route::prefix('{current_team}')
+    ->middleware(['auth', 'verified', EnsureTeamMembership::class, ExigerAccesOrganisation::class])
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
 

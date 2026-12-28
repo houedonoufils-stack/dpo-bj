@@ -30,14 +30,15 @@ function reponsesClinique(): array
     ];
 }
 
-test("après la création d'une organisation, on arrive sur l'onboarding", function () {
+test("après la création d'une organisation, on arrive sur la page d'attente de vérification", function () {
+    // L'onboarding vient après l'accord de l'équipe dpo.bj et le paiement (décision du boss, 22/12)
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->post(route('teams.store'), ['name' => 'Clinique Exemple']);
 
     $organisation = Team::where('name', 'Clinique Exemple')->firstOrFail();
 
-    $response->assertRedirect(route('onboarding.questions', ['current_team' => $organisation->slug]));
+    $response->assertRedirect(route('organisation.attente', ['current_team' => $organisation->slug]));
 });
 
 test('le titulaire voit les 5 questions', function () {

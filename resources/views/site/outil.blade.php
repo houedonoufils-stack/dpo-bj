@@ -14,7 +14,7 @@
             </p>
             <div class="row">
                 <a class="btn pri" href="{{ route('login') }}">Accéder à Sitael</a>
-                <a class="btn" href="{{ route('register') }}">Essayer gratuitement {{ config('tarifs.essai_jours') }} jours</a>
+                <a class="btn" href="{{ route('register') }}">Créer un compte</a>
                 <span class="btn desactive" aria-disabled="true">Télécharger l'application · bientôt disponible</span>
             </div>
 

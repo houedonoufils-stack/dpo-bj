@@ -22,7 +22,7 @@ function organisationAvecMembres(): array
     return [$organisation, $titulaire, $membre];
 }
 
-test("une nouvelle organisation démarre l'essai gratuit, son créateur en est responsable du traitement", function () {
+test("une nouvelle organisation attend la vérification, sans essai ; son créateur en est responsable du traitement", function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -31,8 +31,9 @@ test("une nouvelle organisation démarre l'essai gratuit, son créateur en est r
 
     $organisation = Team::where('name', 'Clinique Exemple')->firstOrFail();
 
-    expect($organisation->estEnEssai())->toBeTrue()
-        ->and((int) round(now()->diffInDays($organisation->essai_jusqu_au)))->toBe(15)
+    expect($organisation->validation)->toBe(\App\Enums\StatutValidation::EnAttente)
+        ->and($organisation->estEnEssai())->toBeFalse()
+        ->and($organisation->essai_jusqu_au)->toBeNull()
         ->and($user->teamRole($organisation))->toBe(TeamRole::Owner)
         ->and($user->roleConformite($organisation))->toBe(RoleConformite::Responsable);
 });

@@ -9,6 +9,7 @@ use App\Filament\Resources\Organisations\Schemas\OrganisationInfolist;
 use App\Filament\Resources\Organisations\Tables\OrganisationsTable;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\ValidationOrganisations;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -77,6 +78,24 @@ class OrganisationResource extends Resource
 
     // ---------- Les droits : l'admin regarde, personne ne modifie ----------
     // On remplace les règles de TeamPolicy (faites pour Sitael, où seuls les membres voient leur organisation).
+
+    /** Le badge du menu : le nombre d'organisations qui attendent une vérification. */
+    public static function getNavigationBadge(): ?string
+    {
+        $nombre = ValidationOrganisations::nombreEnAttente();
+
+        return $nombre > 0 ? (string) $nombre : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Organisations à vérifier';
+    }
 
     public static function canAccess(): bool
     {

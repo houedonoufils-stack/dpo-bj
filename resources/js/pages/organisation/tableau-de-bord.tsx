@@ -121,7 +121,7 @@ export default function TableauOrganisation({ pendingInvitations = [], organisat
                             <div className="font-mono text-xs font-semibold text-[#0284C7]">ABONNEMENT</div>
                             <div className="mt-1 font-bold">
                                 {compte.abonnement ??
-                                    (compte.essaiJusquAu ? `Essai gratuit jusqu'au ${compte.essaiJusquAu}` : 'Essai terminé : choisissez une offre')}
+                                    (compte.essaiJusquAu ? `Essai gratuit jusqu'au ${compte.essaiJusquAu}` : 'Aucune offre active : choisissez une offre')}
                             </div>
                         </Link>
                         <Link

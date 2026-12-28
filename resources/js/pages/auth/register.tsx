@@ -200,5 +200,5 @@ export default function Register({ passwordRules, teamInvitation, offre }: Props
 
 Register.layout = {
     title: 'Créer un compte',
-    description: 'Essai gratuit de 15 jours, sans moyen de paiement.',
+    description: 'Votre organisation est vérifiée par notre équipe, puis vous choisissez votre offre.',
 };

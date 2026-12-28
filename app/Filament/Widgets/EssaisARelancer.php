@@ -13,7 +13,10 @@ use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Support\HtmlString;
 
-/** Tableau de bord de l'admin : les essais qui finissent bientôt, à relancer (seuil dans les Réglages). */
+/**
+ * Tableau de bord de l'admin : les essais qui finissent bientôt, à relancer (seuil dans les Réglages).
+ * L'essai gratuit est supprimé (22/12) : ce bloc ne s'affiche plus que s'il reste d'anciens essais en cours.
+ */
 class EssaisARelancer extends TableWidget
 {
     protected static ?int $sort = 12;
@@ -24,7 +27,8 @@ class EssaisARelancer extends TableWidget
 
     public static function canView(): bool
     {
-        return User::connecteA(AccesAdmin::TableauDeBord);
+        return User::connecteA(AccesAdmin::TableauDeBord)
+            && IndicateursPlateforme::essaisEnCours(now())->exists();
     }
 
     public function table(Table $table): Table

@@ -15,8 +15,8 @@ return [
 
     'tva' => 0.18,                  // TVA béninoise, à confirmer par le fiscaliste
     'remise_annuelle_mois' => 2,    // en annuel, 2 mois offerts (12 mois payés 10)
-    'essai_jours' => 15,
-        // Pendant l'essai gratuit : les limites du Basic (proposition)
+    // L'essai gratuit est supprimé (décision du boss, 22/12). Limites sans abonnement payé
+    // (on ne peut de toute façon pas travailler sans offre payée, voir config/sitael.php) :
     'essai_formulaires' => 1,
     'essai_modules' => [],
 

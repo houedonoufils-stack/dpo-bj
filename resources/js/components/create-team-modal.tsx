@@ -30,8 +30,8 @@ export default function CreateTeamModal({ children }: PropsWithChildren) {
                             <DialogHeader>
                                 <DialogTitle>Nouvelle organisation</DialogTitle>
                                 <DialogDescription>
-                                    Créez l'organisation à mettre en conformité. Elle démarre avec 15 jours d'essai
-                                    gratuit, et vous en devenez le titulaire du compte et le responsable du traitement.
+                                    Créez l'organisation à mettre en conformité : vous en devenez le titulaire du compte et
+                                    le responsable du traitement. Notre équipe la vérifie, puis vous choisissez votre offre.
                                 </DialogDescription>
                             </DialogHeader>
 

@@ -8,7 +8,7 @@
         <div class="wrap">
             <h1>Des offres en FCFA, payables par Mobile Money</h1>
             <p class="lead">
-                Essai gratuit de {{ $essaiJours }} jours, sans moyen de paiement. Montants hors taxes,
+                Chaque organisation est vérifiée par notre équipe avant l'abonnement. Montants hors taxes,
                 TVA de {{ $tva * 100 }} % en sus.
             </p>
 
@@ -74,8 +74,8 @@
                     <p>Nous acceptons le bon de commande et le mandat administratif.</p>
                 </details>
                 <details>
-                    <summary>Que se passe-t-il à la fin de l'essai ?</summary>
-                    <p>Aucun paiement n'est demandé pendant l'essai. À la fin, vous choisissez une offre ; sans souscription, votre compte est suspendu.</p>
+                    <summary>Comment commencer ?</summary>
+                    <p>Créez votre compte puis votre organisation. Notre équipe la vérifie et vous prévient par e-mail. Vous choisissez ensuite votre offre et la payez : vous pouvez alors travailler dans Sitael.</p>
                 </details>
                 <details>
                     <summary>Que deviennent mes données si je résilie ?</summary>

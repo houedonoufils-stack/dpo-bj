@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Organisations\Schemas;
 
 use App\Enums\StatutPaiement;
+use App\Enums\StatutValidation;
+use App\Models\User;
 use App\Models\Team;
 use App\Support\IndicateursPlateforme;
 use App\Support\Tarifs;
@@ -21,6 +23,30 @@ class OrganisationInfolist
         return $schema
             ->columns(1)
             ->components([
+                // Décision du boss (22/12) : chaque nouvelle organisation est vérifiée par l'équipe dpo.bj
+                Section::make('Vérification par l\'équipe dpo.bj')
+                    ->description('Acceptée, l\'organisation peut choisir son offre et la payer. Boutons en haut à droite.')
+                    ->columns(3)
+                    ->schema([
+                        TextEntry::make('validation')
+                            ->label('Vérification')
+                            ->badge()
+                            ->formatStateUsing(fn (StatutValidation $state) => $state->label())
+                            ->color(fn (StatutValidation $state) => $state->couleur()),
+                        TextEntry::make('validee_le')
+                            ->label('Décision le')
+                            ->dateTime('d/m/Y à H:i')
+                            ->placeholder('Pas encore de décision'),
+                        TextEntry::make('validee_par')
+                            ->label('Par')
+                            ->formatStateUsing(fn (?int $state) => $state ? User::find($state)?->name : null)
+                            ->placeholder('—'),
+                        TextEntry::make('motif_refus')
+                            ->label('Raison du refus')
+                            ->visible(fn (Team $record) => $record->validation === StatutValidation::Refusee)
+                            ->columnSpanFull(),
+                    ]),
+
                 Section::make('Situation')
                     ->columns(3)
                     ->schema([

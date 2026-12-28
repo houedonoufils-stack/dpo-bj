@@ -25,6 +25,14 @@ class EspaceOrganisation
             return [];
         }
 
+        // Pas encore acceptée par l'équipe dpo.bj, ou sans offre payée : pas de menu de travail
+        // (décision du boss, 22/12). Celui qui gère le compte garde le lien vers l'abonnement.
+        if (! $team->accesOuvert()) {
+            return $team->estAcceptee() && $user->hasTeamPermission($team, TeamPermission::UpdateTeam)
+                ? [self::lien('abonnement', 'Abonnement', "/organisations/{$team->slug}/abonnement")]
+                : [];
+        }
+
         $peut = fn (PermissionConformite $permission) => $user->aPermissionConformite($team, $permission);
         $role = $user->roleConformite($team);
         $registre = "/{$team->slug}/registre";

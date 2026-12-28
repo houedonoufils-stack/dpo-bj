@@ -129,6 +129,14 @@ export default function AbonnementShow({ team, actif, enAttente, resultatPaiemen
                             pour continuer ensuite.
                         </p>
                     </div>
+                ) : !actif ? (
+                    <div className="rounded-2xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 text-sm text-[#14532D]" data-test="organisation-acceptee">
+                        <span className="font-mono text-xs font-semibold text-[#15803D]">ORGANISATION ACCEPTÉE</span>
+                        <p className="mt-1">
+                            L'équipe dpo.bj a vérifié votre organisation. Choisissez votre offre et payez-la pour commencer
+                            à travailler dans Sitael.
+                        </p>
+                    </div>
                 ) : null}
 
                 {/* Les offres */}

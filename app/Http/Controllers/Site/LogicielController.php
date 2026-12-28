@@ -41,13 +41,13 @@ class LogicielController extends Controller
     {
         return [
             ['titre' => 'Découverte', 'texte' => 'Diagnostic gratuit, webinaire ou recommandation.'],
-            ['titre' => "Compte d'essai", 'texte' => 'Environ 15 minutes, validé par e-mail ou SMS.'],
+            ['titre' => 'Compte vérifié', 'texte' => 'Vous créez votre compte et votre organisation ; notre équipe la vérifie.'],
             ['titre' => 'Onboarding', 'texte' => "Secteur, taille, public ou privé, établi au Bénin ou à l'étranger, DPO ou non."],
             ['titre' => 'Inventaire', 'texte' => 'Traitements types de votre secteur, régime qualifié, AIPD repérées.'],
             ['titre' => 'Plan de formalités', 'texte' => 'Déclarations, autorisations, AIPD et désignation du DPO, dossiers préremplis.'],
             ['titre' => 'Dépôt et suivi', 'texte' => 'Accusé de réception archivé, alerte à J+45, échéance à J+60, relance générée.'],
             ['titre' => 'Pilotage continu', 'texte' => 'Registre, droits, consentements, violations, sécurité, rapport annuel.'],
-            ['titre' => 'Souscription', 'texte' => "À la fin de l'essai ; export complet sous 30 jours en fin de contrat."],
+            ['titre' => 'Souscription', 'texte' => "Après la vérification, avant de commencer ; export complet sous 30 jours en fin de contrat."],
         ];
     }
 

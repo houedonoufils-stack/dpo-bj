@@ -35,6 +35,8 @@ enum EvenementSecurite: string
     case PrincipalTransmis = 'principal_transmis';
     case ReglagesModifies = 'reglages_modifies';
     case ExportComptable = 'export_comptable';
+    case OrganisationAcceptee = 'organisation_acceptee';
+    case OrganisationRefusee = 'organisation_refusee';
 
     // Sitael
     case ExportRegistre = 'export_registre';
@@ -65,6 +67,8 @@ enum EvenementSecurite: string
             self::PrincipalTransmis => 'Rôle d\'administrateur principal transmis',
             self::ReglagesModifies => 'Réglages modifiés',
             self::ExportComptable => 'Export comptable téléchargé',
+            self::OrganisationAcceptee => 'Organisation acceptée',
+            self::OrganisationRefusee => 'Organisation refusée',
             self::ExportRegistre => 'Registre exporté',
         };
     }
@@ -79,7 +83,7 @@ enum EvenementSecurite: string
             self::ConnexionEchouee, self::DeuxFacteursEchec, self::CodeSecoursUtilise,
             self::AccesRefuse, self::MotDePasseModifie, self::RobotBloque, self::InscriptionAdresseExistante, self::EmailModifie,
             self::CompteDesactive, self::CompteReactive, self::ReglagesModifies,
-            self::ExportComptable => 'attention',
+            self::ExportComptable, self::OrganisationAcceptee, self::OrganisationRefusee => 'attention',
 
             self::LimiteAtteinte, self::DeuxFacteursDesactivee, self::CompteSupprime,
             self::CompteBackOfficeCree, self::RoleModifie, self::AccesModifies,

@@ -47,11 +47,13 @@ test("il n'y a plus de tarif mensuel", function () {
         ->assertDontSee('Mensuel');
 });
 
-test("la page mentionne la TVA et l'essai gratuit", function () {
+test("la page mentionne la TVA et la vérification, sans essai gratuit", function () {
+    // L'essai gratuit est supprimé (décision du boss, 22/12)
     $this->get('/tarifs')
         ->assertOk()
         ->assertSee('TVA de 18 %')
-        ->assertSee('Essai gratuit de 15 jours');
+        ->assertSee('vérifiée par notre équipe')
+        ->assertDontSee('Essai gratuit');
 });
 
 test("l'accueil annonce le prix de départ de 50 000 FCFA", function () {

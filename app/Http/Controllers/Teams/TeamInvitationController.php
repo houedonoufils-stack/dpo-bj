@@ -31,7 +31,12 @@ class TeamInvitationController extends Controller
             ? null
             : (RoleConformite::tryFrom((string) $request->validated('role_conformite')) ?? RoleConformite::Lecteur);
 
-        // Limite d'utilisateurs de l'offre (ou de l'essai) : le DPO n'est pas compté
+        // Pas de membres avant l'offre payée (décision du boss, 22/12)
+        if (! $team->is_personal && ! $team->accesOuvert()) {
+            throw ValidationException::withMessages(['email' => "Choisissez et payez votre offre avant d'inviter des membres."]);
+        }
+
+        // Limite d'utilisateurs de l'offre : le DPO n'est pas compté
         if (! $team->is_personal && $roleConformite !== RoleConformite::Dpo && ! $team->peutAjouterUtilisateur()) {
             throw ValidationException::withMessages(['email' => $team->messageLimiteUtilisateurs()]);
         }

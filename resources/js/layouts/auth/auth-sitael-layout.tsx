@@ -50,7 +50,7 @@ export default function AuthSitaelLayout({ children, title, description }: AuthL
 
                 <div className="my-auto hidden max-w-lg flex-col gap-5 lg:flex">
                     <span className="self-start rounded-md border border-[#BAE6FD] bg-white px-2.5 py-1 font-mono text-xs font-semibold text-[#0369A1]">
-                        {inscription ? 'ESSAI GRATUIT · 15 JOURS' : 'LIVRE V · CODE DU NUMÉRIQUE'}
+                        {inscription ? 'COMPTE VÉRIFIÉ PAR NOTRE ÉQUIPE' : 'LIVRE V · CODE DU NUMÉRIQUE'}
                     </span>
 
                     {inscription ? (
@@ -59,14 +59,14 @@ export default function AuthSitaelLayout({ children, title, description }: AuthL
                                 Créez votre compte en <span className="text-[#0284C7]">2 minutes</span>
                             </p>
                             <p className="text-lg text-[#3B5470]">
-                                Aucun moyen de paiement demandé pendant l'essai. Vous choisissez votre offre à la fin.
+                                Notre équipe vérifie chaque organisation. Une fois acceptée, vous choisissez votre offre et payez par Mobile Money.
                             </p>
                             <div className="rounded-2xl border border-[#BAE6FD] bg-white p-5">
                                 <p className="mb-3 font-mono text-xs font-semibold text-[#3B5470]">ENSUITE</p>
                                 <ol className="flex flex-col gap-3">
                                     <Etape numero={1} texte="Vous confirmez votre adresse e-mail" />
-                                    <Etape numero={2} texte="Vous créez votre organisation" />
-                                    <Etape numero={3} texte="Vous invitez votre équipe" />
+                                    <Etape numero={2} texte="Vous créez votre organisation, vérifiée par notre équipe" />
+                                    <Etape numero={3} texte="Vous choisissez votre offre, puis vous invitez votre équipe" />
                                 </ol>
                             </div>
                         </>

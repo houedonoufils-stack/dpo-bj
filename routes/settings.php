@@ -6,6 +6,7 @@ use App\Http\Controllers\Teams\TeamController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\Teams\TeamMemberController;
 use App\Http\Middleware\EnsureTeamMembership;
+use App\Http\Middleware\ExigerAccesOrganisation;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AbonnementController;
@@ -35,7 +36,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/teams', [TeamController::class, 'store'])->name('teams.store');
 
     Route::middleware(EnsureTeamMembership::class)->group(function () {
-        Route::get('organisations/{team}', [TeamController::class, 'edit'])->name('teams.edit');
+        // Une organisation pas encore acceptée par l'équipe dpo.bj : seulement la page d'attente
+        Route::get('organisations/{team}', [TeamController::class, 'edit'])
+            ->middleware(ExigerAccesOrganisation::class.':validation')
+            ->name('teams.edit');
         Route::patch('settings/teams/{team}', [TeamController::class, 'update'])->name('teams.update');
         Route::delete('settings/teams/{team}', [TeamController::class, 'destroy'])->name('teams.destroy');
         Route::post('settings/teams/{team}/switch', [TeamController::class, 'switch'])->name('teams.switch');
@@ -44,22 +48,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('settings/teams/{team}/members/{user}', [TeamMemberController::class, 'update'])->name('teams.members.update');
         Route::delete('settings/teams/{team}/members/{user}', [TeamMemberController::class, 'destroy'])->name('teams.members.destroy');
 
-        Route::post('settings/teams/{team}/invitations', [TeamInvitationController::class, 'store'])->name('teams.invitations.store');
+        Route::post('settings/teams/{team}/invitations', [TeamInvitationController::class, 'store'])
+            ->middleware(ExigerAccesOrganisation::class.':validation')
+            ->name('teams.invitations.store');
         Route::delete('settings/teams/{team}/invitations/{invitation}', [TeamInvitationController::class, 'destroy'])->name('teams.invitations.destroy');
         
-        // Abonnement de l'organisation (cahier des charges, section 4.2)
-        Route::get('organisations/{team}/abonnement', [AbonnementController::class, 'show'])->name('abonnement.show');
-        Route::post('organisations/{team}/abonnement', [AbonnementController::class, 'choisir'])->name('abonnement.choisir');
-        Route::get('organisations/{team}/abonnement/paiement', [AbonnementController::class, 'paiement'])->name('abonnement.paiement');
+        // Abonnement de l'organisation (cahier des charges, section 4.2) : après l'accord de l'équipe dpo.bj
+        Route::middleware(ExigerAccesOrganisation::class.':validation')->group(function () {
+            Route::get('organisations/{team}/abonnement', [AbonnementController::class, 'show'])->name('abonnement.show');
+            Route::post('organisations/{team}/abonnement', [AbonnementController::class, 'choisir'])->name('abonnement.choisir');
+            Route::get('organisations/{team}/abonnement/paiement', [AbonnementController::class, 'paiement'])->name('abonnement.paiement');
 
-        Route::post('organisations/{team}/abonnement/payer', [AbonnementController::class, 'payer'])
-            ->middleware('throttle:10,1')
-            ->name('abonnement.payer');
-        Route::get('organisations/{team}/abonnement/retour', [AbonnementController::class, 'retour'])
-            ->name('abonnement.retour');
-        Route::get('organisations/{team}/abonnement/recus/{paiement}', [AbonnementController::class, 'recu'])
-            ->whereNumber('paiement')
-            ->name('abonnement.recu');
+            Route::post('organisations/{team}/abonnement/payer', [AbonnementController::class, 'payer'])
+                ->middleware('throttle:10,1')
+                ->name('abonnement.payer');
+            Route::get('organisations/{team}/abonnement/retour', [AbonnementController::class, 'retour'])
+                ->name('abonnement.retour');
+            Route::get('organisations/{team}/abonnement/recus/{paiement}', [AbonnementController::class, 'recu'])
+                ->whereNumber('paiement')
+                ->name('abonnement.recu');
+        });
     });
 
     

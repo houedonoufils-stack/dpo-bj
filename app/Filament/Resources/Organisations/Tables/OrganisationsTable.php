@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Organisations\Tables;
 
+use App\Enums\StatutValidation;
 use App\Models\Team;
 use App\Support\IndicateursPlateforme;
 use App\Support\Tarifs;
@@ -32,6 +33,13 @@ class OrganisationsTable
                     ->sortable()
                     ->weight(FontWeight::Bold)
                     ->description(fn (Team $record) => 'créée le '.$record->created_at?->format('d/m/Y')),
+
+                TextColumn::make('validation')
+                    ->label('Vérification')
+                    ->badge()
+                    ->formatStateUsing(fn (StatutValidation $state) => $state->label())
+                    ->color(fn (StatutValidation $state) => $state->couleur())
+                    ->sortable(),
 
                 TextColumn::make('secteur')
                     ->label('Secteur')
@@ -73,12 +81,17 @@ class OrganisationsTable
                     ->sortable(),
             ])
             ->filters([
+                // Les organisations créées dans Sitael attendent l'accord de l'équipe dpo.bj (décision du boss, 22/12)
+                SelectFilter::make('validation')
+                    ->label('Vérification')
+                    ->options(StatutValidation::options()),
+
                 SelectFilter::make('situation')
                     ->label('Situation')
                     ->options([
                         'actif' => 'Abonnement actif',
-                        'essai' => 'En essai',
-                        'sans_offre' => 'Essai terminé ou expiré',
+                        'essai' => 'En essai (anciennes organisations)',
+                        'sans_offre' => 'Sans offre ou expiré',
                     ])
                     ->query(fn (Builder $query, array $data) => self::filtrerSituation($query, $data['value'] ?? null)),
 

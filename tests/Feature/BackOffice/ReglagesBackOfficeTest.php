@@ -151,6 +151,9 @@ test('le seuil des paiements bloqués et celui des essais suivent les réglages'
     $admin = rgCompte('admin');
     Reglages::enregistrer(['alertes.paiement_bloque_heures' => 6, 'alertes.essai_relance_jours' => 7], $admin);
 
+    // Le bloc des essais ne s'affiche que s'il reste un ancien essai en cours (essai supprimé le 22/12)
+    \App\Models\Team::factory()->create(['essai_jusqu_au' => now()->addDays(2)]);
+
     $this->actingAs($admin);
 
     Livewire::test(StatsPaiements::class)->assertSee('En attente depuis plus de 6 h');

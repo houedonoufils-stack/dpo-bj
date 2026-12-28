@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\StatutValidation;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -26,7 +27,17 @@ class TeamFactory extends Factory
             // la même adresse et faisaient échouer un test au hasard.
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
             'is_personal' => false,
+            // Les tests partent d'une organisation déjà acceptée par l'équipe dpo.bj
+            'validation' => StatutValidation::Acceptee->value,
         ];
+    }
+
+    /** Une organisation qui attend la vérification de l'équipe dpo.bj. */
+    public function enAttente(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'validation' => StatutValidation::EnAttente->value,
+        ]);
     }
 
     /**

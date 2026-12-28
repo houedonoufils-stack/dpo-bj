@@ -24,7 +24,7 @@
                 </div>
                 <ul class="atouts">
                     <li>10 questions, 5 minutes</li>
-                    <li>Essai gratuit de {{ config('tarifs.essai_jours') }} jours</li>
+                    <li>Compte vérifié par notre équipe</li>
                     <li>Paiement Mobile Money</li>
                 </ul>
             </div>
@@ -146,7 +146,7 @@
                     <h2 class="h3" style="margin-top:12px">
                         Sitael à partir de {{ number_format($prixMinimum, 0, ',', ' ') }} FCFA HT par an
                     </h2>
-                    <p class="mut">Essai gratuit de {{ config('tarifs.essai_jours') }} jours, sans moyen de paiement.</p>
+                    <p class="mut">Paiement annuel par Mobile Money, après la vérification de votre organisation.</p>
                 </div>
                 <a class="btn pri" href="{{ route('site.tarifs') }}">Voir les tarifs</a>
             </div>

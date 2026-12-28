@@ -134,7 +134,16 @@ class IndicateursPlateforme
             ];
         }
 
-        // En essai, avec ou sans offre choisie
+        // Pas encore acceptée par l'équipe dpo.bj, ou refusée (décision du boss, 22/12)
+        if (! $team->estAcceptee()) {
+            return [
+                'libelle' => $team->validation->label(),
+                'couleur' => $team->validation->couleur(),
+                'jusquau' => null,
+            ];
+        }
+
+        // Ancien essai gratuit (supprimé le 22/12), avec ou sans offre choisie
         if ($team->essai_jusqu_au !== null && $team->essai_jusqu_au->gte($maintenant)) {
             $aPayer = $team->abonnementEnAttente() !== null;
 
@@ -150,6 +159,13 @@ class IndicateursPlateforme
 
         if ($derniereFin !== null) {
             return ['libelle' => 'Expiré', 'couleur' => 'danger', 'jusquau' => Date::parse($derniereFin)];
+        }
+
+        // Acceptée, jamais payée : « Essai terminé » seulement pour les anciennes organisations en essai
+        if ($team->essai_jusqu_au === null) {
+            $aPayer = $team->abonnementEnAttente() !== null;
+
+            return ['libelle' => $aPayer ? 'Acceptée · à payer' : 'Acceptée · sans offre', 'couleur' => 'info', 'jusquau' => null];
         }
 
         return ['libelle' => 'Essai terminé', 'couleur' => 'gray', 'jusquau' => $team->essai_jusqu_au];

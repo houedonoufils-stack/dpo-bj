@@ -23,7 +23,6 @@ class TarifsController extends Controller
             'offres' => $offres,
             'tva' => config('tarifs.tva'),
             'moisOfferts' => config('tarifs.remise_annuelle_mois'),
-            'essaiJours' => config('tarifs.essai_jours'),
         ]);
     }
 }

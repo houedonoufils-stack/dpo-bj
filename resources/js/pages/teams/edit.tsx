@@ -141,7 +141,7 @@ export default function TeamEdit({
                             ) : (
                                 <>
                                     <span className="font-mono text-xs font-bold text-[#991B1B]">AUCUNE OFFRE ACTIVE</span>
-                                    <p className="text-sm text-[#3B5470]">L'essai est terminé. Choisissez une offre pour continuer.</p>
+                                    <p className="text-sm text-[#3B5470]">Choisissez et payez une offre pour travailler dans Sitael.</p>
                                 </>
                             )}
 

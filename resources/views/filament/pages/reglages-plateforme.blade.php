@@ -13,7 +13,7 @@
         <div style="font-weight:800;font-size:15px;color:#0f172a;margin-bottom:6px">Ce qui n'est pas ici, et pourquoi</div>
         <ul style="margin:0;padding-left:18px;list-style:disc">
             <li><b>Clés FedaPay, mode recette, mots de passe</b> : restent dans le fichier .env. Une page web ne doit jamais pouvoir les lire ni les changer.</li>
-            <li><b>Prix des offres, durée de l'essai gratuit</b> : affichés sur la page Tarifs et sur les reçus. Un changement passe par le boss et par le code.</li>
+            <li><b>Prix des offres</b> : affichés sur la page Tarifs et sur les reçus. Un changement passe par le boss et par le code.</li>
             <li><b>Durées de conservation</b> (3 ans…) et <b>délais de l'APDP</b> (72 h, J+60…) : ce sont des règles légales, pas des réglages.</li>
         </ul>
     </div>

@@ -6,6 +6,7 @@ use App\Concerns\GeneratesUniqueTeamSlugs;
 use App\Enums\TeamRole;
 
 use App\Enums\StatutAbonnement;
+use App\Enums\StatutValidation;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,11 @@ use App\Support\Tarifs;
  * @property string $name
  * @property string $slug
  * @property bool $is_personal
- * @property Carbon|null $essai_jusqu_au
+ * @property Carbon|null $essai_jusqu_au               // ancien essai gratuit, n'est plus rempli
+ * @property StatutValidation $validation               // vérification par l'équipe dpo.bj
+ * @property Carbon|null $validee_le
+ * @property int|null $validee_par
+ * @property string|null $motif_refus
  * @property string|null $secteur                        // NOUVEAU
  * @property string|null $taille                         // NOUVEAU
  * @property string|null $statut                         // NOUVEAU
@@ -158,7 +163,7 @@ class Team extends Model
         return $this->hasMany(Traitement::class)->orderBy('nom');
     }
 
-        /** Nombre d'utilisateurs permis : celui de l'offre payée, sinon celui de l'essai. */
+    /** Nombre d'utilisateurs permis : celui de l'offre payée, sinon le titulaire seul (sans abonnement). */
     public function maxUtilisateurs(): int
     {
         $actif = $this->abonnementActif();
@@ -205,7 +210,7 @@ class Team extends Model
 
         return $actif
             ? "Votre offre {$actif->nomOffre()} permet {$max} utilisateur(s), sans compter le DPO. Passez à une offre supérieure pour en ajouter."
-            : "Pendant l'essai, {$max} utilisateurs au plus, sans compter le DPO. Choisissez une offre pour en ajouter.";
+            : "Sans abonnement, {$max} utilisateur(s) au plus, sans compter le DPO. Choisissez une offre pour en ajouter.";
     }
 
         // ---------- Les limites de l'offre (page Tarifs) ----------
@@ -265,8 +270,7 @@ class Team extends Model
         return $this->hasMany(RapportAnnuel::class)->orderByDesc('annee');
     }
 
-    /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
-        /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui de l'essai. */
+    /** Nombre de formulaires APDP par an : celui de l'offre payée (null = sans limite), sinon celui fixé sans abonnement. */
     public function maxFormulaires(): ?int
     {
         $actif = $this->abonnementActif();
@@ -315,7 +319,7 @@ class Team extends Model
 
         return $actif
             ? "Votre offre {$actif->nomOffre()} comprend {$max} formulaire(s) APDP par an. Passez à une offre supérieure pour en déposer d'autres."
-            : "Pendant l'essai, {$max} formulaire APDP. Choisissez une offre pour en déposer d'autres.";
+            : "Sans abonnement, {$max} formulaire APDP. Choisissez une offre pour en déposer d'autres.";
     }
 
     /**
@@ -343,15 +347,50 @@ class Team extends Model
         return [
             'is_personal' => 'boolean',
             'essai_jusqu_au' => 'datetime',
+            'validation' => StatutValidation::class,
+            'validee_le' => 'datetime',
             'traitements_types' => 'array',         // NOUVEAU
             'onboarding_termine_le' => 'datetime',  // NOUVEAU
         ];
     }
 
-    /** L'organisation est-elle dans sa période d'essai gratuit ? */
+    /**
+     * L'organisation est-elle dans sa période d'essai gratuit ?
+     * L'essai a été supprimé (décision du boss, 22/12) : seules les anciennes organisations en ont un.
+     */
     public function estEnEssai(): bool
     {
         return $this->essai_jusqu_au !== null && $this->essai_jusqu_au->isFuture();
+    }
+
+    // ---------- La vérification par l'équipe dpo.bj (décision du boss, 22/12) ----------
+
+    /** L'organisation a-t-elle été acceptée par un administrateur dpo.bj ? (un espace personnel l'est toujours) */
+    public function estAcceptee(): bool
+    {
+        return $this->is_personal || $this->validation === StatutValidation::Acceptee;
+    }
+
+    public function estRefusee(): bool
+    {
+        return ! $this->is_personal && $this->validation === StatutValidation::Refusee;
+    }
+
+    /**
+     * Peut-on travailler dans Sitael ? Il faut une organisation acceptée ET une offre payée.
+     * (« sitael.abonnement_obligatoire » n'est coupé que pour les tests automatiques, voir phpunit.xml.)
+     */
+    public function accesOuvert(): bool
+    {
+        if ($this->is_personal) {
+            return true;
+        }
+
+        if (! $this->estAcceptee()) {
+            return false;
+        }
+
+        return ! config('sitael.abonnement_obligatoire', true) || $this->abonnementActif() !== null;
     }
 
     // NOUVEAU

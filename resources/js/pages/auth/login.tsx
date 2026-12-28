@@ -130,7 +130,7 @@ export default function Login({
                         >
                             {teamInvitation
                                 ? `Créer mon compte pour rejoindre « ${teamInvitation.teamName} »`
-                                : 'Créer un compte · essai gratuit 15 jours'}
+                                : 'Créer un compte'}
                         </TextLink>
 
                         {/* Lien normal (pas Inertia) : le site public n'est pas une page React */}

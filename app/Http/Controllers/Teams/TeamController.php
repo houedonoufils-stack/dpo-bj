@@ -44,10 +44,11 @@ class TeamController extends Controller
 
         $team = $createTeam->handle($request->user(), $request->validated('name'));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Team created.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Organisation créée. Notre équipe va la vérifier.']);
 
-        // Nouvelle organisation : on enchaîne sur l'onboarding (les 5 questions)
-        return to_route('onboarding.questions', ['current_team' => $team->slug]);
+        // Nouvelle organisation : elle attend la vérification de l'équipe dpo.bj (décision du boss, 22/12).
+        // Après l'accord et le paiement, le tableau de bord mène à l'onboarding (les 5 questions).
+        return to_route('organisation.attente', ['current_team' => $team->slug]);
     }
 
     /**
@@ -69,8 +70,8 @@ class TeamController extends Controller
                 'name' => $team->name,
                 'slug' => $team->slug,
                 'isPersonal' => $team->is_personal,
+                // Ancien essai gratuit (supprimé le 22/12) : seulement pour les organisations qui en avaient un
                 'essaiJusquAu' => $team->essai_jusqu_au?->format('d/m/Y'),
-                // En essai seulement si aucune offre n'est payée
                 'enEssai' => $team->estEnEssai() && $actif === null,
                 'onboardingTermine' => $team->onboardingTermine(),
                 'peutPresenter' => $user->aPermissionConformite($team, PermissionConformite::PresenterOrganisation),
