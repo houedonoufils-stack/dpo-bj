@@ -13,8 +13,10 @@
 </head>
 <body>
 
-    {{-- Le bandeau « service privé, sans lien avec l'APDP » du haut a été retiré à la demande du boss.
-         La mention reste dans le pied de page et dans la FAQ de l'accueil. --}}
+    {{-- Bandeau obligatoire (section 4.5 du cahier des charges), remis à la demande du boss (28/12) --}}
+    <div class="notice">
+        dpo.bj est un service privé, sans lien avec l'Autorité de protection des données personnelles (APDP).
+    </div>
 
     {{-- En-tête et menu --}}
     <header class="top">
